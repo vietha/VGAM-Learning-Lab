@@ -1,0 +1,12 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+.Rprofile
+rsconnect/
+Rplots.pdf
+.DS_Store
+
+# Local reference materials; the app runs without this folder.
+/VGAM-Workshop-DEC2026/

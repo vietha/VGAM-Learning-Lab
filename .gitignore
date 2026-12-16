@@ -10,3 +10,11 @@ Rplots.pdf
 
 # Local reference materials; the app runs without this folder.
 /VGAM-Workshop-DEC2026/
+
+# Project-local dependency libraries and transient renv state.
+renv/library/
+renv/staging/
+renv/lock/
+
+# Slide screenshots are reference material, not app figures.
+/www/workshop-figures/

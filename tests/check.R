@@ -1,6 +1,6 @@
 # Run from the project root: Rscript tests/check.R
 source('app.R')
-stopifnot(nrow(workshop)==5L, length(chapters)==21L)
+stopifnot(nrow(workshop)==5L, length(chapters)==54L)
 stopifnot(!'workshop' %in% names(shiny::resourcePaths()))
 # GLM and VGLM agree for the same Poisson likelihood.
 set.seed(42)
@@ -104,7 +104,7 @@ for(species in c('agaaus','kniexc'))for(df in c(2,5)) {
 # Course identity, source mapping and prerequisites are independent of positions.
 stopifnot(!anyDuplicated(vapply(chapters,`[[`,character(1),'id')),
           identical(vapply(chapters,`[[`,character(1),'id'),course_order),
-          all(vapply(chapters,function(z)nzchar(z$book_ref)&&nzchar(z$prerequisites)&&z$source %in% 1:5,logical(1))))
+          all(vapply(chapters,function(z)nzchar(z$book_ref)&&nzchar(z$prerequisites)&&(is.na(z$source)||z$source %in% 1:5),logical(1))))
 tr<-poisson_irls_trace()
 set.seed(42);d<-data.frame(x=runif(120,-1,1));d$y<-rpois(120,exp(.3+.6*d$x))
 glm_beta<-coef(glm(y~x,poisson(),data=d))
@@ -112,7 +112,6 @@ stopifnot(max(abs(as.numeric(tail(tr,1)[c('intercept','slope')])-glm_beta))<1e-7
           all(diff(tr$loglik)>=-1e-10),tail(tr$score_max,1)<1e-8)
 # Run each chapter script whose dependencies are available in the core app.
 for(i in seq_along(chapters)) {
-  if(chapters[[i]]$id %in% c('vfl','flation'))next
   pdf(file.path(tempdir(),paste0('vgam-chapter-',i,'.pdf')))
   invisible(capture.output(eval(parse(text=chapters[[i]]$code),envir=new.env())))
   dev.off()
@@ -124,10 +123,10 @@ shiny::testServer(server, {
   stopifnot(grepl('Observed zeros',output$lab_numbers$html,fixed=TRUE))
   for(i in seq_along(chapters)){
     session$setInputs(chapter=i)
-    stopifnot(grepl(chapters[[i]]$title,output$page$html,fixed=TRUE))
+    stopifnot(grepl(chapter_display_title(chapters[[i]]),output$page$html,fixed=TRUE))
     stopifnot(!grepl('discussion PDF|ChatGPT|your discussion|supplied conversation|during development|local core|Installed VGAM',output$page$html,ignore.case=TRUE))
     stopifnot(!grepl('(?:href|src)="workshop/',output$page$html,perl=TRUE))
-    session$setInputs(answer='1',check_answer=i)
+    session$setInputs(answer=as.character(chapters[[i]]$answer),check_answer=i)
     stopifnot(i %in% completed())
   }
   session$setInputs(chapter=chapter_index('links'),link_kind='logit',link_eta=0,link_direction='inverse',linked_model='zip',linked_x=0,link_a0=-1,link_a1=-2,link_b0=1,link_b1=2)

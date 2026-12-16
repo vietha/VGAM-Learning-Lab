@@ -10,53 +10,140 @@ source('R/z-curriculum.R', local=TRUE)
 source('R/zz-applications.R', local=TRUE)
 source('R/zzz-workshop.R', local=TRUE)
 source('R/public_resources.R', local=TRUE)
+source('R/categorical_course.R', local=TRUE)
+source('R/course_registry.R', local=TRUE)
+source('R/learning_platform.R', local=TRUE)
+source('R/editorial.R', local=TRUE)
+source('R/chapter_layout.R', local=TRUE)
+source('R/teaching_visuals.R', local=TRUE)
+source('R/reproduced_figures.R', local=TRUE)
+source('R/gaitd_lesson.R', local=TRUE)
+source('R/teaching_notes.R', local=TRUE)
+source('R/terminology.R', local=TRUE)
+source('R/series_theory.R',local=TRUE)
+source('R/time_series.R',local=TRUE)
+source('R/math_library.R',local=TRUE)
+source('R/math_guides.R',local=TRUE)
+source('R/theory_bridges.R',local=TRUE)
+source('R/model_sequence.R',local=TRUE)
+bridges <- build_bridges()
+course_registry <- expand_theory(deepen_course(build_course_registry(chapters)))
+course_registry <- model_sequence(course_registry)
+course_registry <- c(course_registry,series_lessons(course_registry$companions))
+source('R/reading_order.R',local=TRUE)
+course_registry <- arrange_course(course_registry)
+chapters <- unname(course_registry)
+course_order <- names(course_registry)
+resources_id <- length(chapters) + 1L
+finder_id <- length(chapters) + 2L
+model_catalogue <- build_model_catalogue()
+model_catalogue$Category <- vapply(paste(model_catalogue$Title, model_catalogue$Aliases), catalogue_category, character(1))
+
+search_entries <- c(lapply(seq_along(chapters), function(i) {
+  x <- chapters[[i]]
+  aliases <- switch(x$id, case_counts='NB NB2 negative binomial overdispersion',
+    boundary='HDE COPS COPSD WSDM Wald test', ordinal_families='propodds acat cratio sratio cumulative',
+    zip='zero inflation ZIP', smooth='VGAM smoothing', ts_vol='ARCH GARCH volatility',
+    vglm_framework='VGLM vector generalized linear model', '')
+  list(chapter=i,title=chapter_display_title(x),
+       keywords=paste(x$id,aliases,paste(x$help,collapse=' '),paste(names(x$stages),collapse=' ')),
+       context=paste(c(x$subtitle,x$objectives,names(x$sections),x$code),collapse=' '))
+}), lapply(seq_along(math_library), function(i) {
+  m <- math_library[[i]]
+  list(math=i,title=m$title,keywords='mathematical foundations',context=paste(m$opening,math_guides[[i]]$question,math_guides[[i]]$title))
+}))
 
 ui <- page_fluid(
   theme=bs_theme(version=5, bg='#ffffff', fg='#202733', primary='#17634b', base_font=font_collection('Inter','system-ui','sans-serif')),
-  tags$head(tags$link(rel='stylesheet', href='vendor/katex/katex.min.css'),tags$link(rel='stylesheet', href='style.css'),tags$script(src='vendor/katex/katex.min.js'),tags$script(src='vendor/katex/auto-render.min.js'),tags$script(src='app.js')),
-  div(class='topbar', div(class='brand', span(class='brandmark','V'), span('VGAM', span(class='brand-light',' / learning lab'))),
-      div(class='top-links',
-        div(class='reading-tools', tags$label(`for`='reading_size','Text'), tags$select(id='reading_size',tags$option(value='19','Comfortable',selected='selected'),tags$option(value='21','Large'),tags$option(value='23','Extra large')),tags$label(`for`='reading_tone','Page'),tags$select(id='reading_tone',tags$option(value='white','White',selected='selected'),tags$option(value='cream','Warm paper'))), a('Package documentation',href='https://cran.r-project.org/web/packages/VGAM/refman/VGAM.html',target='_blank',rel='noopener'), actionButton('resources','Resources',class='btn-resource'))),
+  tags$head(tags$link(rel='icon',type='image/svg+xml',href='vgam-mark.svg'),
+    tags$script(HTML(paste0('window.VGAM_TERMS=',jsonlite::toJSON(course_terms(),auto_unbox=TRUE),';'))),tags$link(rel='stylesheet', href='vendor/katex/katex.min.css'),tags$link(rel='stylesheet', href='style.css'),tags$script(src='vendor/katex/katex.min.js'),tags$script(src='vendor/katex/auto-render.min.js'),tags$script(src='app.js')),
+  tags$header(class='topbar',
+    div(class='brand', tags$img(class='brandmark',src='vgam-mark.svg',alt=''),
+      span(class='brand-name','VGAM',span(class='brand-light','Learning Lab'))),
+    div(class='course-search',role='search',icon('magnifying-glass'),
+      tags$input(id='course-query',type='search',role='combobox',autocomplete='off',
+        placeholder='Search chapters, models and R functions…',
+        `aria-label`='Search chapters, models and mathematical foundations',
+        `aria-autocomplete`='list',`aria-controls`='course-results',`aria-expanded`='false'),
+      div(id='course-results',role='listbox',hidden=NA,
+          `data-index`=as.character(jsonlite::toJSON(search_entries,auto_unbox=TRUE)))),
+    tags$nav(class='top-links', `aria-label`='Main navigation',
+      tags$details(class='header-menu',
+        tags$summary(icon('bars'),' Menu'),
+        div(class='menu-items',
+          math_button(0,'Mathematical Foundations'),
+          actionButton('find_model','Find a model',class='btn-resource'),
+          actionButton('resources','Resources',class='btn-resource'),
+          tags$button(type='button',class='btn-resource',`data-dialog`='reading_settings',`aria-haspopup`='dialog','Settings'),
+          tags$button(type='button',class='btn-resource',`data-dialog`='about_lab',`aria-haspopup`='dialog','About'))))),
+  tags$dialog(id='reading_settings',class='lab-dialog',`aria-labelledby`='settings_title',
+    h2(id='settings_title','Reading settings'),
+    div(class='reading-tools',
+      tags$label(`for`='reading_size','Text size'),
+      tags$select(id='reading_size',tags$option(value='19','Comfortable'),tags$option(value='21','Large'),tags$option(value='23','Extra large')),
+      tags$label(`for`='reading_tone','Background'),
+      tags$select(id='reading_tone',tags$option(value='white','White'),tags$option(value='cream','Warm paper'))),
+    p(class='reading-preview','A link function connects the mean response to the linear predictor.'),
+    p(class='muted','Changes apply immediately and are saved in this browser.'),
+    div(class='dialog-actions',tags$button(type='button',id='reset_reading',class='btn-resource','Restore defaults'),
+      tags$button(type='button',class='btn btn-primary',`data-close-dialog`='true','Done'))),
+  tags$dialog(id='about_lab',class='lab-dialog',`aria-labelledby`='about_title',
+    h2(id='about_title','About VGAM Learning Lab'),
+    p('An independent guide to vector generalized linear and additive models in R. Explore the theory, fit models and reproduce the analyses with the VGAM package.'),
+    tags$dl(tags$dt('Web development and learning content'),tags$dd('Ha Truong'),
+      tags$dt('VGAM package author and maintainer'),tags$dd('Thomas W. Yee')),
+    a('VGAM package documentation ↗',href='https://cran.r-project.org/web/packages/VGAM/refman/VGAM.html',target='_blank',rel='noopener'),
+    div(class='dialog-actions',tags$button(type='button',class='btn btn-primary',`data-close-dialog`='true','Close'))),
+  math_dialog(),
   div(class='app-shell',
-    tags$aside(class='book-sidebar', div(class='sidebar-label','THE INTERACTIVE FIELD GUIDE'), h3('A richer view\nof regression'),
-      textInput('search',NULL,placeholder='Search chapters…'), uiOutput('chapter_nav'),
+    tags$aside(class='book-sidebar', uiOutput('chapter_nav'),
       div(class='sidebar-bottom',span(class='status-dot'), 'Explore, fit and interpret', tags$small('Theory · R examples · datasets'))),
     tags$main(class='reading-main', uiOutput('page')),
     tags$aside(class='right-sidebar',div(class='sidebar-label','IN THIS CHAPTER'),uiOutput('chapter_contents'),tags$hr(),div(class='side-note','LEARN BY DOING',p('Change a parameter. Watch the model respond. Connect the output to the theory.')),uiOutput('source_note'))
   ),
-  tags$footer('VGAM Learning Lab',span('An independent learning companion · Workshop figures © Thomas Yee'))
+  tags$footer('VGAM Learning Lab',span('An independent learning companion by Ha Truong'))
 )
 
 server <- function(input, output, session) {
+  math_server(input,output)
+  nb_predictors_server(input,output)
+  trend_server(input,output,current)
   chapter <- reactiveVal(1L)
   completed <- reactiveVal(integer())
-  observeEvent(input$chapter, { idx <- suppressWarnings(as.integer(input$chapter)); if(length(idx)==1 && !is.na(idx) && idx %in% seq_len(length(chapters)+1L)) {chapter(idx); updateRadioButtons(session,'answer',selected=character()); session$sendCustomMessage('scrollTop',TRUE)} })
+  observeEvent(input$chapter, { idx <- suppressWarnings(as.integer(input$chapter)); if(length(idx)==1 && !is.na(idx) && idx %in% seq_len(length(chapters)+2L)) {chapter(idx); updateRadioButtons(session,'answer',selected=character()); session$sendCustomMessage('scrollTop',TRUE)} })
   observeEvent(input$previous, {chapter(max(1,chapter()-1)); session$sendCustomMessage('scrollTop',TRUE)})
   observeEvent(input$next_chapter, {chapter(min(length(chapters),chapter()+1)); session$sendCustomMessage('scrollTop',TRUE)})
+  observeEvent(input$find_model, {chapter(finder_id); session$sendCustomMessage('scrollTop',TRUE)})
   observeEvent(input$resources, {chapter(resources_id); session$sendCustomMessage('scrollTop',TRUE)})
+  observeEvent(input$restore_chapter, {req(length(input$restore_chapter)==1L);i<-match(input$restore_chapter,course_order);if(!is.na(i))chapter(i)}, ignoreInit=FALSE)
+  observeEvent(input$restore_progress, {ids<-intersect(as.character(input$restore_progress),course_order);completed(match(ids,course_order))},ignoreInit=FALSE)
+  observeEvent(chapter(), {if(chapter()<=length(chapters))session$sendCustomMessage('courseLocation',list(id=chapters[[chapter()]]$id))})
+  observeEvent(completed(), {session$sendCustomMessage('courseProgress',course_order[completed()])},ignoreInit=TRUE)
   chapter_key <- reactive({if(chapter()>length(chapters)) 'resources' else chapters[[chapter()]]$id})
   lab_kind <- reactive({if(chapter()>length(chapters)) 'none' else chapters[[chapter()]]$lab})
   current <- reactive({req(chapter()<=length(chapters)); chapters[[chapter()]]})
   output$chapter_nav <- renderUI({
-    query <- tolower(trimws(if(is.null(input$search)) '' else input$search))
     tagList(lapply(seq_along(chapters),function(i) {
-      if(nzchar(query) && !grepl(query,tolower(paste(chapters[[i]]$title,chapters[[i]]$subtitle)),fixed=TRUE)) return(NULL)
       tagList(if(i==1L || chapters[[i]]$part!=chapters[[i-1L]]$part) div(class='nav-group',chapters[[i]]$part),
-        tags$button(type='button',class=paste('chapter-link',if(chapter()==i)'active'),`data-chapter`=i,span(class='chapter-number',sprintf('%02d',i)),span(chapters[[i]]$title),if(i %in% completed())span(class='done-mark','✓')))
-    }),tags$button(type='button',class=paste('chapter-link',if(chapter()==resources_id)'active'),`data-chapter`=resources_id,span(class='chapter-number','↗'),span('References & resources')))
+        tags$button(type='button',class=paste('chapter-link',if(chapter()==i)'active'),`data-chapter`=i,title=chapter_display_title(chapters[[i]]),span(class='chapter-number',sprintf('%02d',i)),span(chapters[[i]]$title),if(i %in% completed())span(class='done-mark','✓')))
+    }),tags$button(type='button',class=paste('chapter-link',if(chapter()==finder_id)'active'),`data-chapter`=finder_id,span(class='chapter-number','⌕'),span('Find a model')), tags$button(type='button',class=paste('chapter-link',if(chapter()==resources_id)'active'),`data-chapter`=resources_id,span(class='chapter-number','↗'),span('References & resources')))
   })
   output$chapter_contents <- renderUI({
     if(chapter()>length(chapters))return(NULL)
     if(chapter_key()=='orientation')return(tagList(a('Introduction',href='#theory'),a('R example',href='#code'),a('Exercise',href='#check')))
-    values<-if(chapter_key()=='boundary')c('Background'='background','Test Statistics'='statistics','Hauck–Donner Effect'='hde','HDE Detection'='detection','COPS / COPSD'='cops','WSDM'='wsdm','Examples'='examples','R & Exercises'='practice') else c('Theory'='theory','Explore'='explore','R Examples'='examples','Exercises'='practice','Further Reading'='reading')
+    values<-if(chapter_key()=='boundary')c('Background'='background','Test Statistics'='statistics','Hauck–Donner Effect'='hde','HDE Detection'='detection','COPS / COPSD'='cops','WSDM'='wsdm','Examples'='examples','R & Exercises'='practice') else chapter_tab_spec(current())
     tagList(lapply(names(values),function(label)tags$a(href='#',`data-study-tab`=values[[label]],label)))
   })
-  output$source_note <- renderUI({if(chapter()>length(chapters))return(NULL); x<-current(); tagList(div(class='sidebar-label','GO DEEPER'),a('VGAM family reference ↗',href=paste0('https://cran.r-project.org/web/packages/VGAM/refman/VGAM.html#',x$help),target='_blank',rel='noopener'),a('Thomas Yee’s VGAM resources ↗',href='https://www.stat.auckland.ac.nz/~yee/VGAM/',target='_blank',rel='noopener'))})
+  output$source_note <- renderUI({if(chapter()>length(chapters))return(NULL); x<-current(); tagList(div(class='sidebar-label','GO DEEPER'),a('Package reference ↗',href=chapter_help_url(x),target='_blank',rel='noopener'),a('VGAM reference manual ↗',href='https://cran.r-project.org/web/packages/VGAM/refman/VGAM.html',target='_blank',rel='noopener'))})
   output$page <- renderUI({
     if(chapter()==resources_id) return(references_ui(chapters,workshop))
+    if(chapter()==finder_id) return(model_finder_ui())
     x <- current()
-    theory_ui <- div(id='theory',lapply(seq_along(x$sections),function(i)tagList(h2(names(x$sections)[i]),render_lesson_section(x$sections[[i]]))))
+    content <- chapter_content(x)
+    theory_ui <- if(x$id!='boundary') div(id='theory',theory_steps_ui(x,content$theory))
     explore_ui <- tagList(if(!is.null(x$application))case_study_ui(x),
+      if(!is.null(x$experiment))study_lab_ui('course_lab',x$experiment),
+      if(chapter_key()=='categorical')categorical_probability_ui('cat_prob'),
       if(chapter_key()=='links')div(id='link-explorer',class='lab-card',tags$span(id='experiment'),span(class='eyebrow','FOLLOW THE TRANSFORMATION'),h2('Explore a link and its inverse'),
         p('The point moves on the curve as you change the predictor. Switch direction to see the same relationship read from the parameter scale or the predictor scale.'),
         div(class='lab-controls',selectInput('link_kind','Link',choices=setNames(names(link_specifications),vapply(link_specifications,`[[`,character(1),'label')),selected='logit'),selectInput('link_direction','Direction',choices=c('Inverse: predictor → parameter'='inverse','Forward: parameter → predictor'='forward')),sliderInput('link_eta','Predictor η',-3,3,0,step=.1)),
@@ -64,8 +151,8 @@ server <- function(input, output, session) {
         h2('Put two links together'),p('This calculator uses chosen coefficients to evaluate a distribution at x. It does not estimate a model. In ZIP, the first predictor models structural-zero probability. In NB, the first models the mean.'),
         selectInput('linked_model','Two-parameter model',choices=c('ZIP · logit probability + log rate'='zip','NB · log mean + log size'='nb')),
         sliderInput('linked_x','Covariate x',-1,1,0,step=.1),div(class='lab-controls',numericInput('link_a0','Predictor 1 · intercept',-1,min=-2,max=2,step=.1),numericInput('link_a1','Predictor 1 · slope',-2,min=-2,max=2,step=.1),numericInput('link_b0','Predictor 2 · intercept',1,min=-2,max=2,step=.1),numericInput('link_b1','Predictor 2 · slope',2,min=-2,max=2,step=.1)),
-        uiOutput('linked_steps'),tags$details(tags$summary('R calculation for these controls'),verbatimTextOutput('linked_code'))),
-      if(lab_kind()!='none')div(id='experiment',class='lab-card',div(class='lab-heading',span(class='lab-icon','↗'),div(span(class='eyebrow','THE INTERACTIVE LAB'),h2(if(lab_kind()=='likelihood')'Locate the likelihood maximum' else if(lab_kind()=='irls')'Inspect the IRLS iterations' else if(chapter_key()=='smooth')'Let the relationship bend' else if(chapter_key()=='boundary')'Watch the Wald statistic turn' else if(chapter_key()=='vfl')'Mean and variance, side by side' else if(lab_kind() %in% c('gaitd','flation'))'Reshape a count distribution' else 'One dataset. Two ways to model it.'))),
+        uiOutput('linked_steps'),tags$details(tags$summary('R calculation for these controls'),r_example_block(textOutput('linked_code',inline=TRUE)))),
+      if(lab_kind()!='none' && chapter_key()!='gaitd')div(id='experiment',class='lab-card',div(class='lab-heading',span(class='lab-icon','↗'),div(span(class='eyebrow','THE INTERACTIVE LAB'),h2(if(lab_kind()=='likelihood')'Locate the likelihood maximum' else if(lab_kind()=='irls')'Inspect the IRLS iterations' else if(chapter_key()=='smooth')'Let the relationship bend' else if(chapter_key()=='boundary')'Watch the Wald statistic turn' else if(chapter_key()=='vfl')'Mean and variance, side by side' else if(lab_kind() %in% c('gaitd','flation'))'Reshape a count distribution' else 'One dataset. Two ways to model it.'))),
         p(class='muted',if(lab_kind()=='likelihood')'Four fixed observations: 1, 3, 2 and 6. Change the candidate rate.' else if(lab_kind()=='irls')'The same Poisson dataset is reused at every iteration; compare the working algorithm with glm().' else if(chapter_key()=='smooth')'Compare a straight Poisson GLM with a VGAM smooth on the same simulated data.' else if(chapter_key()=='boundary')'Move the sample size to explore an intercept-only binomial model.' else if(chapter_key()=='vfl')'An NB2 probability experiment to prepare for VFL models.' else if(lab_kind() %in% c('gaitd','flation'))'These are theoretical probability curves, not estimated models.' else 'Simulated ZIP data, fitted live with glm() and vglm().'),
         if(lab_kind()=='zip')tagList(div(class='lab-controls',sliderInput('pi','Structural-zero probability π',min=0.05,max=0.7,value=0.3,step=0.05),sliderInput('slope','Log-rate slope β₁',min=-1.5,max=1.5,value=0.8,step=0.1),selectInput('n','Observations',choices=c(200,600,1500),selected=600)),actionButton('resample','Generate another sample',class='btn-sm')),
         if(lab_kind()=='likelihood')sliderInput('likelihood_rate','Candidate Poisson rate λ',.2,8,3,step=.1),
@@ -78,27 +165,33 @@ server <- function(input, output, session) {
         plotOutput('lab_plot',height='370px'),if(lab_kind()=='irls')div(class='table-wrap',tableOutput('irls_table')),uiOutput('lab_numbers'),uiOutput('lab_warning'),
         if(lab_kind()=='zip')tags$details(tags$summary('Inspect the fitted coefficients and constraints'),verbatimTextOutput('model_output'))),
       if(chapter_key()=='gaitd')div(class='callout',strong('Explore the full distribution toolkit'),p('Continue through Thomas’s six examples, then return here to connect probability shapes to regression and inference.'),a('Open Thomas’s GAITD demo ↗',href='https://frigau-gaitd.share.connect.posit.cloud/',target='_blank',rel='noopener')),
-      if(lab_kind()=='none' && is.null(x$application) && chapter_key()!='links')core_explore_ui(x$id))
-    examples_ui <- tagList(div(id='code',class='section-heading',h2('Work through the example in R'),downloadButton('download_code','R script',class='btn-sm')),
-      p(if(lab_kind()=='none' && chapter_key()!='links')'Practice: run the example below and connect each output to the equations and definitions above.' else if(lab_kind()=='zip')'Run this chapter’s example in R. The live ZIP lab also has a separate script for its current controls.' else 'Run this chapter’s example in your own R session, then relate each calculation to the equations above.'),div(class='code-block',div(class='code-toolbar',span('R'),tags$button(type='button',class='copy-code','Copy code')),tags$pre(tags$code(x$code))),
-      if(lab_kind()=='zip')div(class='download-row',downloadButton('download_data','Lab dataset · CSV'),downloadButton('download_lab','Current lab · R script'),tags$details(tags$summary('Dataset dictionary'),p('Simulated teaching data; not an observational study. x: covariate on [−1, 1]. lambda: generating Poisson component rate. y: observed ZIP count. Structural-zero probability is set by the lab control.'))),
-      if(chapter_key()=='glm')tagList(h2('A real dataset: warp breaks'),p('The built-in warpbreaks data record the number of breaks in yarn during weaving, by wool type and tension. Fit a Poisson GLM, then inspect Pearson dispersion rather than assuming the Poisson variance is adequate. This is an observational comparison of recorded conditions; the formula alone does not establish causality.'),div(class='code-block',div(class='code-toolbar',span('R · built-in dataset'),tags$button(type='button',class='copy-code','Copy code')),tags$pre(tags$code('data(warpbreaks, package = "datasets")\nm <- glm(breaks ~ wool + tension, poisson(), data = warpbreaks)\nsummary(m)\n# A rough dispersion diagnostic (not a definitive test):\nsum(residuals(m, type = "pearson")^2) / df.residual(m)'))),downloadButton('download_real','warpbreaks · CSV')))
+      if(lab_kind()=='none' && is.null(x$application) && is.null(x$experiment) && chapter_key()!='links')core_explore_ui(x$id))
+    examples_ui <- tagList(
+      div(id='code',class='download-row',downloadButton('download_code',
+        if(lab_kind()=='zip')'Chapter example · R script' else 'Download R script',class='btn-sm')),
+      r_example_block(x$code),
+      if(lab_kind()=='zip')div(class='download-row',downloadButton('download_data','Lab dataset · CSV'),downloadButton('download_lab','Current lab · R script'),tags$details(tags$summary('Dataset dictionary'),p('Simulated teaching data; not an observational study. x: covariate on [−1, 1]. lambda: generating Poisson component rate. y: observed ZIP count. Structural-zero probability is set by the lab control.'))))
+    extra_practice <- if(chapter_key()=='glm')tagList(h2('Practice with warpbreaks'),p('The built-in warpbreaks data record the number of breaks in yarn during weaving, by wool type and tension. Fit a Poisson GLM, then inspect Pearson dispersion rather than assuming the Poisson variance is adequate. This is an observational comparison of recorded conditions; the formula alone does not establish causality.'),r_example_block('data(warpbreaks, package = "datasets")\nm <- glm(breaks ~ wool + tension, poisson(), data = warpbreaks)\nsummary(m)\n# A rough dispersion diagnostic (not a definitive test):\nsum(residuals(m, type = "pearson")^2) / df.residual(m)', label='R · built-in dataset'),downloadButton('download_real','warpbreaks · CSV'))
+    if(!is.null(x$experiment))examples_ui <- study_code_ui('course_lab')
+    else if(!is.null(x$application))examples_ui <- case_code_ui()
     reading_ui <- chapter_reading_ui(x,workshop)
-    practice_ui <- div(id='check',class='knowledge-check',span(class='eyebrow','PAUSE & THINK'),h2('Check your understanding'),radioButtons('answer',x$question,choices=setNames(seq_along(x$choices),x$choices),selected=character()),actionButton('check_answer','Check answer'),uiOutput('feedback'))
+    practice_ui <- div(id='check',class='knowledge-check',if(length(content$practice))chapter_sections_ui(content$practice) else chapter_tasks_ui(x),extra_practice,span(class='eyebrow','PAUSE & THINK'),h2('Check your understanding'),radioButtons('answer',x$question,choices=setNames(seq_along(x$choices),x$choices),selected=character()),actionButton('check_answer','Check answer'),uiOutput('feedback'))
     tagList(div(class='breadcrumb','THE FIELD GUIDE',span(' / '), x$part),
-      div(class='chapter-meta',span(class='eyebrow',paste('CHAPTER',sprintf('%02d',chapter()))),span(paste('◷',x$time))),
-      h1(x$title),p(class='chapter-intro',x$subtitle),
+      div(class='chapter-meta',span(class='eyebrow',paste('CHAPTER',sprintf('%02d',chapter()))),span(paste('◷',x$time)),span(class='coverage-badge',x$coverage)),
+      h1(chapter_display_title(x)),
+      div(class='chapter-introduction',p(class='chapter-intro',x$subtitle),p(x$introduction)),
       div(class='objectives',span(class='sidebar-label','WHAT YOU’LL LEARN'),tags$ul(lapply(x$objectives,tags$li))),
-      tags$details(class='source-context',tags$summary('Prerequisites & further reading'),p(paste('Before this chapter:',x$prerequisites)),p(x$book_ref),workshop_citation(x$source,x$slide_pages,workshop)),
+      prerequisite_ui(x,course_registry),
       if(x$id=='orientation')tagList(theory_ui,examples_ui,practice_ui)
       else div(class='study-tabs',
         if(x$id=='boundary')psi_ui(x,practice_ui)
         else bslib::navset_tab(id='study_tabs',selected='theory',
           bslib::nav_panel('Theory',value='theory',theory_ui),
-          bslib::nav_panel('Explore',value='explore',explore_ui),
-          bslib::nav_panel('R Examples',value='examples',examples_ui),
-          bslib::nav_panel('Exercises',value='practice',practice_ui),
-          bslib::nav_panel('Further Reading',value='reading',reading_ui))),
+          if('application' %in% chapter_tab_spec(x))bslib::nav_panel('Application',value='application',chapter_application_ui(x,explore_ui,content$application,if(!is.null(x$experiment)||!is.null(x$application))examples_ui else application_code_panel(examples_ui)))
+          else if('explore' %in% chapter_tab_spec(x))bslib::nav_panel('Explore',value='explore',explore_ui,application_code_panel(examples_ui)),
+          bslib::nav_panel('Exercises',value='practice',
+            if(!any(c('application','explore') %in% chapter_tab_spec(x)))application_code_panel(examples_ui),practice_ui),
+          bslib::nav_panel('References',value='reading',reading_ui))),
       div(class='chapter-footer',actionButton('previous','← Previous',disabled=if(chapter()==1)'disabled' else NULL),span(paste(chapter(),'of',length(chapters),'chapters')),actionButton('next_chapter',if(chapter()==length(chapters))'Review this chapter' else 'Next chapter →')))
   })
   observeEvent(chapter(),{feedback(NULL)})
@@ -117,7 +210,7 @@ server <- function(input, output, session) {
     if(input$link_direction=='inverse') {eta<-seq(-3,3,length.out=200);plot(eta,spec$inverse(eta),type='l',lwd=3,col='#175c48',xlab='Predictor η',ylab='Parameter θ');points(input$link_eta,theta,pch=19,col='#a45416',cex=1.4);abline(v=input$link_eta,h=theta,lty=3,col='#8894a3')}
     else {t<-sort(unique(c(seq(min(spec$range[1],theta),max(spec$range[2],theta),length.out=400),theta)));plot(t,spec$forward(t),type='l',lwd=3,col='#175c48',xlim=range(c(t,theta)),xlab='Parameter θ',ylab='Predictor η');points(theta,input$link_eta,pch=19,col='#a45416',cex=1.4);abline(v=theta,h=input$link_eta,lty=3,col='#8894a3')}
   },bg='white',res=110)
-  output$link_value <- renderUI({req(input$link_eta);spec<-link_choice();theta<-spec$inverse(input$link_eta);tagList(math_block(spec$tex),div(class='callout',sprintf('η = %.3f maps back to θ = %.5f. Parameter domain: %s.',input$link_eta,theta,spec$domain)),tags$pre(sprintf('%s(%.3f, inverse = TRUE)  # %.5f\n%s(%.5f)  # %.3f',spec$r,input$link_eta,theta,spec$r,theta,input$link_eta)))})
+  output$link_value <- renderUI({req(input$link_eta);spec<-link_choice();theta<-spec$inverse(input$link_eta);tagList(math_block(spec$tex),div(class='callout',sprintf('η = %.3f maps back to θ = %.5f. Parameter domain: %s.',input$link_eta,theta,spec$domain)),r_example_block(sprintf('%s(%.3f, inverse = TRUE)  # %.5f\n%s(%.5f)  # %.3f',spec$r,input$link_eta,theta,spec$r,theta,input$link_eta)))})
   linked <- reactive({req(input$linked_model,input$linked_x,input$link_a0,input$link_a1,input$link_b0,input$link_b1);validate(need(all(abs(c(input$link_a0,input$link_a1,input$link_b0,input$link_b1))<=2),'Choose coefficients between −2 and 2.'));vglm_link_calculation(input$linked_model,input$linked_x,input$link_a0,input$link_a1,input$link_b0,input$link_b1)})
   output$linked_steps <- renderUI({
     v<-linked();first<-if(input$linked_model=='zip')'Structural-zero probability π' else 'Mean μ';second<-if(input$linked_model=='zip')'Poisson component rate λ' else 'Size κ'
@@ -174,6 +267,12 @@ server <- function(input, output, session) {
   output$lab_warning <- renderUI({if(lab_kind()!='zip')return(NULL); f<-fits(); if(length(f$warnings))div(class='callout',strong('Fit messages'),tags$ul(lapply(f$warnings,tags$li)),p('Inspect these messages before interpreting the fit.'))})
   output$irls_table <- renderTable({req(input$irls_iteration);head(poisson_irls_trace(),input$irls_iteration+1L)},digits=5)
   output$model_output <- renderPrint({f<-fits();cat('ZIP coefficients (columns identify linked parameters)\n');print(coef(f$zip,matrix=TRUE));cat('\nZIP constraints\n');print(VGAM::constraints(f$zip));cat('\nPoisson GLM coefficients\n');print(coef(f$pois))})
+  reproduced_figures_server()
+  gaitd_teaching_server('gaitd_teach')
+  categorical_probability_server('cat_prob')
+  series_demo_server(input,output)
+  study_lab_server('course_lab',current)
+  model_finder_server(input,output,session,course_registry)
   application_server(input, output, session, current)
   psi_server(input, output, session, current)
   core_explore_server(input, output, session, current)

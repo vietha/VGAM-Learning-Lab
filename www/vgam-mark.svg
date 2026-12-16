@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <title>VGAM Learning Lab</title>
+  <desc>A smooth V-shaped regression curve through a scatter of observations.</desc>
+  <style>@media (max-width: 24px) { .minor { display:none } }</style>
+  <rect width="48" height="48" rx="12" fill="#104f43"/>
+  <path d="M7 12 C13 21 15 34 23 34 S33 19 41 9"
+        fill="none" stroke="#fffdf5" stroke-width="3.8" stroke-linecap="round"/>
+  <g fill="#ffc865">
+    <circle cx="16" cy="14" r="2.8"/>
+    <circle cx="25" cy="27" r="2.8"/>
+    <circle cx="38" cy="26" r="2.8"/>
+  </g>
+  <g class="minor" fill="#8ce4c5">
+    <circle cx="8" cy="26" r="2.2"/>
+    <circle cx="16" cy="37" r="2.2"/>
+    <circle cx="29" cy="17" r="2.2"/>
+    <circle cx="32" cy="37" r="2.2"/>
+  </g>
+</svg>

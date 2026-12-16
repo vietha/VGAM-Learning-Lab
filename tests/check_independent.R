@@ -7,9 +7,15 @@ stopifnot(!dir.exists(file.path(stage,'VGAM-Workshop-DEC2026')))
 if(requireNamespace('rsconnect',quietly=TRUE)) {
   deployment <- rsconnect::listDeploymentFiles(project)
   stopifnot(!any(grepl('^VGAM-Workshop-DEC2026(/|$)',deployment)),
-    all(c('app.R','www/workshop-figures/psi-11.png','www/examples/parameter-space-inference.R') %in% deployment))
+    all(c('app.R','www/examples/figures/gaitd-figures.R','www/examples/parameter-space-inference.R') %in% deployment))
   cat('Deployment excludes local workshop materials and retains bundled assets.\n')
 }
 setwd(stage)
+source('tests/check_reproduction.R',chdir=FALSE)
 source('tests/check.R',chdir=FALSE)
+source('tests/check_platform.R',chdir=FALSE)
+source('tests/check_categorical.R',chdir=FALSE)
+source('tests/check_chapter_layout.R',chdir=FALSE)
+source('tests/check_teaching.R',chdir=FALSE)
+source('tests/check_editorial.R',chdir=FALSE)
 cat('All checks passed without the source workshop directory.\n')

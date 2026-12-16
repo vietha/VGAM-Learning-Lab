@@ -131,7 +131,7 @@ case_study_ui <- function(x) {
     if(cfg$kind=='ordinal')shiny::div(class='table-wrap',shiny::tableOutput('case_probabilities')),
     shiny::tags$details(shiny::tags$summary('Inspect coefficients and constraints'),shiny::verbatimTextOutput('case_coefficients')),
     shiny::tags$details(shiny::tags$summary('Inspect observed and fitted values'),shiny::div(class='table-wrap',shiny::tableOutput('case_diagnostics'))),
-    shiny::div(class='download-row',shiny::downloadButton('download_case_data','Original dataset · CSV'),shiny::downloadButton('download_case_script','Current analysis · R script'))
+    shiny::div(class='download-row',shiny::downloadButton('download_case_data','Original dataset · CSV'))
   )
 }
 
@@ -235,6 +235,7 @@ application_server <- function(input,output,session,current) {
     }
     code
   })
+  output$case_script_code<-shiny::renderText(script())
   output$download_case_data<-shiny::downloadHandler(filename=function()paste0(cfg()$dataset,'.csv'),content=function(file)write.csv(result()$raw,file,row.names=FALSE))
   output$download_case_script<-shiny::downloadHandler(filename=function()paste0(cfg()$dataset,'-analysis.R'),content=function(file)writeLines(script(),file))
 }

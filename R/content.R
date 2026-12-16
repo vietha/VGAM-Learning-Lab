@@ -73,7 +73,11 @@ chapters <- list(
     'n <- 100\nk <- 1:(n - 1)\nbeta <- qlogis(k/n)\nse <- sqrt(1/k + 1/(n-k))\nz <- beta/se\nplot(beta, z, type = "l", lwd = 2,\n     xlab = "Estimated log odds", ylab = "Wald z")\nabline(h = 0, v = 0, col = "grey70")\n# Workshop diagnostics (VGAM >= 1.1-15):\n# summary(endo_vglm, wsdm = TRUE)\n# copsd(endo_vglm); wsdm(endo_vglm)',
     'Can a larger coefficient have a smaller absolute Wald statistic?',c('Yes, if its estimated standard error grows sufficiently fast','No, significance always grows with effect size','Only if the coefficient is negative'),1,'This non-monotonic behaviour is central to the Hauck–Donner effect.',source=5,help='hdeff')
 )
-workshop <- data.frame(session=1:5, title=c('Introduction to VGAM','Variance factorized loglinear models','GAITD regression','Generally-flated regression','Parameter-space inference'))
+workshop <- data.frame(session=1:5, title=c(
+  'Introduction to the VGAM Package',
+  'Variance Factorized Loglinear Models for Overdispersed and Underdispersed Counts',
+  'Generally Altered, Inflated, Truncated and Deflated Regression',
+  'Generally-Flated Regression','Parameter Space Inference'))
 
 # Additional explanations of distributional regression and inference.
 chapters[[1]]$sections[['About these materials']] <- 'The lessons introduce VGAM theory through mathematical explanations, interactive experiments and reproducible R examples. Further reading includes Thomas Yee’s VGAM book, the package documentation and the Auckland workshop held on 16 December 2026.'

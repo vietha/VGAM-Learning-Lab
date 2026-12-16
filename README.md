@@ -1,44 +1,87 @@
 # VGAM Learning Lab
 
-A public R Shiny course and searchable package reference for learning the VGAM framework. The course progresses from regression foundations to all six central modelling functions, distribution applications, and Thomas Yee’s Auckland workshop extensions (16 December 2026).
+**Learn to fit and interpret vector generalized linear and additive models in R.** This interactive Shiny app combines 54 course chapters, 12 mathematical foundations lessons, and a searchable guide to the [VGAM package](https://cran.r-project.org/package=VGAM).
 
-## Run locally
+If you know basic statistics and can run an R script, you can start here. The course builds from ordinary linear regression to models that describe several features of a distribution at once. For example, you can investigate whether a predictor changes both the **average** of a response and its **variability**.
+
+[Run the app](#run-the-app) · [Try a first experiment](#try-a-first-experiment) · [Choose a learning path](#choose-a-learning-path) · [Browse R examples](www/examples/course/)
+
+![Chapter 7 of VGAM Learning Lab. The inverse logit curve maps a predictor of zero to a probability of one half.](docs/link-explorer.png)
+
+## Run the app
+
+Install [R](https://cran.r-project.org/), then download and extract the repository using **Code → Download ZIP** on GitHub. If you use Git, you can clone it instead.
+
+```sh
+git clone https://github.com/vietha/VGAM-Learning-Lab.git
+cd VGAM-Learning-Lab
+```
+
+Open `VGAM-Learning-App.Rproj` in RStudio, or start R in the folder containing `app.R`. Run the following in the **R console**.
 
 ```r
-install.packages(c("shiny", "bslib", "VGAM", "VGAMdata", "VGAMextra", "sass"))
+# Install once
+install.packages(c(
+  "shiny", "bslib", "sass", "jsonlite",
+  "VGAM", "VGAMdata", "VGAMextra"
+))
+
+# Start the app
 shiny::runApp(".", launch.browser = TRUE)
 ```
 
-`renv.lock` records the tested environment: R 4.5.1, VGAM 1.1-14 and VGAMdata 1.1-13, plus UI dependencies. For a project-local environment, install `renv` and run `renv::restore()` before starting the app. The app never installs dependencies itself.
+The app opens in your browser. Keep R running while you work. Press **Esc** in RStudio or **Ctrl+C** in a terminal to stop the app. The repository includes the examples and figures needed to run the course. No workshop files are required.
 
-## Learn and find a model
+## Try a first experiment
 
-A separate Mathematical Foundations reader offers M1–M12 with contextual links in all 54 chapters. Each lesson includes a numerical example, a live plot, its corresponding R calculation and a worked question. Closing the reader returns to the same chapter and fitted analysis.
+How can a regression predictor take any real value while a probability stays between zero and one?
 
-The 54-chapter course follows the VGAM book’s framework and application areas, supplemented by current package documentation and workshop material. Chapters separate Theory, Application (or a conceptual Explore lab), R Code, Exercises and References. Each content section appears once. Fitted examples combine their question, data, controls, results and interpretation in Application; conceptual chapters omit tabs they do not need. Application scripts are downloadable within Application, with an optional View R code panel. Conceptual chapters retain R Code for separate coding examples. Parameter Space Inference retains its eight specialized topic tabs and calculated visualizations.
+1. Search for **7** and open **Parameter Link Functions for VGLMs → Explore**.
+2. Select **Logit · probability** and keep the direction set to **Inverse**. Move the predictor from 0 to 1. The probability rises from 0.50 to about 0.73.
+3. Move from 1 to 2. The probability now rises to about 0.88. The same step on the predictor scale produces a smaller change in probability.
+4. Switch to **Log · positive parameter**. At zero the curve now gives 1. Each unit increase multiplies the parameter by about 2.72.
 
-The model finder indexes all 535 installed VGAM help topics, including 188 topics whose documented return values identify family objects. Search includes titles, descriptions and aliases. Filters cover entry type, application area, parameter structure and reviewed fitting-function combinations. Unreviewed combinations are explicitly distinguished from unsupported combinations. The index is generated from the installed version rather than maintaining a fixed family count.
+You can reproduce those values in base R.
 
-Coverage badges distinguish full interactive analyses, interactive lessons, theory/exploration and theory/reference chapters. A coverage map, six-function pathway and glossary are available in Find a model. The course provides broad framework coverage; it does not claim an individual fitted lesson for every family or complete instruction for companion packages.
+```r
+eta <- 0:2
+data.frame(eta, probability = plogis(eta), positive_mean = exp(eta))
+```
+
+This distinction matters in a **vector generalized linear model (VGLM)**. A zero-inflated Poisson model can use one predictor for the probability of a structural zero and another for the mean count in the Poisson component. Each predictor has its own link. Chapter 23 brings them together.
+
+## Choose a learning path
+
+| What would you like to learn? | Chapters | What you can try |
+| --- | --- | --- |
+| Start with regression | 1–5 | Compare a linear model, a generalized linear model (GLM) and a generalized additive model (GAM). |
+| Fit a VGLM or a vector generalized additive model (VGAM) | 6–13 | Use `vglm()` and `vgam()` to explore links, shared coefficients and smooth effects. |
+| Model several responses together | 14–19 | Explore reduced rank, row–column interactions and ordination with `rrvglm()`, `rcim()`, `cqo()` and `cao()`. |
+| Choose a response distribution | 20–27 | Compare Poisson and negative binomial fits to machinist accident counts, investigate excess zeros, or model dependence. |
+| Analyse categorical data | 28–34 | Compare nominal and ordinal models and examine the proportional odds assumption. |
+| Study tails, censoring or incomplete counts | 35–41 | Fit quantiles, analyse event times or estimate population size from positive counts. |
+| Investigate unusual counts and inference | 42–45 | Explore dispersion, spikes in reported sleep hours and the behaviour of Wald tests near parameter boundaries. |
+| Assess a model | 46–48 | Find package functions, check predictions on held-out observations and explore companion packages. |
+| Work with time series | 49–54 | Use VGAMextra to study lagged effects, multiple series, changing volatility and long-run relationships. |
 
 <details>
-<summary>Course chapters</summary>
+<summary>View all 54 chapter titles</summary>
 
 1. Introduction
 2. R, Data and Reproducible Analysis
-3. Linear and Generalized Linear Models
-4. Smoothing and Generalized Additive Models
+3. From Linear Models (LMs) to Generalized Linear Models (GLMs)
+4. From GLMs to Generalized Additive Models (GAMs)
 5. Likelihood, Score and Information
 6. The VGLM Framework
 7. Parameter Link Functions for VGLMs
-8. VGLM Estimation: Fisher Scoring and IRLS
+8. Vector Generalized Linear Model Estimation: Fisher Scoring and Iteratively Reweighted Least Squares
 9. Constraint Matrices
 10. Predictor-Specific Covariates and Design Matrices
 11. VGLM Inference and Diagnostics
 12. Vector Generalized Additive Models
 13. Penalized Vector Generalized Additive Models
-14. Reduced-Rank VGLMs and Ordination
-15. Reduced-Rank VGLMs: Hunting Spiders
+14. Reduced-Rank Vector Generalized Linear Models and Ordination
+15. Reduced-Rank Vector Generalized Linear Models: Hunting Spiders
 16. Doubly Constrained Reduced-Rank VGLMs
 17. Row–Column Interaction Models
 18. Constrained Quadratic Ordination
@@ -66,7 +109,7 @@ Coverage badges distinguish full interactive analyses, interactive lessons, theo
 40. Positive Counts and Capture–Recapture
 41. Binary VGAMs: Hunua Plant Presence
 42. Variance Factorized Loglinear Models
-43. GAITD Regression
+43. Generally Altered, Inflated, Truncated and Deflated Regression
 44. Generally-Flated Regression
 45. Parameter Space Inference
 46. The VGAM Package
@@ -79,90 +122,37 @@ Coverage badges distinguish full interactive analyses, interactive lessons, theo
 53. Conditional Volatility and Heavy-Tailed Errors
 54. Cointegration and Error Correction Models
 
-Chapters 49–54 use VGAMextra 0.0-9, Hong Kong and Mexico City observations, and seeded simulations. The integrated model comparison uses a chronological holdout with a stats::arima forecast. The experimental volatility family is under review in VGAMextra. Each download includes the common plotting functions.
-
 </details>
 
-## Explanation before experimentation
+## Study tools
 
-Every chapter now includes a topic-specific modelling motivation, a numerical worked calculation and an explained reasoning check. Eleven original SVG figures support the explanations of links, likelihood, dispersion, smoothing, latent responses, ordered probabilities, zeros, censoring and return levels. These figures complement the interactive analyses; they are not presented as empirical evidence.
+- Open **Prerequisites** for links to earlier chapters and relevant mathematics. Open **Menu → Mathematical Foundations** for lessons on probability, likelihood, calculus, matrix algebra, inference and smoothing. Close the lesson to return to your analysis.
+- **Explore** lets you change a quantity and watch the result. **Application** chapters let you fit models to real or simulated data. Where a Run button appears, run the analysis again after changing a setting.
+- **View R code** reveals the script beside the example. Copy the code or download the script and, where available, the data. Try the [ordinal regression comparison](www/examples/course/ordinal_families.R) or the [sleep duration analysis](www/examples/course/gaitd_sleep.R).
+- **Menu → Find a model** searches help topics from the installed version of VGAM. Use this when you know a function name or want to compare families beyond the worked examples.
+- **Menu → Resources** collects journal articles, CRAN manuals, dataset descriptions and a chapter reading guide. **Menu → Settings** adjusts text size and background. Reading preferences and completed quiz questions are saved in your browser.
 
-GAITD has a longer source-led treatment: parent distributions, heaping/seeping, four operators, a worked normalization budget, parametric versus nonparametric components, regression links, moments, feasibility/identification, GT-expansion and interpretation. A Theory module builds valid modified Poisson/NB laws interactively. Five figures are generated in R from VGAMdata datasets and VGAM probability functions, with methodological slide citations, explicit filters, interpretations, and downloadable plotting code and data. No slide screenshots are served. Section headings use formal statistical terminology throughout the standard chapters.
+## Reproducibility and testing
 
-The GAITD Application now reproduces the workshop's real sleep-duration analysis by aggregating sleep records in VGAMdata::xs.nz (10,264 reports). It compares all eight GT-expansion multipliers and displays the fitted law on the original hours scale. The preferred multiplier 5 reproduces the reported log likelihood and added eight-hour mass. A separate combined-operator simulation remains downloadable as an additional example. Parent rate, final response mean and special-value component mass are explicitly distinguished.
+The [lockfile](renv.lock) records the development environment. To use those package versions, install `renv` and run `renv::restore()` in a fresh project copy before launching the app. To report an issue, include the chapter, selected controls and output of `sessionInfo()`.
 
-The editorial standard and source crosswalk are documented in [docs/teaching-standard.md](docs/teaching-standard.md).
-
-## Reproducible practical work
-
-All six central functions have fitted applications: `vglm()`, `vgam()`, `rrvglm()`, `rcim()`, `cqo()` and `cao()`. The original machinists, possums, pneumoconiosis and Hunua applications remain available.
-
-Twenty-four additional shared labs use standalone scripts in `www/examples/course/` as their executable source. Curated controls select validated settings; explicit Run buttons trigger fits, and results are cached within the session. Downloads contain the exact script used for the displayed fit and the analysis dataset. Changing a control marks results stale until the next run. Learner input is never interpreted as arbitrary R code.
-
-Applications include:
-
-- Hunting-spider reduced-rank regression, quadratic ordination and additive ordination; labelled enrolment-table RCIMs.
-- Backfitting versus O/P-spline VGAMs with a fixed held-out evaluation set.
-- Normal location–scale, Gamma, bivariate normal, multinomial, quantile, expectile and extreme-value models.
-- Frank copula dependence and right-censored lognormal event-time regression.
-- Tobit censoring, positive-count population estimation and stratified predictive validation.
-- Fitted VFL coordinates through native NB constraints; combined alteration/inflation/truncation/deflation; generally-flated Poisson regression.
-
-Real datasets come from VGAM or R’s datasets package. Simulations are explicitly labelled and retain their generating assumptions. Data dictionaries, provenance, interpretation, practice tasks and limitations accompany the labs. Warnings are retained, and an unavailable likelihood is not represented as a successful likelihood estimate.
-
-The generally-flated lab uses an explicit bounded maximum-likelihood optimization, not the newer package-native `zfpoisson()` helper. It checks convergence and flags active bounds; LR inference requires an interior regular solution. Native `zfpoisson()` examples require VGAM >= 1.1-15. Quantile families are supplied by VGAMdata in the pinned environment and may produce convergence warnings. Doubly constrained reduced-rank models have theory and a constraint-construction example; their specialized fitting restrictions are documented, rather than presenting an unvalidated general-purpose fitter.
-
-## Categorical data analysis
-
-Chapters 28–34 form a dedicated pathway based on Yee (2010), *The VGAM Package for Categorical Data Analysis*, and current family documentation:
-
-- Categorical responses and model choice, with a live probability-target calculator.
-- Factor predictors and reference coding, including why log1p() is a covariate specification choice.
-- Multinomial regression and the pneumoconiosis worked application.
-- Cumulative/propodds, adjacent-category, continuation-ratio and stopping-ratio comparisons on the same real grouped data.
-- Partial proportional odds, including equivalent parallel formulas and explicit constraint checks.
-- Ordinal VGAM smooths and partially shared effects.
-
-Categorical labs show category probabilities, cumulative probabilities where order is meaningful, linked predictors, factor profiles and coefficient constraints. They retain exact scripts and dataset downloads. The partial and smooth ordinal examples are clearly labelled simulations; their chosen age/sex effects are not clinical claims. Directions are explicit: propodds and cumulative defaults differ. Equivalent logit continuation/stopping parameterizations are tested for identical fitted probabilities. Point-prediction curves are not presented as confidence intervals.
-
-## Reading and navigation
-
-White and warm-paper backgrounds and 19/21/23px reading sizes persist in local storage. Correct quiz answers also persist as stable chapter IDs in this browser; there are no accounts or server-side learner records. Shareable links use `#chapter=penalized&tab=explore` and restore the chapter and tab on reload.
-
-KaTeX 0.16.22, fonts and the renderer are bundled locally with their license. Mathematical output includes accessible MathML. Equations and tables scroll inside their panels on small screens. Curated computations and bundled assets work without an internet connection; external documentation links require internet access.
-
-## Architecture
-
-- `R/teaching_notes.R`, `R/gaitd_lesson.R` and `R/teaching_visuals.R` provide the deeper explanatory material and probability constructions.
-- `R/course_registry.R` builds the canonical registry with stable IDs, prerequisites, coverage, sources and experiments. Existing validated lesson content is imported from the original content files.
-- `R/learning_platform.R` supplies the shared experiment interface, Shiny module, script runner, package catalogue, glossary, coverage map, data dictionaries and applied tasks.
-- `www/examples/course/` contains the standalone analyses; `app.R` connects the registry to course navigation and the reference interface.
-- Existing model, application and parameter-space helpers retain their numerical checks and workshop visualizations.
-
-The reference catalogue is derived from VGAM’s installed help files, attributed to Thomas Yee and contributors, with links back to each source topic. Application categories are discovery aids; fitting compatibility and parameterizations must be checked against each family’s restrictions.
-
-## Validation
+To check the app in an isolated directory, install the additional test dependency with `install.packages("xml2")`, then run this command from the project root.
 
 ```sh
-Rscript tests/check.R
-Rscript tests/check_platform.R
-Rscript tests/check_categorical.R
-Rscript tests/check_chapter_layout.R
-Rscript tests/check_teaching.R
 Rscript tests/check_independent.R
 ```
 
-The original checks verify GLM/VGLM agreement, probability identities, weighted likelihoods, links, IRLS, application models, parameter-space calculations and Shiny behavior. Expanded checks run every exposed shared-lab setting, validate rank-zero table expectations, response probabilities, finite fitted quantities, script/control validation and stale-result handling. Categorical checks additionally reconstruct probabilities from each link, compare equivalent parameterizations, verify partial/smooth constraints, check grouped multinomial likelihoods and exercise all probability views. Browser checks cover all chapters, mathematical rendering, live fitting, reference search, deep links and mobile overflow.
+The suite checks statistical calculations, reproducible examples, chapter navigation and Shiny server behaviour. See the [teaching guide](docs/teaching-standard.md) for the approach used to develop lessons.
 
-The independent check copies the deployable app into a temporary directory without the workshop sources and runs all statistical and chapter-layout suites. `.gitignore` and `.rscignore` exclude `VGAM-Workshop-DEC2026/`. The app serves only its own bundled assets; original workshop PDFs and scripts are never registered as public resource paths.
+## Authors and further reading
 
-## Sources
+**Ha Truong** developed the app and its learning materials. VGAM Learning Lab is an independent educational project. **Thomas W. Yee** authored VGAM and presented the University of Auckland workshop on 16 December 2026 that informed the advanced lessons. **Victor Miranda** authored VGAMextra.
 
-- Yee (2015), *Vector Generalized Linear and Additive Models: With an Implementation in R*, Springer. [Book contents](https://www.stat.auckland.ac.nz/~yee/VGLAM/toc.pdf).
-- Yee (2010), [The VGAM Package for Categorical Data Analysis](https://www.jstatsoft.org/article/view/v032i10), *Journal of Statistical Software*, 32(10).
-- [VGAM package documentation](https://search.r-project.org/CRAN/refmans/VGAM/html/VGAM-package.html) and the installed, versioned family help topics.
-- Thomas Yee’s Auckland workshop (16 December 2026): Introduction, VFL, GAITD, Generally-Flated Regression and Parameter Space Inference. Original materials remain local references; selected bundled figures retain author attribution and source-page citations.
-- [Thomas Yee’s GAITD companion](https://frigau-gaitd.share.connect.posit.cloud/).
-- The book-style navigation was inspired by [Forecasting: Principles and Practice](https://otexts.com/fpp3/). Lesson prose and application explanations are original teaching material.
+- Yee, T. W. (2015). [Vector Generalized Linear and Additive Models: With an Implementation in R](https://doi.org/10.1007/978-1-4939-2818-7). Springer.
+- Yee, T. W. (2010). [The VGAM Package for Categorical Data Analysis](https://www.jstatsoft.org/article/view/v032i10). *Journal of Statistical Software*, 32(10).
+- Package documentation on CRAN for [VGAM](https://cran.r-project.org/package=VGAM), [VGAMdata](https://cran.r-project.org/package=VGAMdata) and [VGAMextra](https://cran.r-project.org/package=VGAMextra).
+- Hyndman and Athanasopoulos, [Forecasting: Principles and Practice](https://otexts.com/fpp3/), inspired the book-style navigation.
 
-Highlighted terms open inline definitions on hover, focus or click. The glossary uses the same definitions. Run `Rscript tests/check_reproduction.R` to verify terminology coverage and generated figures.
+## License
+
+The app is distributed under the [MIT License](LICENSE). Bundled third-party software and fonts retain their own licenses in [www/vendor](www/vendor/).

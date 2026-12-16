@@ -1,14 +1,17 @@
 # VGAM Learning Lab
 
+**[Open VGAM Learning Lab on Posit Connect Cloud →](https://hatruong87-vgam-learning-lab.share.connect.posit.cloud/)**
+Explore the course in your browser without installing R.
+
 **Learn to fit and interpret vector generalized linear and additive models in R.** This interactive Shiny app combines 54 course chapters, 12 mathematical foundations lessons, and a searchable guide to the [VGAM package](https://cran.r-project.org/package=VGAM).
 
 If you know basic statistics and can run an R script, you can start here. The course builds from ordinary linear regression to models that describe several features of a distribution at once. For example, you can investigate whether a predictor changes both the **average** of a response and its **variability**.
 
-[Run the app](#run-the-app) · [Try a first experiment](#try-a-first-experiment) · [Choose a learning path](#choose-a-learning-path) · [Browse R examples](www/examples/course/)
+[Try a first experiment](#try-a-first-experiment) · [Choose a learning path](#choose-a-learning-path) · [Browse R examples](www/examples/course/) · [Run locally](#run-locally)
 
 ![Chapter 7 of VGAM Learning Lab. The inverse logit curve maps a predictor of zero to a probability of one half.](docs/link-explorer.png)
 
-## Run the app
+## Run locally
 
 Install [R](https://cran.r-project.org/), then download and extract the repository using **Code → Download ZIP** on GitHub. If you use Git, you can clone it instead.
 

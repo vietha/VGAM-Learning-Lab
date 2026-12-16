@@ -13,6 +13,7 @@ source('R/public_resources.R', local=TRUE)
 source('R/categorical_course.R', local=TRUE)
 source('R/course_registry.R', local=TRUE)
 source('R/learning_platform.R', local=TRUE)
+source('R/model_search.R',local=TRUE)
 source('R/editorial.R', local=TRUE)
 source('R/chapter_layout.R', local=TRUE)
 source('R/teaching_visuals.R', local=TRUE)
@@ -37,6 +38,7 @@ course_order <- names(course_registry)
 resources_id <- length(chapters) + 1L
 finder_id <- length(chapters) + 2L
 model_catalogue <- build_model_catalogue()
+model_index <- finder_index(model_catalogue)
 model_catalogue$Category <- vapply(paste(model_catalogue$Title, model_catalogue$Aliases), catalogue_category, character(1))
 
 search_entries <- c(lapply(seq_along(chapters), function(i) {

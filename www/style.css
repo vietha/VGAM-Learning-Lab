@@ -348,3 +348,16 @@ body:has(#math-library[open]) {overflow:hidden}
 .reference-list .math-link {font-weight:650;padding:0 0 4px;text-decoration:none}
 .package-links {display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:.93em}
 .workshop-index ol {padding-left:1.4em;margin-bottom:0}
+
+#reference_tabs {margin-bottom:20px}
+#model_query {font-size:17px;padding:12px;height:auto}
+.finder-examples,.finder-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.finder-examples button {border-radius:20px;color:var(--green);font-size:15px;padding:6px 12px}
+.finder-examples button:hover,.finder-examples button:focus-visible {background:var(--accent-panel)}
+.finder-actions {justify-content:space-between;font-size:16px;margin-top:12px}
+.finder-filters {margin:0 0 20px}
+.finder-filters summary {color:var(--green);font-weight:600;cursor:pointer}
+.finder-filters .lab-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px 16px}
+.finder-filters .lab-controls>.shiny-input-container {width:100%;min-width:0}
+.finder-empty {padding:16px;background:var(--accent-panel);border-radius:10px;margin-bottom:20px}
+#model_results .resource-card .btn {white-space:normal;overflow-wrap:anywhere}

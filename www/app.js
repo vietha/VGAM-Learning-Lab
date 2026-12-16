@@ -432,3 +432,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }).observe(document.body,{childList:true,subtree:true});
 });
+
+document.addEventListener('click', event => {
+  const example = event.target.closest('[data-model-query]');
+  if (example) Shiny.setInputValue('model_example',example.dataset.modelQuery,{priority:'event'});
+});

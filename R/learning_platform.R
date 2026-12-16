@@ -162,6 +162,7 @@ build_model_catalogue <- function() {
     data.frame(Topic=sub('\\.Rd$','',file),Title=title,Type=type,Aliases=paste(aliases,collapse=', '),Description=substr(description,1,700),stringsAsFactors=FALSE)
   })
   d <- do.call(rbind,rows)
+  d$Type[d$Topic %in% c('vglm','vgam','rrvglm','grc','cao','cqo')] <- 'Method or reference'
   d$Package <- "VGAM"
   d$Parameter_structure <- "Consult family documentation"
   d$Reviewed_fitting_functions <- "Consult family documentation"
@@ -189,12 +190,12 @@ build_model_catalogue <- function() {
 catalogue_category <- function(text) {
   text<-tolower(text)
   patterns<-c('Zeros, alteration and truncation'='inflated|altered|truncat|gaitd|flated|positive poisson|positive negative',
+    'Counts and discrete'='negative binomial|negbinomial|poisson|discrete|geometric|zeta|zipf',
     'Categorical and binary'='multinomial|ordinal|cumulative|binomial|binary|categorical|bradley',
     'Extremes'='extreme|pareto|gumbel|frechet|gev',
-    'Quantiles and expectiles'='quantile|expectile|asymmetric.*laplace|asymmetric.*normal|lms',
+    'Quantiles and expectiles'='quantile|expectile|asymmetric.*laplace|asymmetric.*normal|\\blms\\b',
     'Censoring and survival'='censor|tobit|survival|hazard',
     'Multivariate and dependence'='bivariate|multivariate|copula|correlat',
-    'Counts and discrete'='poisson|negative binomial|discrete|geometric|multinomial|zeta|zipf',
     'Continuous distributions'='normal|gamma|beta|weibull|continuous|distribution|laplace|logistic')
   for(n in names(patterns))if(grepl(patterns[[n]],text))return(n)
   'Other documented topics'
@@ -202,16 +203,11 @@ catalogue_category <- function(text) {
 model_catalogue <- NULL # Loaded explicitly once after curriculum initialization.
 
 model_finder_ui <- function() shiny::tagList(
-  shiny::span(class='eyebrow','VERSIONED PACKAGE REFERENCE'),shiny::h1('Find a model'),
-  shiny::p(class='chapter-intro','Connect a response type and modelling question to a family, a link and a worked lesson.'),
-  shiny::p(sprintf('VGAM %s. Family and method reference. Fitting-function filters cover selected documented combinations; family-specific arguments and restrictions apply.',packageVersion('VGAM'))),
+  shiny::h1('Find a model'),
+  shiny::p(class='chapter-intro',sprintf('Search VGAM %s help topics or choose a starting point below.',packageVersion('VGAM'))),
   bslib::navset_tab(id='reference_tabs',
     bslib::nav_panel('Package reference',
-      shiny::div(class='lab-controls',shiny::textInput('model_query','Search titles, aliases and descriptions',placeholder='e.g. negative binomial, correlation, gamma'),
-        shiny::selectInput('model_type','Entry type',c('Families'='Family','Links'='Link','Datasets'='Dataset','Methods and references'='Method or reference','All'='All')),
-        shiny::selectInput('model_category','Application area',c('All',sort(unique(model_catalogue$Category)))),
-        shiny::selectInput('model_engine','Fitting function',c('All','vglm','vgam','rrvglm','rcim','cqo','cao')),
-        shiny::selectInput('model_parameters','Parameter structure',c('All',sort(unique(model_catalogue$Parameter_structure))))),
+      finder_controls(),
       shiny::uiOutput('model_results'),shiny::downloadButton('catalogue_download','Download complete reference · CSV')),
     bslib::nav_panel('Six modelling functions',shiny::uiOutput('function_map')),
     bslib::nav_panel('Course coverage',shiny::uiOutput('coverage_map')),
@@ -223,19 +219,7 @@ function_learning_map <- function() data.frame(
   Lesson=c('vglm_framework','penalized','rr_fit','rcim','cqo','cao'),stringsAsFactors=FALSE)
 
 model_finder_server <- function(input,output,session,registry) {
-  output$model_results<-shiny::renderUI({
-    d<-model_catalogue;q<-tolower(trimws(if(is.null(input$model_query))'' else input$model_query))
-    if(nzchar(q))d<-d[grepl(q,tolower(paste(d$Title,d$Aliases,d$Description)),fixed=TRUE),]
-    if(!is.null(input$model_type)&&input$model_type!='All')d<-d[d$Type==input$model_type,]
-    if(!is.null(input$model_category)&&input$model_category!='All')d<-d[d$Category==input$model_category,]
-    if(!is.null(input$model_engine)&&input$model_engine!='All')d<-d[vapply(strsplit(d$Reviewed_fitting_functions,', ',fixed=TRUE),function(x)input$model_engine %in% x,logical(1)),]
-    if(!is.null(input$model_parameters)&&input$model_parameters!='All')d<-d[d$Parameter_structure==input$model_parameters,]
-    shiny::tagList(shiny::p(role='status',paste(nrow(d),'matching help topics. Showing up to 40; refine the search for more.')),
-      lapply(seq_len(min(40,nrow(d))),function(i){r<-d[i,];related<-Filter(function(x)x$help %in% strsplit(r$Aliases,', ',fixed=TRUE)[[1]],registry)
-        shiny::div(class='resource-card',shiny::span(class='eyebrow',paste(r$Type,'·',r$Category)),shiny::h3(r$Title),shiny::tags$code(r$Aliases),shiny::p(r$Description),shiny::p(r$Parameter_structure,' · Fitting functions: ',r$Reviewed_fitting_functions),
-          shiny::a('Family / topic documentation ↗',href=paste0('https://search.r-project.org/CRAN/refmans/VGAM/html/',utils::URLencode(r$Topic,reserved=TRUE),'.html'),target='_blank',rel='noopener'),
-          if(length(related))lapply(related,function(x)shiny::tags$button(type='button',class='btn btn-outline-primary',`data-chapter`=chapter_index(x$id),paste('Learn:',x$title))) else shiny::p(class='muted','Package reference. Consult the family documentation for examples, supported methods and modelling restrictions.'))}))
-  })
+  finder_results(input,output,session,registry)
   output$function_map<-shiny::renderUI({m<-function_learning_map();shiny::tagList(shiny::p('Family support differs between fitting functions. In particular, CQO and CAO accept a restricted set; a vglm family is not automatically supported by ordination methods.'),lapply(seq_len(nrow(m)),function(i)shiny::div(class='resource-card',shiny::h2(paste0(m$Function[i],'()')),shiny::p(m$Purpose[i]),shiny::tags$button(type='button',class='btn btn-outline-primary',`data-chapter`=chapter_index(m$Lesson[i]),'Open learning pathway →'))))})
   output$coverage_map<-shiny::renderUI(shiny::tagList(lapply(registry,function(x)shiny::div(class='coverage-row',shiny::tags$button(type='button',class='chapter-link',`data-chapter`=chapter_index(x$id),x$title),shiny::span(class='coverage-badge',x$coverage)))))
   output$catalogue_download<-shiny::downloadHandler(filename=function()paste0('VGAM-',packageVersion('VGAM'),'-reference.csv'),content=function(file)write.csv(model_catalogue,file,row.names=FALSE))

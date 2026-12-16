@@ -63,8 +63,29 @@ shiny::testServer(server,{
   session$setInputs(restore_chapter='penalized',restore_progress=c('glm','links'))
   stopifnot(chapter()==chapter_index('penalized'),setequal(completed(),c(chapter_index('glm'),chapter_index('links'))))
   session$setInputs(find_model=1,model_query='negative binomial',model_type='Family',model_category='All')
-  stopifnot(chapter()==finder_id,grepl('Find a model',output$page$html,fixed=TRUE),grepl('matching help topics',output$model_results$html,fixed=TRUE))
+  stopifnot(chapter()==finder_id,grepl('Find a model',output$page$html,fixed=TRUE),grepl('matching help topic',output$model_results$html,fixed=TRUE))
   session$setInputs(chapter=chapter_index('cao'))
   stopifnot(grepl('course_lab-run',output$page$html,fixed=TRUE),grepl('Application',output$page$html,fixed=TRUE))
+})
+
+queries <- c('negative binomial'='negbinomial','NB2'='negbinomial',
+  'VGAM::vglm()'='vglm','rcim()'='grc','logit'='logitlink','many zeros'='zipoisson',
+  'ZIP'='zipoisson','zero inflation'='zipoisson','zero-inflated poisson'='zipoisson',
+  'ordinal logistic regression'='cumulative','counts'='poissonff',
+  'binary outcome'='binomialff','continuous response'='uninormal',
+  'overdispersed counts'='negbinomial','machinists'='machinists')
+for(q in names(queries)){
+  rows <- finder_search(q,model_index)$rows
+  stopifnot(length(rows)>0,model_catalogue$Topic[rows[1]]==queries[[q]])
+}
+stopifnot(finder_search('poissson',model_index)$suggestion=='poisson',
+  length(finder_search('datasets',model_index)$rows)>0)
+shiny::testServer(server,{
+  session$setInputs(find_model=1,model_query='NB2',model_type='Family',model_category='Counts and discrete')
+  stopifnot(grepl('negbinomial',output$model_results$html))
+  session$setInputs(model_type='Dataset')
+  stopifnot(grepl('Clear filters',output$model_results$html))
+  session$setInputs(model_type='All',model_category='All',model_query='poissson')
+  stopifnot(grepl('Try poisson',output$model_results$html))
 })
 cat('Expanded curriculum, curated analyses and model finder passed.\n')

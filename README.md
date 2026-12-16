@@ -1,7 +1,4 @@
-# VGAM Learning Lab
-
-**[Open VGAM Learning Lab on Posit Connect Cloud →](https://hatruong87-vgam-learning-lab.share.connect.posit.cloud/)**
-Explore the course in your browser without installing R.
+# VGAM Learning Lab [![Open app ↗](docs/open-app.svg)](https://hatruong87-vgam-learning-lab.share.connect.posit.cloud/)
 
 **Learn to fit and interpret vector generalized linear and additive models in R.** This interactive Shiny app combines 54 course chapters, 12 mathematical foundations lessons, and a searchable guide to the [VGAM package](https://cran.r-project.org/package=VGAM).
 

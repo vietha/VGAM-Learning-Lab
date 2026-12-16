@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24" viewBox="0 0 96 24">
+  <rect width="96" height="24" rx="6" fill="#175c48"/>
+  <text x="10" y="16.5" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">Open app</text>
+  <path d="M77 16 85 8M78 8h7v7" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

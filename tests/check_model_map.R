@@ -23,6 +23,13 @@ local({
 })
 shiny::testServer(server,{
   session$setInputs(chapter=chapter_index('orientation'))
+  for(beds in 1:5){
+    session$setInputs(intro_beds=as.character(beds))
+    expected <- c(as.numeric(beds<2),1-sum(dpois(0:beds,2)),.5*(beds<4))
+    stopifnot(max(abs(capacity_risks(beds)-expected))<1e-12)
+    bars <- xml2::read_html(output$intro_risk$html)
+    stopifnot(identical(xml2::xml_text(xml2::xml_find_all(bars,'//strong')),sprintf('%.1f%%',100*expected)))
+  }
   page <- xml2::read_html(output$page$html)
   stopifnot(length(xml2::xml_find_all(page,'//input[@name="intro_model"]'))==5,
             length(xml2::xml_find_all(page,'//section[@class="cover-question"][h3 and p/strong and p[@class="cover-example"]]'))==3,
@@ -32,13 +39,6 @@ shiny::testServer(server,{
             length(xml2::xml_find_all(page,'//details[@id="check" and not(@open)]'))==1,
             length(xml2::xml_find_all(page,'//*[@data-chapter="2"]'))>=1,
             length(xml2::xml_find_all(page,'//*[@id="model-map" or @id="routes"]'))==2)
-  nav <- xml2::read_html(output$chapter_contents$html)
-  anchors <- sub('^#','',xml2::xml_attr(xml2::xml_find_all(nav,'//a'),'href'))
-  stopifnot(all(c('scope','audience','outcomes','guide','routes') %in% anchors),
-            all(anchors %in% xml2::xml_attr(xml2::xml_find_all(page,'//*[@id]'),'id')))
-  for(k in names(model_names)){
-    session$setInputs(intro_model=k)
-    stopifnot(grepl(intro_examples[[k]],output$intro_example,fixed=TRUE))
   keys <- c('LM','GLM','VGLM','GAM','VGAM','OLS','MLE','IRLS','SE','CI','HDE','WSDM','COPS','COPSD')
   terms <- xml2::xml_find_all(page,'//strong/span[@class="cover-acronym"]')
   stopifnot(identical(xml2::xml_text(terms),keys))
@@ -59,6 +59,13 @@ shiny::testServer(server,{
     targets <- as.integer(xml2::xml_attr(xml2::xml_find_all(step,'.//button[@data-chapter]'),'data-chapter'))
     stopifnot(length(targets)>=2,all(targets %in% seq_along(chapters)),all(targets>1))
   }
+  nav <- xml2::read_html(output$chapter_contents$html)
+  anchors <- sub('^#','',xml2::xml_attr(xml2::xml_find_all(nav,'//a'),'href'))
+  stopifnot(all(c('scope','audience','outcomes','guide','routes') %in% anchors),
+            all(anchors %in% xml2::xml_attr(xml2::xml_find_all(page,'//*[@id]'),'id')))
+  for(k in names(model_names)){
+    session$setInputs(intro_model=k)
+    stopifnot(grepl(intro_examples[[k]],output$intro_example,fixed=TRUE))
   }
   for(id in names(model_lessons)){
     session$setInputs(chapter=chapter_index(id))

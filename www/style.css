@@ -485,3 +485,17 @@ body:has(#math-library[open]) {overflow:hidden}
 .cover-question p {margin:0 0 .65em}
 .cover-example {border-left:3px solid var(--green);padding-left:1em}
 .course-cover .ex-section {margin:10px 0;padding:14px 18px}
+
+.capacity-demo {background:var(--panel);border-radius:14px;padding:clamp(12px,3vw,24px);margin:1.2em 0}
+.capacity-demo #intro_beds {width:100%;margin-bottom:.65em}
+.capacity-demo .radio-inline {cursor:pointer;padding-block:6px}
+.capacity-demo input {accent-color:var(--green)}
+.capacity-row {display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.2em;align-items:center;gap:.6em;margin:.6em 0}
+.capacity-row strong {text-align:right;font-variant-numeric:tabular-nums}
+.capacity-track,.capacity-track span {display:block;height:.75em;border-radius:1em;background:var(--line)}
+.capacity-track span {background:var(--green)}
+.capacity-demo p {margin:1em 0 0}
+@media(max-width:560px) {
+  .capacity-row {grid-template-columns:1fr auto;gap:.2em}
+  .capacity-track {grid-row:2;grid-column:1/-1}
+}

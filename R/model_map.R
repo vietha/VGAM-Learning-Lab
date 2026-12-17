@@ -108,7 +108,14 @@ course_cover <- function(x, registry) {
       span(class='eyebrow','Introduction'),
       h1(x$subtitle),
       p(class='chapter-intro',x$introduction),
-      p('The difference matters whenever a decision depends on the chance of an unusually high or low outcome. The VGAM package for R lets you model how a whole distribution changes, from the most likely outcome to the extremes.'),
+      p(strong('What is the probability that more than three patients will need a bed tomorrow?')),
+      p('Imagine three wards with the same average demand. In one, exactly two patients need beds every day. In another, demand follows a ',strong('Poisson distribution'),', a common model for counts. In the third, demand is either zero or four, each equally likely. Assume each patient needs one bed for the day.'),
+      div(class='capacity-demo',
+        radioButtons('intro_beds','Available beds',choices=as.character(1:5),selected='3',inline=TRUE),
+        strong('Chance that demand exceeds capacity'),
+        div(role='status',uiOutput('intro_risk')),
+        p('Try one bed, then four. Which ward has the greatest risk each time?')),
+      p('The average alone cannot answer that question. With the ',strong('VGAM package for R'),', you can model how the distribution of demand changes with conditions and turn those changes into probabilities.'),
       tags$button(type='button',class='btn btn-primary',`data-chapter`=match('r_basics',names(registry)),'Start with data and R →'),
       x$sections[['A richer view of regression']],
       modelling_map(registry),
@@ -213,7 +220,24 @@ fit_model_map <- function(){
   list(d=env$d,temperature=env$grid$temperature,curves=env$curves)
 }
 
+capacity_risks <- function(beds) {
+  c('Always two'=as.numeric(2 > beds),
+    'Poisson'=stats::ppois(beds,lambda=2,lower.tail=FALSE),
+    'Zero or four'=mean(c(0,4) > beds))
+}
+
 model_map_server <- function(input,output) {
+  output$intro_risk <- renderUI({
+    req(input$intro_beds %in% as.character(1:5))
+    risks <- capacity_risks(as.integer(input$intro_beds))
+    tagList(lapply(names(risks),function(label){
+      pct <- 100 * risks[[label]]
+      div(class='capacity-row',span(label),
+        span(class='capacity-track',`aria-hidden`='true',
+          span(style=sprintf('width:%.5f%%',pct))),
+        strong(sprintf('%.1f%%',pct)))
+    }))
+  })
   output$intro_example <- renderText({
     k <- req(input$intro_model)
     req(k %in% names(intro_examples))

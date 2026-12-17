@@ -508,6 +508,10 @@ function openExercise(target) {
       const tab = findStudyTab('practice');
       if (tab && !tab.classList.contains('active')) tab.click();
     }
+    if (target.lesson === 'orientation') {
+      const practice = document.querySelector('.cover-practice');
+      if (practice) practice.open = true;
+    }
     const card = document.querySelector('[data-current="'+target.key+'"]');
     if (!card || !card.getClientRects().length) return setTimeout(()=>locate(tries+1),50);
     card.querySelector('legend').focus({preventScroll:true});

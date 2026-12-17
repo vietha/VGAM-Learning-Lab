@@ -179,19 +179,14 @@ chapters[[1]]$title <- 'Learn regression with VGAM'
 chapters[[1]]$subtitle <- 'Understand the models. Explore the mathematics. Put them to work in R.'
 chapters[[1]]$objectives <- c('Connect regression questions to probability models','Find a path from foundations to practical applications')
 chapters[[1]]$sections <- list(
- 'A richer view of regression'=prose('A regression model can describe more than an average. Counts can vary in their spread, probabilities can change across categories, and zeros can arise through different processes. VGAM provides a common framework for modelling these features. This course connects the statistical ideas to equations, interactive experiments and reproducible R analyses.'),
+ 'A richer view of regression'=rich(intro_map()),
  'Who this course is for'=prose('Begin here if you know basic R and want to understand generalized linear models and their vector extensions. Familiarity with data frames, simple plots, means and probabilities is helpful. Each new idea introduces its notation before using it in a calculation. Readers with GLM experience can begin with parameter links and the VGLM framework.'),
  'Build understanding step by step'=prose('Start with linear and generalized linear models. Learn how links connect distribution parameters to predictors, how likelihood estimates their coefficients, and how constraints connect multiple predictors. Then explore smoothing, model diagnostics and real-data applications before studying VFL, GAITD and inference near parameter boundaries.'),
  'Learn by changing one thing at a time'=prose('Read the modelling question, follow the equations and try a small calculation. In an interactive experiment, change one parameter and explain what happens before moving another. Use the worked applications to inspect data, compare models and interpret the results. Download the R examples to reproduce and extend an analysis.'),
  'Explore the course'=rich(shiny::div(class='table-wrap',shiny::tags$table(class='learning-table',shiny::tags$thead(shiny::tags$tr(shiny::tags$th('Part'),shiny::tags$th('Lessons'))),shiny::tags$tbody(lapply(unique(vapply(chapters,`[[`,character(1),'part')),function(part)shiny::tags$tr(shiny::tags$td(part),shiny::tags$td(paste(vapply(Filter(function(z)z$part==part,chapters),`[[`,character(1),'title'),collapse=' · ')))))))),
  'Continue learning'=rich(prose('Follow the chapters in order or choose an application and return to its prerequisites. References in each chapter connect the lesson to Thomas Yee’s VGAM book, package documentation and Auckland workshop materials.'),shiny::tags$button(type='button',class='btn btn-primary',`data-chapter`=2,'Start with GLMs →'))
 )
-chapters[[1]]$code <- r"(library(VGAM)
-data("machinists", package = "VGAM")
-head(machinists)
-# Each row records an accident count and how often it occurred.
-with(machinists, weighted.mean(accidents, ofreq))
-)"
+chapters[[1]]$code <- ''
 chapters[[1]]$question <- 'Why model more than the conditional mean?'
 chapters[[1]]$choices <- c('Variability, category probabilities and zero processes can also depend on predictors','Every response must have several columns','A more complex model always fits new observations better')
 chapters[[1]]$explanation <- 'The mean is one feature of a response distribution. VGLMs can connect other parameters to predictors, helping answer questions about variation, probabilities and distinct response processes.'

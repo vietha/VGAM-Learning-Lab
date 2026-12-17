@@ -6,6 +6,7 @@ source('R/content.R', local=TRUE)
 source('R/models.R', local=TRUE)
 source('R/psi_models.R', local=TRUE)
 source('R/foundations.R', local=TRUE)
+source('R/model_map.R',local=TRUE)
 source('R/z-curriculum.R', local=TRUE)
 source('R/zz-applications.R', local=TRUE)
 source('R/zzz-workshop.R', local=TRUE)
@@ -28,7 +29,6 @@ source('R/math_library.R',local=TRUE)
 source('R/math_guides.R',local=TRUE)
 source('R/theory_bridges.R',local=TRUE)
 source('R/model_sequence.R',local=TRUE)
-source('R/model_map.R',local=TRUE)
 bridges <- build_bridges()
 course_registry <- expand_theory(deepen_course(build_course_registry(chapters)))
 course_registry <- model_sequence(course_registry)
@@ -142,7 +142,12 @@ server <- function(input, output, session) {
   })
   output$chapter_contents <- renderUI({
     if(chapter()>length(chapters))return(NULL)
-    if(chapter_key()=='orientation')return(tagList(a('Introduction',href='#theory'),a('R example',href='#code'),a('Exercise',href='#check')))
+    if(chapter_key()=='orientation'){
+      links <- c(theory='Introduction','regression-questions'='Three questions','model-map'='Five models',
+        scope='Course scope',audience='Who this is for',outcomes='Learning outcomes',
+        guide='Using the course',routes='Reading paths',check='Optional questions')
+      return(tagList(lapply(names(links),function(id)a(links[[id]],href=paste0('#',id)))))
+    }
     values<-if(chapter_key()=='boundary')c('Background'='background','Test Statistics'='statistics','Hauck–Donner Effect'='hde','HDE Detection'='detection','COPS / COPSD'='cops','WSDM'='wsdm','Examples'='examples','R & Exercises'='practice') else chapter_tab_spec(current())
     tagList(lapply(names(values),function(label)tags$a(href='#',`data-study-tab`=values[[label]],label)))
   })
@@ -152,6 +157,7 @@ server <- function(input, output, session) {
     if(chapter()==resources_id) return(references_ui(chapters,workshop))
     if(chapter()==finder_id) return(model_finder_ui())
     x <- current()
+    if(x$id=='orientation')return(course_cover(x,course_registry))
     content <- chapter_content(x)
     guide <- explore_guides[[x$id]]
     theory_ui <- if(x$id!='boundary') div(id='theory',
@@ -202,8 +208,7 @@ server <- function(input, output, session) {
       div(class='chapter-introduction',p(class='chapter-intro',x$subtitle),p(x$introduction)),
       div(class='objectives',span(class='sidebar-label','WHAT YOU’LL LEARN'),tags$ul(lapply(x$objectives,tags$li))),
       prerequisite_ui(x,course_registry),
-      if(x$id=='orientation')tagList(theory_ui,examples_ui,practice_ui)
-      else div(class='study-tabs',
+      div(class='study-tabs',
         if(x$id=='boundary')psi_ui(x,practice_ui)
         else bslib::navset_tab(id='study_tabs',selected='theory',
           bslib::nav_panel(if(x$id=='model_review')'Summary' else 'Theory',value='theory',theory_ui),

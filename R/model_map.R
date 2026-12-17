@@ -1,4 +1,4 @@
-# Compare the five model classes once, at the end of Part III.
+# Introduce the model map in Chapter 1 and compare fitted models in Chapter 14.
 model_lessons <- c(glm='GLM',gam_foundations='GAM',vglm_framework='VGLM',smooth='VGAM')
 model_names <- c(LM='Linear model',GLM='Generalized linear model',GAM='Generalized additive model',
                  VGLM='Vector generalized linear model',VGAM='Vector generalized additive model')
@@ -11,6 +11,83 @@ model_summary <- c(
   VGLM='Several equations describe one distribution. Each can have its own slope.',
   VGAM='Allow smooth effects in one or more equations. Their shapes can differ.')
 model_script <- 'examples/five-models.R'
+
+intro_examples <- c(
+  LM='For every ten extra arrivals, average waiting time might rise by five minutes. A straight line describes that steady change.',
+  GLM='Daily admissions are counts. A Poisson model can describe how the expected count changes by a fixed percentage for each degree of warming.',
+  GAM='Admissions may rise on both cold and hot days. A smooth curve can show where demand is lowest and how quickly it rises on either side.',
+  VGLM='Two wards can have the same average demand and different risks of running out of beds. In a negative binomial model, separate equations can describe the average and the variability.',
+  VGAM='As temperatures rise, average demand might climb gradually while day-to-day variation rises sharply during heatwaves. Separate curves can describe both patterns.')
+
+intro_map <- function() {
+  keys <- names(model_names)
+  question <- function(topic, prompt, explanation, example) {
+    tags$section(class='cover-question',
+      h3(topic), p(strong(prompt)), p(explanation),
+      p(class='cover-example',strong('Example. '),example))
+  }
+  tagList(
+    h2(id='regression-questions','Three fundamental questions in regression'),
+    p('The outcome we want to understand is the response variable. Factors that might help explain it are explanatory variables, also called predictors. In the hospital example, the response is the number of daily admissions and one possible predictor is outdoor temperature.'),
+    question('1. Distribution',
+      'What probability distribution describes the response for given values of the predictors?',
+      'A distribution tells us which outcomes are possible and how likely each is. The first step is to consider what we measure and how we record it.',
+      'A ward can admit zero, one or several patients in a day. Both the Poisson and negative binomial distributions can describe these counts. They differ in how much variation they allow at a given mean.'),
+    question('2. Parameters',
+      'Which parameters of the distribution depend on the predictors?',
+      'Parameters are numbers that determine the shape and location of a distribution. We often begin by modelling the mean. We can also ask whether the spread changes in ways the mean alone cannot explain.',
+      'On hot days, admissions might become less predictable even if the average stays the same. A negative binomial model can let temperature affect both the mean and a second parameter that controls the spread.'),
+    question('3. Functional relationship',
+      'Is the relationship between each predictor and the parameter being modelled linear or nonlinear?',
+      'A link function puts a parameter on the scale used in the regression equation. On that scale, a straight line gives the same change for every one-unit increase in a predictor. A smooth curve lets the slope vary.',
+      'Admissions may be lowest on mild days. A rise of one degree could reduce expected admissions on a cold day and increase them on a hot day. A U-shaped curve can capture both effects.'),
+    h2(id='model-map','From linear models to VGAM'),
+    p('Start with the linear model (LM). The generalized linear model (GLM) opens up the choice of distribution and link. From the GLM, move down to model several parameters or right to allow smooth effects. Follow both paths to reach the vector generalized additive model (VGAM).'),
+    radioButtons('intro_model','Select a model for an example',width='100%',
+      choiceNames=lapply(keys,function(k)tagList(strong(k),span(model_names[[k]]))),
+      choiceValues=as.list(keys),selected='LM'),
+    div(class='callout',role='status',textOutput('intro_example')))
+}
+
+course_cover <- function(x, registry) {
+  div(class='course-cover',
+    div(id='theory',
+      span(class='eyebrow','Introduction'),
+      h1(x$subtitle),
+      p(class='chapter-intro',x$introduction),
+      p('The difference matters whenever a decision depends on the chance of an unusually high or low outcome. The VGAM package for R lets you model how a whole distribution changes, from the most likely outcome to the extremes.'),
+      tags$button(type='button',class='btn btn-primary',`data-chapter`=match('r_basics',names(registry)),'Start with data and R →'),
+      x$sections[['A richer view of regression']],
+      h2(id='scope','Beyond the five models'),
+      p('The same three questions arise across the course. What changes is the decision you need to make and the kind of evidence you have.'),
+      tags$ul(class='cover-list',
+        tags$li(strong('Counts and unusual patterns. '),'Investigate why counts vary more than a Poisson model predicts, why zeros are common and why people report some values more often than others.'),
+        tags$li(strong('Categorical and ordinal responses. '),'Estimate the probability of each outcome, from unordered choices to ordered levels of symptom severity.'),
+        tags$li(strong('Ecology and multivariate data. '),'Use reduced-rank regression and ordination to uncover environmental gradients shared by several species. Explore how encounters with marked animals can help estimate population size.'),
+        tags$li(strong('Distributions, survival and extremes. '),'Predict a high percentile, model the dependence between two outcomes or estimate survival when follow-up ends before an event occurs.'),
+        tags$li(strong('Estimation and inference. '),'Follow how a model is fitted and investigate why a Wald test can give surprising results near the limits of a parameter’s range.'),
+        tags$li(strong('Time series. '),'Use VGAMextra to study how past observations inform forecasts, how several series move together and how volatility changes over time.'),
+        tags$li(strong('Model assessment. '),'Compare competing explanations using diagnostics, published studies and predictions for observations held out of the fitting process.')),
+      h2(id='audience','Who this course is for'),
+      p('This course is for students, researchers and practitioners who want to understand the choices behind a regression analysis in R. It helps to be comfortable reading a data frame, interpreting a plot and working with averages and probabilities.'),
+      p('You can start without prior experience in vector regression or time series. The mathematical foundations lessons cover probability, calculus, matrix algebra and statistical inference. Read them alongside the course whenever you need a refresher.'),
+      h2(id='outcomes','What you will learn'),
+      p('By the end of the course, you should be able to take a question like the hospital’s from an initial observation to a prediction you can defend. These are the skills you will practise along the way.'),
+      tags$ul(class='cover-list',
+        tags$li('Choose a response distribution that reflects how the observations were collected.'),
+        tags$li('Explain which of the five regression frameworks suits your question and what assumptions that choice introduces.'),
+        tags$li('Specify links for different parameters and decide when equations should share a coefficient or allow a curved effect.'),
+        tags$li('Fit models with VGAM and its companion packages, then translate the results into expected counts, probabilities or other quantities that matter for a decision.'),
+        tags$li('Check model assumptions, interpret fitting warnings and compare predictions against new observations.'),
+        tags$li('Reproduce an analysis in R and explain the uncertainty and limitations of your conclusions.')),
+      h2(id='guide','How to use this course'),
+      p('Start with the question in each lesson. In Explore, predict what will happen before changing a control. In Application, examine the data, run the analysis and compare the fitted results with your prediction. Download the R script to repeat the analysis or try a different assumption.'),
+      p('Open Prerequisites for related lessons, or find Mathematical Foundations in the menu. Use the exercises to check your reasoning. Your answers and progress are saved in this browser on this device. Clearing site data removes them.')),
+    h2(id='routes','Choose your learning path'),
+    x$sections[['Explore the course']],
+    tags$details(id='check',class='ex-section cover-practice',
+      tags$summary('Optional review questions'),uiOutput('course_exercise')))
+}
 
 add_model_review <- function(registry) {
   prior <- names(model_lessons)
@@ -35,18 +112,12 @@ add_model_review <- function(registry) {
 
 model_review_sections <- function(registry) {
   keys <- names(model_names)
-  list('Relationships between the models'=tagList(
-    p('Start with a linear model (LM). A generalized linear model (GLM) lets you choose a response distribution and a link. From there, move right to let an effect bend or down to model another parameter. Follow both paths to reach a VGAM.'),
-    radioButtons('map_model','Select a model in the diagram',width='100%',
-      choiceNames=lapply(keys,function(k)tagList(strong(k),span(model_names[[k]]))),
-      choiceValues=as.list(keys),selected='VGAM'),
-    div(class='callout',role='status',textOutput('map_takeaway'),
-      tags$button(type='button',class='math-link',`data-lesson-target`='map-fits','See fitted curves ↓')),
-    p(class='figure-caption','The arrows show modelling choices. The Gaussian LM with identity link is a special case of a GLM. The lower row allows a vector of predictors even when each observation is a single number.')
-    ),'Moisture after drying'=tagList(
+  list('Moisture after drying'=tagList(
     p('Suppose each batch yields one moisture measurement. Can two models agree on the average and disagree on how often moisture exceeds 4%? All five fits use the same 600 simulated batches and Gaussian errors. Temperature is measured in tens of degrees from 80°C, so x = 0.5 at 85°C.'),
     p('Start with GAM, then choose VGAM and compare it with GAM. Switch from the mean to the standard deviation (SD), then inspect the distribution at 85°C. The probability above 4% is the area to the right of the cutoff.'),
     h3(id='map-fits',tabindex='-1','Fitted curves'),
+    radioButtons('map_model','Model to inspect',keys,selected='GAM',inline=TRUE),
+    div(class='callout',role='status',textOutput('map_takeaway')),
     conditionalPanel("input.map_model == 'VGAM'",
       radioButtons('map_base','Compare VGAM with',c('GAM','VGLM'),inline=TRUE)),
     uiOutput('map_equation'),
@@ -91,6 +162,11 @@ fit_model_map <- function(){
 }
 
 model_map_server <- function(input,output) {
+  output$intro_example <- renderText({
+    k <- req(input$intro_model)
+    req(k %in% names(intro_examples))
+    paste(k, '·', intro_examples[[k]])
+  })
   fits <- reactive(fit_model_map())
   pair <- reactive({
     k <- req(input$map_model)

@@ -1,0 +1,258 @@
+# Compare the five model classes once, at the end of Part III.
+model_lessons <- c(glm='GLM',gam_foundations='GAM',vglm_framework='VGLM',smooth='VGAM')
+model_names <- c(LM='Linear model',GLM='Generalized linear model',GAM='Generalized additive model',
+                 VGLM='Vector generalized linear model',VGAM='Vector generalized additive model')
+model_formula <- c(LM=r"(\mu=a+bx)",GLM=r"(g(\mu)=a+bx)",GAM=r"(g(\mu)=a+f(x))",
+                   VGLM=r"(\eta_j=a_j+b_j x)",VGAM=r"(\eta_j=a_j+f_j(x))")
+model_summary <- c(
+  LM='One slope adds the same amount to the mean at each step.',
+  GLM='Choose a response family and link. One slope gives equal changes on the link scale.',
+  GAM='Estimate a smooth effect. Its slope can change along the predictor scale.',
+  VGLM='Several equations describe one distribution. Each can have its own slope.',
+  VGAM='Allow smooth effects in one or more equations. Their shapes can differ.')
+model_script <- 'examples/five-models.R'
+
+add_model_review <- function(registry) {
+  prior <- names(model_lessons)
+  review <- list(id='model_review',title='Comparing LM, GLM, GAM, VGLM and VGAM',
+    subtitle='One response, five models and two ways to extend a GLM.',
+    introduction='A fitted curve can bend because of a link or because of a smooth effect. The spread can change even when the mean stays nearly constant. Use the same batches to see which modelling choice accounts for each difference.',
+    objectives=c('Trace the relationships between the five models','Distinguish a change in the mean from a change in spread','Compare probabilities above a common limit'),
+    time='20–30 min',coverage='Interactive summary',part=registry$penalized$part,
+    prerequisite_ids=prior,prerequisites=paste(vapply(registry[prior],chapter_display_title,character(1)),collapse=', '),
+    terms=names(model_names),source=1L,slide_pages='3:9',book_ref='Yee (2015), Chapters 3 and 4',
+    help='uninormal',lab='none',code=paste(readLines(file.path('www',model_script),warn=FALSE),collapse='\n'),
+    question='Which model can fit separate smooth temperature effects on both mean moisture and log SD?',
+    choices=c('A Gaussian LM with constant SD','A VGAM with two unrestricted smooths','A GLM with one log mean predictor'),
+    answer=2L,explanation='A vector of predictors lets the two parameters vary. Separate smooths let their effects have different shapes.')
+  registry <- append(registry,list(model_review=review),after=match('penalized',names(registry)))
+  sections <- model_review_sections(registry)
+  registry$model_review$sections <- sections
+  registry$model_review$stages <- setNames(as.list(names(sections)),names(sections))
+  registry$orientation$sections[['Explore the course']] <- course_overview(registry)
+  registry
+}
+
+model_review_sections <- function(registry) {
+  keys <- names(model_names)
+  list('Relationships between the models'=tagList(
+    p('Start with a linear model (LM). A generalized linear model (GLM) lets you choose a response distribution and a link. From there, move right to let an effect bend or down to model another parameter. Follow both paths to reach a VGAM.'),
+    radioButtons('map_model','Select a model in the diagram',width='100%',
+      choiceNames=lapply(keys,function(k)tagList(strong(k),span(model_names[[k]]))),
+      choiceValues=as.list(keys),selected='VGAM'),
+    div(class='callout',role='status',textOutput('map_takeaway'),
+      tags$button(type='button',class='math-link',`data-lesson-target`='map-fits','See fitted curves ↓')),
+    p(class='figure-caption','The arrows show modelling choices. The Gaussian LM with identity link is a special case of a GLM. The lower row allows a vector of predictors even when each observation is a single number.')
+    ),'Moisture after drying'=tagList(
+    p('Suppose each batch yields one moisture measurement. Can two models agree on the average and disagree on how often moisture exceeds 4%? All five fits use the same 600 simulated batches and Gaussian errors. Temperature is measured in tens of degrees from 80°C, so x = 0.5 at 85°C.'),
+    p('Start with GAM, then choose VGAM and compare it with GAM. Switch from the mean to the standard deviation (SD), then inspect the distribution at 85°C. The probability above 4% is the area to the right of the cutoff.'),
+    h3(id='map-fits',tabindex='-1','Fitted curves'),
+    conditionalPanel("input.map_model == 'VGAM'",
+      radioButtons('map_base','Compare VGAM with',c('GAM','VGLM'),inline=TRUE)),
+    uiOutput('map_equation'),
+    div(class='lab-controls',
+      selectInput('map_view','Show',c('Mean moisture'='mean','Standard deviation'='sd','Distribution at one temperature'='density','Chance above 4%'='above4')),
+      sliderInput('map_temp','Temperature (°C)',70,90,85,step=1)),
+    plotOutput('map_plot',height='345px'),
+    div(class='table-wrap',tableOutput('map_values')),
+    tags$button(type='button',class='math-link',`data-lesson-target`='map_model-label','↑ Choose another model'),
+    div(class='callout',role='status',textOutput('map_reading')),
+    tags$details(class='explore-review',tags$summary('How to judge the comparison'),
+      p('At 85°C, the fitted means for GAM and VGAM are both about 3.5%. The wider VGAM distribution puts more probability above 4%. Try 75°C. A change in spread can move probability in either direction, depending on where the cutoff lies relative to the mean.'),
+      p('The curves describe fitted distributions for individual batches. They omit uncertainty in the estimates. With new batches, compare observed exceedance frequencies with predicted probabilities across temperature ranges. Check residuals for remaining curvature and changing spread.'),
+      p('Moisture is bounded. A Gaussian approximation may be adequate well inside the bounds, but it assigns some probability to impossible values. Chapter 6 shows a beta model for fractions strictly between zero and one.'))
+    ),'Comparison at a glance'=tagList(
+    p('Ask three questions. Which distribution can generate the response? Which of its parameters should depend on the covariates? Is a single slope adequate for each effect?'),
+
+    p('Here x is one covariate, a is an intercept, b is a slope and f is an estimated smooth. In the fitted examples s denotes the constant SD, and c, d and h play the corresponding roles for log SD. The index j identifies a linked parameter or contrast. Select a model name to read its lesson.'),
+    div(class='table-wrap',tags$table(class='learning-table',
+      tags$thead(tags$tr(tags$th('Model'),tags$th('Predictor'),tags$th('Interpretation'))),
+      tags$tbody(lapply(keys,function(k){
+        lesson <- if(k=='LM')'glm' else names(model_lessons)[match(k,model_lessons)]
+        tags$tr(tags$td(tags$button(type='button',class='math-link',`data-chapter`=match(lesson,names(registry)),k)),
+          tags$td(math_inline(model_formula[[k]])),tags$td(model_summary[[k]]))
+      })))),
+    p('These are representative forms. A straight line in x is only one linear specification. Adding a known term such as x² still gives a model linear in its coefficients. A smooth learns the shape subject to a flexibility constraint. The model class depends on the specification, so vgam() can also fit a GAM.'),
+    tags$details(class='explore-review',tags$summary('Reproduce the five fits in R'),
+      p('The GAM fixes the temperature effect on log SD at zero. Its constant SD is estimated. The VGLM and VGAM free that effect with zero = NULL. For the LM and GLM, the script estimates constant SD from the mean squared residual.'),
+      tags$a(href=model_script,download='five-models.R',class='btn btn-outline-primary','Download R script'),
+      r_example_block(registry$model_review$code)),
+    tags$details(class='explore-review',tags$summary('Where do the other VGAM functions fit?'),
+      p('With many predictors, rrvglm() can replace a large set of coefficients by a few shared scores. The ordination functions cqo() and cao() model quadratic or smooth responses along those scores. For two-way tables, rcim() models row and column effects and their interaction.'),
+      div(class='math-links',lapply(c('rr_fit','cqo','cao','rcim'),function(key)
+        tags$button(type='button',class='math-link',`data-chapter`=match(key,names(registry)),chapter_display_title(registry[[key]]))))),
+    p(class='figure-caption','Adapted from T. W. Yee, Auckland workshop, 16 December 2026, introductory slides 3–9. The comparison uses simulated teaching data.')))
+}
+
+fit_model_map <- function(){
+  env <- new.env(parent=environment())
+  withr::with_preserve_seed(sys.source(file.path('www',model_script),envir=env))
+  list(d=env$d,temperature=env$grid$temperature,curves=env$curves)
+}
+
+model_map_server <- function(input,output) {
+  fits <- reactive(fit_model_map())
+  pair <- reactive({
+    k <- req(input$map_model)
+    req(k %in% names(model_names))
+    other <- switch(k,LM='GLM',GLM='LM',GAM='GLM',VGLM='GLM',VGAM=req(input$map_base))
+    req(other %in% names(model_names))
+    c(k,other)
+  })
+  selected <- reactive({
+    t <- req(input$map_temp)
+    r <- fits()
+    i <- match(t,r$temperature)
+    req(!is.na(i))
+    do.call(rbind,lapply(r$curves[pair()],function(z)z[i,]))
+  })
+  output$map_takeaway <- renderText({
+    k <- pair()[1]
+    paste(k,'·',model_summary[[k]])
+  })
+  output$map_equation <- renderUI({
+    k <- pair()[1]
+    eq <- c(LM=r"(\mu=a+bx,\quad\sigma=s)",GLM=r"(\log\mu=a+bx,\quad\sigma=s)",
+            GAM=r"(\log\mu=a+f(x),\quad\sigma=s)",
+            VGLM=r"(\log\mu=a+bx,\quad\log\sigma=c+dx)",
+            VGAM=r"(\log\mu=a+f(x),\quad\log\sigma=c+h(x))")
+    tagList(h3(paste(k,'and',pair()[2])),
+      p(switch(k,LM=,GLM='Only the mean link changes. One line gives equal differences in mean moisture, the other gives equal ratios. Both estimate a constant SD.',
+        GAM='Both models use a log mean and constant SD. The GAM estimates a smooth in place of one fixed slope.',
+        VGLM='Both use a straight line for log mean. The VGLM also estimates a slope for log SD. Both equations use the same observations.',
+        VGAM=if(pair()[2]=='GAM')'Both allow a smooth log mean. The VGAM also estimates a smooth log SD. Joint fitting can change the fitted mean too.' else 'Both have separate equations for log mean and log SD. The VGAM replaces both slopes with smooths.')),
+      lapply(pair(),function(key)math_block(eq[[key]],key)))
+  })
+  output$map_values <- renderTable({
+    z <- selected()
+    data.frame(Model=pair(),Temperature=input$map_temp,Mean=z$mean,SD=z$sd,
+      'Above 4%'=sprintf('%.2f%%',100*z$above4),check.names=FALSE)
+  },digits=3,rownames=FALSE)
+  output$map_reading <- renderText({
+    z <- selected()
+    sprintf('At %d°C, %s predicts %.2f%% mean moisture with an SD of %.2f percentage points. Its estimated chance of exceeding 4%% is %.2f%%, compared with %.2f%% for %s.',
+            input$map_temp,pair()[1],z$mean[1],z$sd[1],100*z$above4[1],100*z$above4[2],pair()[2])
+  })
+  output$map_plot <- renderPlot({
+    z <- selected()
+    r <- fits()
+    v <- req(input$map_view)
+    cols <- c('#13654d','#98471c')
+    par(mar=c(4.3,4.5,1,1),mgp=c(2.7,.8,0),bty='l')
+    if(v=='density'){
+      x <- seq(min(4,z$mean-4*z$sd),max(4,z$mean+4*z$sd),length.out=501)
+      y <- sapply(1:2,function(j)dnorm(x,z$mean[j],z$sd[j]))
+      matplot(x,y,type='n',xlab='Moisture (%)',ylab='Probability density',ylim=c(0,max(y)*1.28))
+      for(j in 1:2)polygon(c(4,x[x>=4],max(x)),c(0,y[x>=4,j],0),col=adjustcolor(cols[j],.16),border=NA)
+      abline(v=4,lty=3)
+    } else {
+      x <- r$temperature
+      y <- sapply(r$curves[pair()],function(curve)curve[[v]])
+      if(v=='above4')y <- 100*y
+      top <- max(y,if(v=='mean')r$d$y)
+      matplot(x,y,type='n',xlab='Temperature (°C)',ylab=switch(v,mean='Mean moisture (%)',sd='SD (percentage points)',above4='Chance above 4% (%)'),ylim=c(0,top*1.25))
+      if(v=='mean')points(r$d$temperature,r$d$y,col='#63748144',pch=16,cex=.7)
+      abline(v=input$map_temp,lty=3)
+      points(rep(input$map_temp,2),y[x==input$map_temp,],col=cols,pch=16)
+    }
+    matlines(x,y,lty=1:2,col=cols,lwd=3)
+    legend('top',pair(),lty=1:2,col=cols,lwd=3,horiz=TRUE,bty='n')
+  },res=105)
+}
+
+beta_fraction_ui <- function() {
+  rich(
+    p('Suppose a laboratory measures the fraction of a sample retained after drying. Values lie strictly between 0 and 1. A beta distribution can describe continuous fractions. If observations include exact zeros or ones, first investigate how those values arose.'),
+    p('Write μ for the mean fraction and φ for precision. The two shape parameters that R needs are μφ and (1 − μ)φ. Larger precision concentrates values closer to the same mean.'),
+    math_block(r"(Y\mid x\sim\operatorname{Beta}(\mu\phi,(1-\mu)\phi),\qquad \operatorname{Var}(Y\mid x)=\frac{\mu(1-\mu)}{1+\phi})"),
+    math_block(r"(\begin{aligned}\eta_1&=\log\frac{\mu}{1-\mu}=a+bx &\mu&=\frac{1}{1+e^{-\eta_1}}\\
+      \eta_2&=\log\phi=c+dx &\phi&=e^{\eta_2}\end{aligned})"),
+    p('Read across each row. The first link maps a fraction to the real line. The second maps a positive precision to the real line. At x = 0, the intercepts alone give the two parameters after applying the inverse links.'),
+    div(class='lab-card',h3('How often will a fraction exceed 0.40?'),
+      p('Hold μ at 0.30 and raise φ from 20 to 100. Compare the shaded tail with the original curve. Then move μ above 0.40 and repeat. Which way does the tail probability change?'),
+      div(class='lab-controls',sliderInput('fraction_mu','Mean fraction μ',.15,.75,.30,step=.01),
+          sliderInput('fraction_phi','Precision φ',10,150,50,step=5,ticks=FALSE)),
+      plotOutput('fraction_plot',height='300px'),textOutput('fraction_result'),
+      tags$details(tags$summary('Calculate these probabilities in R'),r_example_block(textOutput('fraction_code',inline=TRUE)))),
+    p('A larger precision reduces variance at any fixed mean. With the mean below the limit this can leave fewer batches above it. With the mean above the limit, concentration can put more batches above it. The two predictors jointly determine the tail.'),
+    p('In betaff(zero = 2), the second predictor has an estimated intercept but no covariate slope. In betaff(zero = NULL), both predictors can use x. The restriction sets d to zero, leaving φ positive.'),
+    tags$details(tags$summary('Fit both beta regressions to the same simulated fractions'),
+      r_example_block(beta_fit_code),
+      p('Compare the x row of each coefficient matrix. With a free precision slope, exp(d) is the factor by which precision changes for a unit increase in x. The first slope has a different interpretation because the mean uses a logit link.')))
+}
+
+beta_fit_code <- 'library(VGAM)
+set.seed(306)
+x <- runif(600, -1, 1)
+mu <- plogis(-0.8 + 0.5*x)
+phi <- exp(3 + x)
+d <- data.frame(x, y = rbeta(length(x), mu*phi, (1-mu)*phi))
+fixed <- vglm(y ~ x, betaff(zero = 2), data = d)
+varying <- vglm(y ~ x, betaff(zero = NULL), data = d)
+coef(fixed, matrix = TRUE)
+coef(varying, matrix = TRUE)'
+
+fraction_server <- function(input,output){
+  shapes <- reactive({
+    mu <- req(input$fraction_mu)
+    phi <- req(input$fraction_phi)
+    c(mu*phi,(1-mu)*phi)
+  })
+  output$fraction_plot <- renderPlot({
+    s <- shapes()
+    x <- seq(0,1,length.out=501)
+    y <- dbeta(x,s[1],s[2])
+    base <- dbeta(x,6,14)
+    par(mar=c(4,4,1,1),mgp=c(2.4,.7,0),bty='l')
+    plot(x,y,type='n',ylim=c(0,max(y,base)*1.4),xlab='Retained fraction',ylab='Density')
+    polygon(c(.4,x[x>=.4],1),c(0,y[x>=.4],0),col='#f3c892',border=NA)
+    lines(x,base,col='#556489',lty=2,lwd=2)
+    lines(x,y,col='#14654c',lwd=3)
+    abline(v=.4,lty=3)
+    legend('top',c('Selected','Mean 0.30, precision 20'),col=c('#14654c','#556489'),lty=1:2,lwd=2,bty='n',cex=.85)
+  },res=105)
+  output$fraction_result <- renderText({
+    s <- shapes()
+    sprintf('Beta(%.2f, %.2f) has variance %.5f. The probability above 0.40 is %.2f%%. The dashed reference gives %.2f%%.',
+      s[1],s[2],input$fraction_mu*(1-input$fraction_mu)/(1+input$fraction_phi),
+      100*pbeta(.4,s[1],s[2],lower.tail=FALSE),100*pbeta(.4,6,14,lower.tail=FALSE))
+  })
+  output$fraction_code <- renderText({
+    s <- shapes()
+    sprintf('pbeta(0.40, shape1 = %.2f, shape2 = %.2f, lower.tail = FALSE)',s[1],s[2])
+  })
+}
+
+normal_scoring_ui <- function(){
+  rich(h3('One measurement, two score components'),
+    p('Take the Gaussian case with η₁ = μ and η₂ = log σ. Here the mean uses the identity link. Write r = (y − μ)/σ for the standardized residual. A measurement above the fitted mean suggests raising μ. A measurement far from the mean in either direction also suggests increasing σ.'),
+    math_block(r"(\ell_i=-\tfrac12\log(2\pi)-\eta_2-\tfrac12(y-\eta_1)^2e^{-2\eta_2})"),
+    p('Differentiate with respect to each predictor. The first derivative with respect to the mean keeps the sign of the error. The second component depends on the squared error.'),
+    math_block(r"(u_i=\begin{pmatrix}r/\sigma\\r^2-1\end{pmatrix},\qquad
+       W_i=\begin{pmatrix}1/\sigma^2&0\\0&2\end{pmatrix})"),
+    p('The negative second derivatives give observed information. Fisher scoring takes their expectation under the current model. The cross term 2r/σ averages to zero because E(r) = 0. The scale term 2r² averages to 2 because E(r²) = 1. Other families can have nonzero cross terms.'),
+    p('Suppose y = 7, μ = 5 and σ = 2. Then r = 1. The score is (0.5, 0) and the diagonal weights are 0.25 and 2. Dividing each score by its weight gives the working adjustment (2, 0).'),
+    math_block(r"(z_i=\begin{pmatrix}5\\\log 2\end{pmatrix}+\begin{pmatrix}2\\0\end{pmatrix}
+      =\begin{pmatrix}7\\\log 2\end{pmatrix})"),
+    tags$details(tags$summary('What changes if y = 1?'),
+      p('Now r = −2, so the score is (−1, 3). The working adjustments are −4 and 1.5. The first suggests a lower mean and the second a larger log SD. These are targets for one row. The weighted fit combines all rows before updating any coefficient.')),
+    h3('From predictor scores to coefficient scores'),
+    p('Let Dᵢ be the design block for one observation, with one row per predictor and one column per free coefficient. Multiplying by its transpose sends each predictor score back to the coefficients that generated it. Independent observations contribute additively.'),
+    math_block(r"(U_\beta=\sum_i D_i^{\mathsf T}u_i,\qquad I_\beta=\sum_i D_i^{\mathsf T}W_iD_i,\qquad I_\beta\Delta\beta=U_\beta)"),
+    p('For example, a shared slope has column (x, x)ᵀ. At x = 2 the score (−1, 3) contributes 2(−1) + 2(3) = 4 to that slope. With a mean-only column (2, 0)ᵀ the contribution is −2. A constraint can even change the direction suggested by a single observation.'))
+}
+
+vector_smooth_ui <- function(){
+  rich(
+    p('In a scalar GAM, several smooth terms can still produce just one number per observation. A vector generalized additive model (VGAM) can produce several numbers. For a drying experiment, temperature x may affect the average moisture and the consistency of batches in different ways.'),
+    math_block(r"(\begin{aligned}
+      \eta_1(x)&=\log\mu(x)=a+f(x)\\
+      \eta_2(x)&=\log\sigma(x)=c+h(x)
+    \end{aligned})"),
+    p('Here we choose a log link for the positive mean as well as the SD. Suppose f falls by 0.20 as the temperature rises and h rises by 0.30. The mean is multiplied by 0.82 and the SD by 1.35. Batches become drier on average but less consistent.'),
+    p('Each measurement contributes to the same Gaussian log likelihood. At a given temperature a larger fitted SD reduces the weight of a mean error. A change in the mean also changes the residuals used to estimate spread. The two smooths are therefore fitted jointly.'),
+    tags$details(tags$summary('How the smooths enter the vector equation'),
+      math_block(r"(\boldsymbol\eta_i=\boldsymbol o_i+B^{\mathsf T}x_i+\sum_k H_k\boldsymbol f_k^*(x_{ik}))"),
+      p('The offset o is known. The matrix B contains ordinary coefficients. The columns of H distribute the free smooths among the predictors. An identity matrix allows two separate curves. A single column (1, 0)ᵀ sends a curve only to the first equation. A column (1, 1)ᵀ shares a curve on the link scale.'),
+      p('Centering a smooth separates its average level from the intercept. The smoother controls how rapidly the effect can change. With few observations near an endpoint, a bend in a scale curve can be driven by a small number of unusual measurements.')))
+}

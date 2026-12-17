@@ -18,10 +18,11 @@ reading_plan <- function() {
       'Maximum likelihood for a Poisson rate'='Work it out for one Poisson rate',
       'Score and information at the maximum'=c('Score is slope; information is curvature','context','example'),
       'From the rate to the log rate'='worked'),
-    vglm_framework=route(c('glm','likelihood'),c('Identify the predictor in a GLM','Build a VGLM with separate mean and size predictors','Recover the distribution parameters from a fitted model'),
+    vglm_framework=route(c('glm','likelihood'),c('Identify the predictor in a GLM','Build a VGLM with separate mean and size predictors','Connect a fitted mean and precision to a tail probability'),
       'From one GLM predictor to a vector of predictors'=c('model','Application and interpretation','example'),
       'A negative binomial VGLM for mean and size'='worked',
       'The general VGLM equation'=c('context','formula'),
+      'Beta regression for a bounded fraction'='Mean and precision',
       'Reading the fitted predictors in R'='Diagnostics and limitations'),
     links=route('vglm_framework',c('Choose a link that respects the parameter domain','Recover two parameters using inverse links','Distinguish a link from a transformation of the data'),
       'One parameter, one link'=c('1 · Know what each symbol represents','2 · A link is a change of parameter scale','example'),
@@ -51,10 +52,11 @@ reading_plan <- function() {
       'Three tests of the same hypothesis'=c('Compare three hypothesis tests','context','example'),
       'Residuals, deviance and dispersion'=c('Residuals ask a different question','Deviance, dispersion and AIC'),
       'Inference near a parameter boundary'='Follow the evidence to the workshop'),
-    smooth=route(c('gam_foundations','vglm_framework'),c('Replace a linear predictor term with a smooth','Interpret a contrast between two points on a smooth','Compare linear and smooth fits'),
+    smooth=route(c('gam_foundations','vglm_framework'),c('Replace a linear predictor term with a smooth','Interpret a contrast between two points on a smooth','Compare smooth predictors for the mean and the standard deviation'),
       'From a VGLM to a vector generalized additive model (VGAM)'=c('Replace a linear effect with a smooth','context'),
       'A smooth effect on the response scale'=c('worked','example'),
       'Identifying and fitting smooth components'=c('Mathematical foundation','Penalization and identifiability','Fit and compare with care'),
+      'Separate smooths for location and scale'='Vector smooths',
       'Smoothing and rank restrictions'='Beyond this learning path'),
     penalized=route(c('smooth','irls'),c('Distinguish backfitting from penalized spline fitting','Trace the effect of a penalty on a coefficient','Compare smooths on held-out observations'),
       'Backfitting, O-splines and P-splines'='model',
@@ -300,11 +302,18 @@ explain_steps <- function(registry) {
   registry$vglm_framework$sections[['Mathematical formulation']] <- rich(
     prose('For M predictors, collect the equations into a column. Each predictor has an intercept and a contribution from each covariate. With one covariate x and two unrestricted slopes, the matrix form is'),
     math_block(r"(\begin{pmatrix}\eta_{i1}\\\eta_{i2}\end{pmatrix}=\begin{pmatrix}a_1\\a_2\end{pmatrix}+x_i\begin{pmatrix}b_1\\b_2\end{pmatrix})"),
+    prose('With several covariates, write the contribution of term k as the observed value times its coefficient column. A known offset contributes with coefficient one. For example, twice the exposure time adds log 2 to the log expected count at a fixed event rate.'),
+    math_block(r"(\boldsymbol\eta_i=\boldsymbol o_i+\sum_{k=0}^p x_{ik}H_k\boldsymbol\beta_k^*,\qquad x_{i0}=1)"),
+    prose('The free coefficients for term k are collected in β*ₖ. The known matrix Hₖ assigns them to predictor rows. Suppose x = 2 and one free slope is 0.3. A column (1, 0)ᵀ contributes (0.6, 0)ᵀ. A column (1, 1)ᵀ contributes (0.6, 0.6)ᵀ. With two free slopes and the identity matrix each row can move independently.'),
     prose('A slope of zero in the second row keeps the second parameter constant in this example. Equal slopes share an effect on the predictor scale. Chapter 7 explains how the links determine what that means on the original scale. Chapter 9 shows how to impose those restrictions.'))
   registry$smooth$sections[['Replace a linear effect with a smooth']] <- rich(
     prose('Chapter 4 replaced a slope by a smooth in a single predictor. Apply that change to just the first equation of a two-predictor VGLM. For a normal response, let the mean bend with age while keeping a linear trend in log standard deviation.'),
     math_block(r"(\begin{aligned}\mathrm{VGLM}:\quad &\mu=a+bx,\qquad \log\sigma=c+dx\\\mathrm{VGAM}:\quad &\mu=a+f(x),\qquad \log\sigma=c+dx\end{aligned})"),
     prose('The two rows describe alternative models for the same observations. Only the mean equation changes. A separate smooth for the scale would answer a second question about how the spread changes with age.'))
+  registry$vglm_framework$sections[['Mean and precision']] <- beta_fraction_ui()
+  registry$irls$sections[['Extend weights from scalars to blocks']] <- rich(
+    registry$irls$sections[['Extend weights from scalars to blocks']],normal_scoring_ui())
+  registry$smooth$sections[['Vector smooths']] <- vector_smooth_ui()
   registry$case_counts$sections[[teaching_profiles()$case_counts$title]] <- prose('The machinists data record how many workers had each count of accidents. A worker is the sampling unit. Start by fitting one common rate to all workers. Then allow extra variation and examine which count groups the second model predicts more accurately.')
   registry$case_zeros$sections[[teaching_profiles()$case_zeros$title]] <- prose('A zero in a possum count is an observation. Several processes could produce it. A low Poisson rate, different rates across sites, or a separate state where a sighting is impossible all increase the chance of recording zero. The positive counts help distinguish their predictions.')
   registry$case_ordinal$introduction <- 'Pneumoconiosis severity has an order, but the distance between adjacent categories has no natural unit. We can use the order by asking two questions about a worker. Is the response in the lowest category? Is it in either of the two lowest categories?'

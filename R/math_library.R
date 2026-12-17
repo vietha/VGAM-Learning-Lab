@@ -187,7 +187,7 @@ math_dialog <- function() {
 }
 math_links <- function(id) {
   ids <- if(id %in% names(bridges)) bridges[[id]]$refs else
-    switch(id,ts_start=c(3,4),ts_ar=c(3,8,9),ts_integrated=c(4,10,11),
+    switch(id,model_review=c(1,2,3),ts_start=c(3,4),ts_ar=c(3,8,9),ts_integrated=c(4,10,11),
            ts_var=c(4,7),ts_vol=c(2,3,8),ts_ecm=c(4,7,10))
   div(class='math-links',span(class='sidebar-label','Mathematical background'),lapply(ids,math_button))
 }

@@ -22,7 +22,8 @@ model_comparison <- function(gam) {
     div(class='table-wrap',tableOutput('trend_table')),
     prose(if(gam)'The straight log-mean trend can only rise, fall or stay level. The fitted smooth rises toward 1900 and then falls. Compare the fitted means in the table to see the change in direction.'
       else 'The two lines nearly overlap here. Look at the equal 30-year intervals in the table. The LM gives equal differences before rounding. The Poisson GLM gives equal ratios.'),
-    prose('These are descriptive fits. Changes in how discoveries were recorded and dependence between nearby years limit what we can infer about historical trends. In Explore, open “View R code” to reproduce the comparison.'))
+    prose('These are descriptive fits. Changes in how discoveries were recorded and dependence between nearby years limit what we can infer about historical trends.'),
+    prose(if(gam)'Open View R code in Exercises to reproduce this comparison.' else 'Open View R code in Explore to reproduce this comparison.'))
 }
 trend_server <- function(input,output,current) {
   trends <- reactive({
@@ -60,11 +61,13 @@ model_sequence <- function(registry) {
       prose('Let Y be the observed response and x an explanatory variable. The conditional mean μ(x) is the average response we expect among observations with the same x. In a simple linear model that average follows a straight line.'),
       math_block(r"(\underbrace{Y_i}_{\text{observation}}=\underbrace{\beta_0+\beta_1 x_i}_{\text{mean}}+\underbrace{\varepsilon_i}_{\text{error}})"),
       prose('The intercept is the expected response at x = 0. The slope is the change in that expectation when x increases by one. The error is the departure of an observation from its expected value. For a mean of 2 + 2x, the expected values at x = 0, 1 and 2 are 2, 4 and 6. Each step adds two.'),
+      prose('In the usual Gaussian model the error has conditional mean zero and constant variance σ². We estimate σ as well as the intercept and slope. Only the mean has a regression equation. A second estimated parameter need not mean a second predictor.'),
       tags$details(tags$summary('Least squares and the Gaussian error assumption'),a[['The LM is the starting point']])),
     '2 · Generalized linear model (GLM)'=rich(
       prose('The same straight line gives a mean of −2 at x = −2. That would be impossible for a count. A GLM keeps a linear predictor and uses a link function to connect it to the mean. A response distribution describes variation around that mean.'),
       math_block(r"(\eta_i=\beta_0+\beta_1x_i,\qquad g(\mu_i)=\eta_i,\qquad \mu_i=g^{-1}(\eta_i))"),
       prose('Read this from left to right when predicting. Calculate the predictor η, then undo the link g to get μ. With a normal response, constant variance and identity link g(μ) = μ, this gives the familiar Gaussian LM. The LM is a special case of the GLM.'),
+      prose('For a binary observation, μ is a probability. The logit link gives η = log[μ/(1 − μ)]. A predictor of zero gives probability 0.5. For a Poisson count with the log link, that same zero gives a mean of 1. The link applies to the conditional mean, so an observed count of zero causes no log-of-zero problem.'),
       tags$details(tags$summary('The three components in general notation'),prose(a[['1 · A random component']]),a[['2 · A systematic component']],a[['3 · A link to the mean']])),
     '3 · Poisson GLM for counts'=rich(
       prose('Choose a Poisson distribution and a log link. The conditional mean must be positive, so exponentiate the predictor to return to the count scale.'),
@@ -105,6 +108,9 @@ model_sequence <- function(registry) {
       model_comparison(TRUE)),
     '5 · Estimating the smooth and controlling flexibility'=rich(
       prose('A basis function is a building block for a curve. The model estimates how much of each building block to use. A penalty makes rapid turns costly so the curve need not chase every unusual observation.'),
+      prose('For a concrete example, suppose a fitted curve changes slope after x = 1. The function max(0, x − 1) is zero until that point and then grows linearly. Adding a multiple of this function to a line makes a simple linear spline.'),
+      math_block(r"(f(x)=0.3x-0.5\max(0,x-1))"),
+      prose('The slope is 0.3 before the join and −0.2 after it. At x = 0, 1 and 2 the contributions are 0, 0.3 and 0.1. This example has a visible corner. Cubic splines can join pieces with continuous first and second derivatives.'),
       a[['Basis Functions and Smoothing Penalties']],
       tags$details(tags$summary('Basis coefficients and the penalized likelihood'),
         prose('The first expression builds a smooth from basis functions. In the second, the penalty subtracts a cost for roughness from the log likelihood. This is a penalized spline formulation. The s() example above uses a backfitting smoother with a specified degrees-of-freedom target.'),

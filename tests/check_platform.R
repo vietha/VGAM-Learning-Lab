@@ -1,6 +1,6 @@
 # Numerical, registry and server-contract checks for the expanded learning platform.
 source('app.R')
-stopifnot(length(course_registry)==54L,!anyDuplicated(names(course_registry)),
+stopifnot(length(course_registry)==55L,!anyDuplicated(names(course_registry)),
   setequal(names(course_registry),course_order),
   all(function_learning_map()$Lesson %in% course_order),
   all(vapply(course_registry,function(x)all(x$prerequisite_ids %in% course_order),logical(1))))

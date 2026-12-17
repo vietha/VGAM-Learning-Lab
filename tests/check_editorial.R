@@ -49,8 +49,8 @@ stopifnot(length(papers)==length(journal_papers), length(unique(paper_urls))==le
 cat('Article links, software resources and compact workshop index passed.\n')
 
 stopifnot(identical(tail(course_order,9),c(names(series_specs()),'software','validation','companions')),
-          all(startsWith(vapply(chapters[46:51],'[[',character(1),'part'),'VII · ')),
-          all(startsWith(vapply(chapters[52:54],'[[',character(1),'part'),'VIII · ')))
+          all(startsWith(vapply(chapters[47:52],'[[',character(1),'part'),'VII · ')),
+          all(startsWith(vapply(chapters[53:55],'[[',character(1),'part'),'VIII · ')))
 results <- lapply(applied_studies,function(s)eval(parse(text=s$code),new.env()))
 stopifnot(results$nominal < 1e-6, identical(unname(results$zip),c(.39,.5)),
           identical(as.integer(results$gaitd),c(86L,512L,69L,62L,508L,35L)))

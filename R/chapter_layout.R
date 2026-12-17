@@ -13,6 +13,7 @@ chapter_content <- function(x) {
        application=x$sections[application],practice=x$sections[practice])
 }
 chapter_tab_spec <- function(x) {
+  if(x$id=="model_review")return(c(Summary="theory",Exercises="practice",References="reading"))
   fitted<-!is.null(x$experiment)||!is.null(x$application)||x$lab %in% c('zip','smooth')
   explorer<-x$lab!='none'||x$id %in% c('glm','links','constraints','design','inference','reducedrank','software','families','categorical')
   c('Theory'='theory',if(fitted)c('Application'='application') else if(explorer)c('Explore'='explore'),

@@ -1,7 +1,7 @@
 source('app.R')
 flat <- unlist(exercise_bank,recursive=FALSE)
 ids <- exercise_ids(flat)
-stopifnot(length(ids)==522,!anyDuplicated(ids),sum(lengths(exercise_bank[course_order]))==450,
+stopifnot(length(ids)==528,!anyDuplicated(ids),sum(lengths(exercise_bank[course_order]))==456,
           all(lengths(exercise_bank[paste0('m',1:12)])==6),
           all(lengths(exercise_bank[c('vglm_framework','links','smooth','case_counts','ordinal_families','gaitd')])==12),
           !anyDuplicated(vapply(flat,'[[',character(1),'prompt')))
@@ -54,7 +54,7 @@ shiny::testServer(server,{
   act('submit','m1.event',exercise_bank$m1[[1]]$answer)
   stopifnot(progress$counts()$m1$n==1)
   session$setInputs(my_progress=1)
-  stopifnot(grepl('5 / 522',output$progress_body$html,fixed=TRUE))
+  stopifnot(grepl('5 / 528',output$progress_body$html,fixed=TRUE))
   act('reset','links')
   stopifnot(progress$counts()$links$n==0,progress$counts()$glm$n==1)
   act('reset','all')
@@ -70,4 +70,4 @@ shiny::testServer(server,{
   }
   stopifnot(progress$counts()$links$n==12,grepl('All exercises completed',output$course_exercise$html))
 })
-cat('All 522 exercises, grading, migration, progress and resets passed.\n')
+cat('All 528 exercises, grading, migration, progress and resets passed.\n')

@@ -1,6 +1,6 @@
 # Explanatory probability construction, source-led real example and reading flow.
 source('app.R')
-stopifnot(setequal(names(teaching_profiles()),setdiff(course_order,c('gaitd',names(series_specs())))))
+stopifnot(setequal(names(teaching_profiles()),setdiff(course_order,c('gaitd','model_review',names(series_specs())))))
 for(id in names(teaching_profiles())) {
   x<-course_registry[[id]];parts<-chapter_content(x)
   stopifnot(all(x$teaching_section_names %in% names(parts$theory)))

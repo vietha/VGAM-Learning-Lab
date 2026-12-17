@@ -1,6 +1,6 @@
 # VGAM Learning Lab [![Open app ↗](docs/open-app.svg)](https://hatruong87-vgam-learning-lab.share.connect.posit.cloud/)
 
-**Learn to fit and interpret vector generalized linear and additive models in R.** This interactive Shiny app combines 54 course chapters, 12 mathematical foundations lessons, and a searchable guide to the [VGAM package](https://cran.r-project.org/package=VGAM).
+**Learn to fit and interpret vector generalized linear and additive models in R.** This interactive Shiny app combines 55 course chapters, 12 mathematical foundations lessons, and a searchable guide to the [VGAM package](https://cran.r-project.org/package=VGAM).
 
 If you know basic statistics and can run an R script, you can start here. The course builds from ordinary linear regression to models that describe several features of a distribution at once. For example, you can investigate whether a predictor changes both the **average** of a response and its **variability**.
 
@@ -22,7 +22,7 @@ Open `VGAM-Learning-App.Rproj` in RStudio, or start R in the folder containing `
 ```r
 # Install once
 install.packages(c(
-  "shiny", "bslib", "sass", "jsonlite",
+  "shiny", "bslib", "sass", "jsonlite", "withr",
   "VGAM", "VGAMdata", "VGAMextra"
 ))
 
@@ -31,6 +31,12 @@ shiny::runApp(".", launch.browser = TRUE)
 ```
 
 The app opens in your browser. Keep R running while you work. Press **Esc** in RStudio or **Ctrl+C** in a terminal to stop the app. The repository includes the examples and figures needed to run the course. No workshop files are required.
+
+## Compare five regression models
+
+Open **Chapter 14 · Comparing LM, GLM, GAM, VGLM and VGAM** at the end of Part III. Select a model in the diagram to compare its fitted mean, spread and tail probability with a related model. At 85°C, compare the GAM and VGAM. Their mean moisture predictions nearly coincide, yet they give different probabilities of exceeding 4%.
+
+The [standalone R script](www/examples/five-models.R) fits all five models to the same simulated batches. Chapter 6 also explores bounded fractions with beta regression, and Chapter 8 works through the score and information for two predictors.
 
 ## Try a first experiment
 
@@ -48,24 +54,24 @@ eta <- 0:2
 data.frame(eta, probability = plogis(eta), positive_mean = exp(eta))
 ```
 
-This distinction matters in a **vector generalized linear model (VGLM)**. A zero-inflated Poisson model can use one predictor for the probability of a structural zero and another for the mean count in the Poisson component. Each predictor has its own link. Chapter 23 brings them together.
+This distinction matters in a **vector generalized linear model (VGLM)**. A zero-inflated Poisson model can use one predictor for the probability of a structural zero and another for the mean count in the Poisson component. Each predictor has its own link. Chapter 24 brings them together.
 
 ## Choose a learning path
 
 | What would you like to learn? | Chapters | What you can try |
 | --- | --- | --- |
 | Start with regression | 1–5 | Compare a linear model, a generalized linear model (GLM) and a generalized additive model (GAM). |
-| Fit a VGLM or a vector generalized additive model (VGAM) | 6–13 | Use `vglm()` and `vgam()` to explore links, shared coefficients and smooth effects. |
-| Model several responses together | 14–19 | Explore reduced rank, row–column interactions and ordination with `rrvglm()`, `rcim()`, `cqo()` and `cao()`. |
-| Choose a response distribution | 20–27 | Compare Poisson and negative binomial fits to machinist accident counts, investigate excess zeros, or model dependence. |
-| Analyse categorical data | 28–34 | Compare nominal and ordinal models and examine the proportional odds assumption. |
-| Study tails, censoring or incomplete counts | 35–41 | Fit quantiles, analyse event times or estimate population size from positive counts. |
-| Investigate unusual counts and inference | 42–45 | Explore dispersion, spikes in reported sleep hours and the behaviour of Wald tests near parameter boundaries. |
-| Work with time series | 46–51 | Use VGAMextra to study lagged effects, multiple series, changing volatility and long-run relationships. |
-| Modelling practice and reference | 52–54 | Check package versions, validate predictions and try R exercises inspired by studies of adolescent resilience, bird detection and smoking duration. |
+| Fit a VGLM or a vector generalized additive model (VGAM) | 6–14 | Use `vglm()` and `vgam()` to explore links, shared coefficients and smooth effects. |
+| Model several responses together | 15–20 | Explore reduced rank, row–column interactions and ordination with `rrvglm()`, `rcim()`, `cqo()` and `cao()`. |
+| Choose a response distribution | 21–28 | Compare Poisson and negative binomial fits to machinist accident counts, investigate excess zeros, or model dependence. |
+| Analyse categorical data | 29–35 | Compare nominal and ordinal models and examine the proportional odds assumption. |
+| Study tails, censoring or incomplete counts | 36–42 | Fit quantiles, analyse event times or estimate population size from positive counts. |
+| Investigate unusual counts and inference | 43–46 | Explore dispersion, spikes in reported sleep hours and the behaviour of Wald tests near parameter boundaries. |
+| Work with time series | 47–52 | Use VGAMextra to study lagged effects, multiple series, changing volatility and long-run relationships. |
+| Modelling practice and reference | 53–55 | Check package versions, validate predictions and try R exercises inspired by studies of adolescent resilience, bird detection and smoking duration. |
 
 <details>
-<summary>View all 54 chapter titles</summary>
+<summary>View all 55 chapter titles</summary>
 
 1. Introduction
 2. R, Data and Reproducible Analysis
@@ -80,53 +86,54 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 11. VGLM Inference and Diagnostics
 12. Vector Generalized Additive Models
 13. Penalized Vector Generalized Additive Models
-14. Reduced-Rank Vector Generalized Linear Models and Ordination
-15. Reduced-Rank Vector Generalized Linear Models: Hunting Spiders
-16. Doubly Constrained Reduced-Rank VGLMs
-17. Row–Column Interaction Models
-18. Constrained Quadratic Ordination
-19. Constrained Additive Ordination
-20. Normal Location–Scale Regression
-21. Univariate Discrete Distributions
-22. Poisson and Negative Binomial Models: Machinists
-23. Zero-Inflated Poisson Regression
-24. Zero-Inflated Models: Leadbeater’s Possums
-25. Univariate Continuous Distributions
-26. Bivariate Continuous Distributions
-27. Copulas and Dependence
-28. Categorical Responses and Model Choice
-29. Categorical Predictors and Reference Coding
-30. Multinomial Regression
-31. Ordinal Regression: Pneumoconiosis
-32. Ordinal Regression Families
-33. Partial Proportional-Odds Models
-34. Ordinal Vector Generalized Additive Models
-35. Quantile Regression
-36. Expectile Regression
-37. Extreme-Value Models
-38. Censoring and Truncation
-39. Survival and Event-Time Regression
-40. Positive Counts and Capture–Recapture
-41. Binary VGAMs: Hunua Plant Presence
-42. Variance Factorized Loglinear Models
-43. Generally Altered, Inflated, Truncated and Deflated Regression
-44. Generally-Flated Regression
-45. Parameter Space Inference
-46. Foundations of Time Series Analysis
-47. Autoregressive and Moving Average Models
-48. Integrated Time Series and ARIMAX Models
-49. Vector Autoregressive Models
-50. Conditional Volatility and Heavy-Tailed Errors
-51. Cointegration and Error Correction Models
-52. The VGAM Package
-53. Model Assessment and Predictive Validation
-54. Companion Packages and Applied Studies
+14. Comparing LM, GLM, GAM, VGLM and VGAM
+15. Reduced-Rank Vector Generalized Linear Models and Ordination
+16. Reduced-Rank Vector Generalized Linear Models: Hunting Spiders
+17. Doubly Constrained Reduced-Rank VGLMs
+18. Row–Column Interaction Models
+19. Constrained Quadratic Ordination
+20. Constrained Additive Ordination
+21. Normal Location–Scale Regression
+22. Univariate Discrete Distributions
+23. Poisson and Negative Binomial Models: Machinists
+24. Zero-Inflated Poisson Regression
+25. Zero-Inflated Models: Leadbeater’s Possums
+26. Univariate Continuous Distributions
+27. Bivariate Continuous Distributions
+28. Copulas and Dependence
+29. Categorical Responses and Model Choice
+30. Categorical Predictors and Reference Coding
+31. Multinomial Regression
+32. Ordinal Regression: Pneumoconiosis
+33. Ordinal Regression Families
+34. Partial Proportional-Odds Models
+35. Ordinal Vector Generalized Additive Models
+36. Quantile Regression
+37. Expectile Regression
+38. Extreme-Value Models
+39. Censoring and Truncation
+40. Survival and Event-Time Regression
+41. Positive Counts and Capture–Recapture
+42. Binary VGAMs: Hunua Plant Presence
+43. Variance Factorized Loglinear Models
+44. Generally Altered, Inflated, Truncated and Deflated Regression
+45. Generally-Flated Regression
+46. Parameter Space Inference
+47. Foundations of Time Series Analysis
+48. Autoregressive and Moving Average Models
+49. Integrated Time Series and ARIMAX Models
+50. Vector Autoregressive Models
+51. Conditional Volatility and Heavy-Tailed Errors
+52. Cointegration and Error Correction Models
+53. The VGAM Package
+54. Model Assessment and Predictive Validation
+55. Companion Packages and Applied Studies
 
 </details>
 
 ## Exercises and progress
 
-The course includes **522 automatically graded exercises**. There are 450 across 54 course chapters and six in each of the 12 Mathematical Foundations lessons. Practise choosing a model, reading a graph, interpreting a coefficient or calculating a probability. Enter numerical answers to three decimal places when needed.
+The course includes **528 automatically graded exercises**. There are 456 across 55 course chapters and six in each of the 12 Mathematical Foundations lessons. Practise choosing a model, reading a graph, interpreting a coefficient or calculating a probability. Enter numerical answers to three decimal places when needed.
 
 - Open **Exercises** to work through one question at a time. Choose **Get a hint** before answering. After a mistake, try again or open the worked solution. Correct answers show the explanation automatically. Only a correct submission earns credit. Retries are unlimited.
 - Open **Menu → My Progress** to continue learning, revisit mistakes or jump to a chapter. Circles in the sidebar mark unstarted and in-progress chapters. A check mark means all graded exercises in that chapter are complete.

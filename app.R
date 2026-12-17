@@ -28,13 +28,14 @@ source('R/math_library.R',local=TRUE)
 source('R/math_guides.R',local=TRUE)
 source('R/theory_bridges.R',local=TRUE)
 source('R/model_sequence.R',local=TRUE)
+source('R/model_map.R',local=TRUE)
 bridges <- build_bridges()
 course_registry <- expand_theory(deepen_course(build_course_registry(chapters)))
 course_registry <- model_sequence(course_registry)
 course_registry <- append(course_registry, series_lessons(course_registry$glm),
                           after=match('boundary',names(course_registry)))
 source('R/reading_order.R',local=TRUE)
-course_registry <- arrange_course(course_registry)
+course_registry <- add_model_review(arrange_course(course_registry))
 chapters <- unname(course_registry)
 course_order <- names(course_registry)
 source('R/exercises.R',local=TRUE)
@@ -116,6 +117,8 @@ server <- function(input, output, session) {
   math_server(input,output)
   nb_predictors_server(input,output)
   trend_server(input,output,current)
+  model_map_server(input,output)
+  fraction_server(input,output)
   chapter <- reactiveVal(1L)
   progress <- exercise_server(input,output,session,chapter,exercise_bank)
   observeEvent(input$my_progress,{chapter(progress_id);session$sendCustomMessage('scrollTop',TRUE)})
@@ -150,7 +153,8 @@ server <- function(input, output, session) {
     x <- current()
     content <- chapter_content(x)
     guide <- explore_guides[[x$id]]
-    theory_ui <- if(x$id!='boundary') div(id='theory',theory_steps_ui(x,content$theory),
+    theory_ui <- if(x$id!='boundary') div(id='theory',
+      theory_steps_ui(x,content$theory),
       if(!is.null(guide))tags$button(type='button',class='btn btn-primary',`data-study-tab`='explore','Try the experiment →')
       else if('application' %in% chapter_tab_spec(x))tags$button(type='button',class='btn btn-primary',`data-study-tab`='application','Open application →'))
     explore_ui <- tagList(if(!is.null(x$application))case_study_ui(x),
@@ -201,11 +205,11 @@ server <- function(input, output, session) {
       else div(class='study-tabs',
         if(x$id=='boundary')psi_ui(x,practice_ui)
         else bslib::navset_tab(id='study_tabs',selected='theory',
-          bslib::nav_panel('Theory',value='theory',theory_ui),
+          bslib::nav_panel(if(x$id=='model_review')'Summary' else 'Theory',value='theory',theory_ui),
           if('application' %in% chapter_tab_spec(x))bslib::nav_panel('Application',value='application',chapter_application_ui(x,explore_ui,content$application,if(!is.null(x$experiment)||!is.null(x$application))examples_ui else application_code_panel(examples_ui)))
           else if('explore' %in% chapter_tab_spec(x))bslib::nav_panel('Explore',value='explore',explore_intro(guide),explore_ui,explore_review(x,guide),application_code_panel(examples_ui)),
           bslib::nav_panel('Exercises',value='practice',
-            if(!any(c('application','explore') %in% chapter_tab_spec(x)))application_code_panel(examples_ui),practice_ui),
+            if(x$id!='model_review' && !any(c('application','explore') %in% chapter_tab_spec(x)))application_code_panel(examples_ui),practice_ui),
           bslib::nav_panel('References',value='reading',reading_ui))),
       div(class='chapter-footer',actionButton('previous','← Previous',disabled=if(chapter()==1)'disabled' else NULL),span(paste(chapter(),'of',length(chapters),'chapters')),actionButton('next_chapter',if(chapter()==length(chapters))'Review this chapter' else 'Next chapter →')))
   })

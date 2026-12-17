@@ -1,6 +1,6 @@
 # Run from the project root: Rscript tests/check.R
 source('app.R')
-stopifnot(nrow(workshop)==5L, length(chapters)==54L)
+stopifnot(nrow(workshop)==5L, length(chapters)==55L)
 stopifnot(!'workshop' %in% names(shiny::resourcePaths()))
 # GLM and VGLM agree for the same Poisson likelihood.
 set.seed(42)

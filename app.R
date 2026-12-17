@@ -65,6 +65,7 @@ ui <- page_fluid(
   theme=bs_theme(version=5, bg='#ffffff', fg='#202733', primary='#17634b', base_font=font_collection('Inter','system-ui','sans-serif')),
   tags$head(tags$link(rel='icon',type='image/svg+xml',href='vgam-mark.svg'),
     tags$script(HTML(paste0('window.VGAM_TERMS=',jsonlite::toJSON(course_terms(),auto_unbox=TRUE),';'))),tags$link(rel='stylesheet', href='vendor/katex/katex.min.css'),tags$link(rel='stylesheet', href='style.css'),tags$script(src='vendor/katex/katex.min.js'),tags$script(src='vendor/katex/auto-render.min.js'),tags$script(src='app.js')),
+  tags$a(class='skip-reading',href='#reading-main',onclick="event.preventDefault();document.getElementById('reading-main').focus()",'Skip to lesson'),
   tags$header(class='topbar',
     div(class='brand', tags$img(class='brandmark',src='vgam-mark.svg',alt=''),
       span(class='brand-name','VGAM',span(class='brand-light','Learning Lab'))),
@@ -92,7 +93,7 @@ ui <- page_fluid(
       tags$select(id='reading_size',tags$option(value='19','Comfortable'),tags$option(value='21','Large'),tags$option(value='23','Extra large')),
       tags$label(`for`='reading_tone','Background'),
       tags$select(id='reading_tone',tags$option(value='white','White'),tags$option(value='cream','Warm paper'))),
-    p(class='reading-preview','A link function connects the mean response to the linear predictor.'),
+    p(class='reading-preview','A link function connects a distribution parameter to its predictor.'),
     p(class='muted','Changes apply immediately and are saved in this browser.'),
     div(class='dialog-actions',tags$button(type='button',id='reset_reading',class='btn-resource','Restore defaults'),
       tags$button(type='button',class='btn btn-primary',`data-close-dialog`='true','Done'))),
@@ -105,9 +106,9 @@ ui <- page_fluid(
     div(class='dialog-actions',tags$button(type='button',class='btn btn-primary',`data-close-dialog`='true','Close'))),
   math_dialog(),
   div(class='app-shell',
-    tags$aside(class='book-sidebar', uiOutput('chapter_nav'),
+    tags$nav(class='book-sidebar',`aria-label`='Course chapters', uiOutput('chapter_nav'),
       div(class='sidebar-bottom',span(class='status-dot'), 'Explore, fit and interpret', tags$small('Theory · R examples · datasets'))),
-    tags$main(class='reading-main', uiOutput('page')),
+    tags$main(id='reading-main',tabindex='-1',class='reading-main', uiOutput('page')),
     tags$aside(class='right-sidebar',div(class='sidebar-label','IN THIS CHAPTER'),uiOutput('chapter_contents'),tags$hr(),div(class='side-note','LEARN BY DOING',p('Change a parameter. Watch the model respond. Connect the output to the theory.')),uiOutput('source_note'))
   ),
   tags$footer('VGAM Learning Lab',span('An independent learning companion by Ha Truong'))
@@ -136,7 +137,7 @@ server <- function(input, output, session) {
     tagList(lapply(seq_along(chapters),function(i) {
       t <- progress$counts()[[i]]
       tagList(if(i==1L || chapters[[i]]$part!=chapters[[i-1L]]$part) div(class='nav-group',chapters[[i]]$part),
-        tags$button(type='button',class=paste('chapter-link',if(chapter()==i)'active'),`data-chapter`=i,title=chapter_display_title(chapters[[i]]),span(class='chapter-number',sprintf('%02d',i)),span(chapters[[i]]$title),span(class='done-mark',title=sprintf('%d / %d complete',t$n,t$total),if(t$n==t$total)'✓' else if(t$n>0||any(t$mistakes))'◐' else '○')))
+        tags$button(type='button',class=paste('chapter-link',if(chapter()==i)'active'),`data-chapter`=i,title=chapter_display_title(chapters[[i]]),`aria-current`=if(chapter()==i)'page',span(class='chapter-number',sprintf('%02d',i)),span(chapters[[i]]$title),span(class='done-mark',title=sprintf('%d / %d complete',t$n,t$total),if(t$n==t$total)'✓' else if(t$n>0||any(t$mistakes))'◐' else '○')))
     }),tags$button(type='button',class=paste('chapter-link',if(chapter()==finder_id)'active'),`data-chapter`=finder_id,span(class='chapter-number','⌕'),span('Find a model')), tags$button(type='button',class=paste('chapter-link',if(chapter()==resources_id)'active'),`data-chapter`=resources_id,span(class='chapter-number','↗'),span('References & resources')))
   })
   output$chapter_contents <- renderUI({
@@ -196,7 +197,7 @@ server <- function(input, output, session) {
         if(length(content$practice))chapter_sections_ui(content$practice) else chapter_tasks_ui(x),
         extra_practice))
     tagList(div(class='breadcrumb','THE FIELD GUIDE',span(' / '), x$part),
-      div(class='chapter-meta',span(class='eyebrow',paste('CHAPTER',sprintf('%02d',chapter()))),span(paste('◷',x$time)),span(class='coverage-badge',x$coverage)),
+      div(class='chapter-meta',span(class='eyebrow',paste('CHAPTER',sprintf('%02d',chapter()))),span(paste('◷',x$time)),span(class='coverage-badge',if(x$id %in% c('vglm_framework','gam_foundations'))'Interactive lesson' else x$coverage)),
       h1(chapter_display_title(x)),
       div(class='chapter-introduction',p(class='chapter-intro',x$subtitle),p(x$introduction)),
       div(class='objectives',span(class='sidebar-label','WHAT YOU’LL LEARN'),tags$ul(lapply(x$objectives,tags$li))),

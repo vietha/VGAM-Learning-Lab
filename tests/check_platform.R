@@ -8,8 +8,14 @@ stopifnot(nrow(model_catalogue)>400,all(c('Family','Link','Dataset') %in% model_
   all(c('negbinomial','cqo','vgam','rrvglm') %in% model_catalogue$Topic))
 stopifnot(grepl('/grc.html$',chapter_help_url(course_registry$rcim)),
           endsWith(chapter_help_url(course_registry$quantiles),
-                   paste0('/VGAMdata/html/',basename(as.character(
-                     help('alaplace1',package='VGAMdata'))),'.html')))
+                   '/VGAMdata.html#topic+alaplace1'),
+          length(help('alaplace1',package='VGAMdata')) > 0,
+          all(unlist(study_routes) %in% course_order))
+for (lesson in course_registry) {
+  links <- chapter_sources(lesson)
+  stopifnot(length(links)>=2, !anyDuplicated(links), all(nzchar(names(links))),
+            all(startsWith(links,'https://')), chapter_help_url(lesson) %in% links)
+}
 # Exact downloaded scripts are the executable source of each experiment.
 ids<-unique(Filter(Negate(is.null),lapply(course_registry,`[[`,'experiment')))
 for(id in ids){
@@ -59,7 +65,9 @@ stopifnot(inherits(try(study_script('penalized','system("false")'),silent=TRUE),
 # Run the module through its public inputs; verify stale settings require a new run.
 shiny::testServer(study_lab_server,args=list(current=shiny::reactive(course_registry[['penalized']])),{
   session$setInputs(setting='O-spline',run=0)
+  stopifnot(!grepl('fit-available',output$status$html))
   session$setInputs(run=1)
+  stopifnot(grepl('fit-available',output$status$html))
   stopifnot(valid()$id=='penalized',nrow(valid()$data)==500)
   session$setInputs(setting='P-spline')
   stopifnot(grepl('Controls changed',output$status$html,fixed=TRUE))

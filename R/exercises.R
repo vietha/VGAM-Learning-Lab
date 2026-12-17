@@ -133,7 +133,7 @@ exercise_card <- function(items,i,records,notice=NULL){
         strong(class='math-prose',correct),p(class='math-prose',q$solution),
         if(q$type=='multiple')p('Select every correct statement for full credit.'))),
     div(class=if(isTRUE(old$last))'ex-actions ex-nav ex-success' else 'ex-actions ex-nav',if(i>1)exercise_button('← Previous','jump',items[[i-1]]$id),
-        exercise_button('Review theory','theory',key),
+        exercise_button(if(items[[i]]$lesson=='model_review')'Review summary' else 'Review theory','theory',key),
         if(i<length(items))exercise_button('Next question →','jump',items[[i+1]]$id)
         else if(any(!state$done))exercise_button('First unfinished','jump',items[[which(!state$done)[1]]]$id)
         else exercise_button('My Progress','dashboard',key)),

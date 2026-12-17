@@ -86,35 +86,38 @@ study_lab_ui <- function(id, experiment) {
   shiny::div(class='lab-card',shiny::h2('Fit the model'),
     shiny::p(if(is.null(spec))'Select Run analysis, then change Visualization to inspect the same fit from different angles.'
       else paste0('Run the analysis with the initial setting. Record one result, change “',spec$label,'” and run again. Changing Visualization alone keeps the fit fixed.')),
+    if(!temporal)study_dataset_ui(experiment),
     if(!is.null(spec))shiny::selectInput(ns('setting'),spec$label,spec$choices,selected=spec$default),
     shiny::actionButton(ns('run'),'Run analysis',class='btn-primary'),
     shiny::uiOutput(ns('status')),
+    shiny::div(class='study-results',
     shiny::uiOutput(ns('profile_controls')),shiny::uiOutput(ns('analysis_note')),
     shiny::selectInput(ns('view'),'Visualization',if(temporal)series_views(experiment) else if(categorical)c('Category probabilities'='probability',if(experiment!='nominal')c('Cumulative probabilities'='cumulative'),'Linked predictors'='link','Observed and fitted proportions'='fitted','Proportion residuals'='residual') else study_views(experiment)),
-    shiny::plotOutput(ns('plot'),height='420px'),
+    shiny::div(`aria-describedby`=ns('plot_guide'),role='group',`aria-label`='Analysis plot',shiny::plotOutput(ns('plot'),height='420px')),
     shiny::textOutput(ns('plot_guide'),container=function(...)shiny::p(class='figure-caption',...)),
-    if(!temporal)study_dataset_ui(experiment),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('metrics'))),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('parameters'))),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('comparison'))),
     shiny::tags$details(shiny::tags$summary('Coefficient matrix and model output'),shiny::verbatimTextOutput(ns('coefficients'))),
     shiny::tags$details(shiny::tags$summary('Coefficient constraint matrices'),shiny::verbatimTextOutput(ns('constraints'))),
     shiny::tags$details(shiny::tags$summary('Dataset preview and variable names'),shiny::tableOutput(ns('preview'))),
-    shiny::downloadButton(ns('data'),'Analysis data · CSV'))
+    shiny::downloadButton(ns('data'),'Analysis data · CSV')))
 }
 
 study_lab_server <- function(id,current) shiny::moduleServer(id,function(input,output,session){
   cache <- new.env(parent=emptyenv())
   selected <- shiny::reactive({x<-current();shiny::req(!is.null(x$experiment));x$experiment})
   setting <- shiny::reactive({spec<-experiment_specs()[[selected()]];if(is.null(spec))NULL else {v<-input$setting;shiny::req(v %in% unname(spec$choices));v}})
+  # Hidden outputs may first request the result on the first real click.
   result <- shiny::eventReactive(input$run,{
+    shiny::req(input$run > 0)
     key<-paste(selected(),setting(),as.character(packageVersion('VGAM')),collapse=':')
     if(!exists(key,cache,inherits=FALSE)){
       value<-shiny::withProgress(message='Fitting the curated analysis',value=.3,run_study(selected(),setting()))
       assign(key,value,cache)
     }
     get(key,cache,inherits=FALSE)
-  },ignoreInit=TRUE)
+  },ignoreInit=FALSE)
   fresh <- shiny::reactive({r<-result();shiny::req(identical(r$id,selected()),identical(r$setting,setting()));r})
   valid <- shiny::reactive({
     r <- fresh()
@@ -126,7 +129,7 @@ study_lab_server <- function(id,current) shiny::moduleServer(id,function(input,o
     r<-result()
     if(!identical(r$id,selected())||!identical(r$setting,setting()))return(shiny::p(role='status','Controls changed. Run analysis to update the results.'))
     if(!is.null(r$error))return(shiny::div(class='callout',role='alert',r$error))
-    shiny::tagList(shiny::p(role='status',study_status(r)),
+    shiny::tagList(shiny::p(role='status',class=if(!isTRUE(r$failed))'fit-available',study_status(r)),
       if(length(r$messages))shiny::tags$details(open=NA,shiny::tags$summary('Fitting warnings and messages'),shiny::tags$ul(lapply(r$messages,shiny::tags$li))))
   })
   output$profile_controls<-shiny::renderUI({r<-valid();if(!is.null(r$profiles))shiny::selectInput(session$ns('profile'),'Prediction profile',choices=names(r$profiles),selected=names(r$profiles)[1])})
@@ -286,6 +289,13 @@ study_dataset_ui <- function(id) {
 }
 
 chapter_tasks_ui <- function(x) {
+  if(x$id=='validation')return(shiny::tagList(
+    shiny::h3('Choose a predictive distribution for loom breaks'),
+    shiny::p('Run the analysis and compare the mean log scores for the 18 held-out looms. Which model assigned more probability to the observed counts on average? Explain how two models with similar fitted means can give different answers.'),
+    shiny::p('Download the script and change the seed. Keep the same training rows for both models within each split. Record the difference in scores across ten splits and report how often the ranking changes.'),
+    shiny::tags$details(shiny::tags$summary('Interpret the comparison'),
+      shiny::p('Subtract the Poisson score from the negative binomial score. A positive difference favours the negative binomial model. Its additional dispersion can give more probability to unusually large or small counts. Check whether a few observations account for most of the gain.'),
+      shiny::p('Each split reuses observations from the same 54 looms. The variation across splits describes sensitivity to the split. It does not give ten independent replications.'))))
   if(x$id=='links')return(shiny::tagList(
     shiny::h3('Recover both negative binomial parameters'),
     shiny::p('Fit an intercept-only negative binomial model to the machinists accident counts. Weight each count by its observed frequency. Inspect the predictor names, undo each link and compare the two results with fitted().'),
@@ -323,7 +333,7 @@ fitted(fit)[1, ])"),
 chapter_help_url <- function(x) {
   package <- if(is.null(x$help_package))'VGAM' else x$help_package
   topic <- x$help
-  if(package=='VGAMdata' && topic=='alaplace1')topic <- 'alaplace3'
+  if(package=='VGAMdata' && topic=='alaplace1')return('https://cran.r-project.org/web/packages/VGAMdata/refman/VGAMdata.html#topic+alaplace1')
   if(package=='VGAM'&&!is.null(model_catalogue)){
     hit<-vapply(strsplit(model_catalogue$Aliases,', ',fixed=TRUE),function(a)topic %in% a,logical(1))
     if(any(hit))topic<-model_catalogue$Topic[which(hit)[1]]

@@ -445,3 +445,19 @@ body:has(#math-library[open]) {overflow:hidden}
 
 #map_model .radio:first-child::after {content:'↓  Family and link';font-size:15px}
 #map-fits,#map_model-label {scroll-margin-top:150px}
+
+.skip-reading {position:fixed;top:8px;left:8px;padding:12px 16px;background:var(--paper);color:var(--green);border:2px solid currentColor;z-index:5000;transform:translateY(-150%)}
+.skip-reading:focus {transform:none}
+.reading-main:focus {outline:none}
+.study-results {margin-top:18px}
+.shiny-html-output:not(:has(.fit-available)) + .study-results {display:none}
+.lab-card .lab-restore {display:block;margin:0 0 8px auto;font-size:16px}
+.chapter-sources li {margin-bottom:.75rem;overflow-wrap:anywhere}
+.reading-main :is(button,a,summary):focus-visible,.chapter-link:focus-visible {outline:3px solid var(--green);outline-offset:2px}
+@media(max-width:700px){
+  .study-tabs .nav-tabs {flex-wrap:wrap;gap:2px}
+  .study-tabs .nav-link {white-space:normal;padding:9px 10px}
+  .reading-main :is(.chapter-intro,h1,h2,h3,p,li,summary) {overflow-wrap:anywhere}
+  .lab-card .shiny-input-container {max-width:100%}
+  .lab-card .lab-restore,.ex-btn {min-height:42px}
+}

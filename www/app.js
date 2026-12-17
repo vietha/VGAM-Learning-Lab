@@ -570,3 +570,28 @@ document.addEventListener('keydown',event=>{
     event.target.closest('.exercise-card').querySelector('[data-ex-action=submit]:not([hidden])')?.click();
   }
 });
+
+// Remember initial values per mounted control. Resets never touch quiz answers,
+// browser preferences, chapter position or the seed of a resampled experiment.
+const labDefaults = new WeakMap();
+$(document).on('shiny:bound', event => {
+  const el = event.target;
+  const card = el.closest('.lab-card');
+  if (!card || event.bindingType !== 'input' ||
+      !el.matches('select, input[type=number], .js-range-slider') ||
+      el.closest('.exercise-card') || labDefaults.has(el)) return;
+  const binding = event.binding;
+  labDefaults.set(el, {binding, value: binding.getValue(el)});
+  if (card.querySelector('.lab-restore')) return;
+  const button = document.createElement('button');
+  button.className = 'math-link lab-restore';
+  button.type = 'button';
+  button.textContent = 'Reset controls';
+  button.addEventListener('click', () => {
+    card.querySelectorAll('select, input[type=number], .js-range-slider').forEach(control => {
+      const initial = labDefaults.get(control);
+      if (initial) initial.binding.receiveMessage(control, {value: initial.value});
+    });
+  });
+  card.prepend(button);
+});

@@ -52,7 +52,7 @@ units|A response changes from metres to centimetres. What remains unchanged for 
 tail|Which diagnostic targets joint extreme behaviour?|Compare simultaneous exceedances at high quantiles|Compare only marginal averages|Count row labels|Study both variables together.|Matching separate means cannot guarantee accurate joint tail probabilities.
 @categorical|Think about whether exchanging two labels changes the scientific meaning.
 type|Which responses are ordinal?|Mild, moderate, severe|Low, medium, high|Red, green, blue car paint|Country of birth|Look for an intrinsic ranking.|Severity and level have a meaningful order. Coding colours as integers cannot create one.
-count|A response has five categories. How many independent probabilities remain once their sum is fixed?|4|Use the sum constraint.|The fifth probability is one minus the first four.
+count|A response has five categories. How many probabilities are free to vary once their sum is fixed?|4|Use the sum constraint.|The fifth probability is one minus the first four.
 missing|Three categories have probabilities 0.3, 0.45 and p. Find p.|0.25|Subtract the known mass from one.|1 − 0.3 − 0.45 = 0.25.
 cumulative|Ordered probabilities are 0.2, 0.5 and 0.3. Find P(Y ≤ 2).|0.7|Sum the first two categories.|0.2 + 0.5 = 0.7. The middle category alone has probability 0.5.
 reference|What makes a baseline-category logit useful for nominal labels?|Each category can be compared with a reference|Every label must be equally spaced|The reference has probability zero|Consider ratios of probabilities.|One reference anchors comparisons without requiring a ranking.

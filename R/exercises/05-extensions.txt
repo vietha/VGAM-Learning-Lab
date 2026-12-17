@@ -1,6 +1,6 @@
 @vfl|Consider modelling the variance-to-mean ratio separately from the mean.
 coordinates|In the NB2 example, define δ = μ/k for positive size k. Which identities follow?|Variance is μ(1 + δ)|log δ = log μ − log k|Variance is always μδ|δ is the zero probability|Substitute k = μ/δ.|The Poisson variance remains and the extra component is μδ. Logarithms turn the ratio into a difference.
-delta|For μ = 6 and k = 3, calculate δ.|2|Divide mean by size.|6/3 = 2 is extra dispersion. The full variance factor is three.
+delta|In the NB2 variance factorization, for mean μ = 6 and size k = 3, calculate the extra dispersion δ.|2|Divide mean by size.|6/3 = 2 is extra dispersion. The full variance factor is three.
 variance|For μ = 5 and δ = 0.4, calculate the NB2 variance.|7|Multiply the mean by one plus δ.|5 × 1.4 = 7. The additional variance is two.
 slope|The log mean slope is 0.8 and log size slope is 0.3. Find the log δ slope.|0.5|Subtract on the link scale.|0.8 − 0.3 = 0.5 because δ is a ratio.
 fixed|What happens to δ if mean and size both double?|It stays constant|It doubles|It halves|Scale the numerator and denominator together.|Their ratio stays fixed while variance doubles under this parameterization.

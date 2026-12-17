@@ -25,6 +25,12 @@ shiny::testServer(server,{
   session$setInputs(chapter=chapter_index('orientation'))
   for(beds in 1:5){
     session$setInputs(intro_beds=as.character(beds))
+    for(temp in c(10,20,30)){
+      session$setInputs(intro_temp=temp)
+      mu <- exp(log(2)+.05*(temp-20))
+      label <- sprintf('%.1f%%',100*(1-sum(dpois(0:beds,mu))))
+      stopifnot(grepl(label,output$intro_forecast,fixed=TRUE))
+    }
     expected <- c(as.numeric(beds<2),1-sum(dpois(0:beds,2)),.5*(beds<4))
     stopifnot(max(abs(capacity_risks(beds)-expected))<1e-12)
     bars <- xml2::read_html(output$intro_risk$html)
@@ -39,7 +45,10 @@ shiny::testServer(server,{
             length(xml2::xml_find_all(page,'//details[@id="check" and not(@open)]'))==1,
             length(xml2::xml_find_all(page,'//*[@data-chapter="2"]'))>=1,
             length(xml2::xml_find_all(page,'//*[@id="model-map" or @id="routes"]'))==2)
-  keys <- c('LM','GLM','VGLM','GAM','VGAM','OLS','MLE','IRLS','SE','CI','HDE','WSDM','COPS','COPSD')
+  headings <- xml2::xml_attr(xml2::xml_find_all(page,'//h2[@id]'),'id')
+  stopifnot(identical(headings[1:3],c('regression-questions','model-map','capacity')),
+            !grepl('ward|hospital|bed',xml2::xml_text(xml2::xml_find_first(page,'//p[@class="chapter-intro"]'))))
+  keys <- c('VGLM','VGAM','LM','GLM','GAM','OLS','MLE','IRLS','SE','CI','HDE','WSDM','COPS','COPSD')
   terms <- xml2::xml_find_all(page,'//strong/span[@class="cover-acronym"]')
   stopifnot(identical(xml2::xml_text(terms),keys))
   for(i in seq_along(keys)) stopifnot(grepl(course_terms()[[keys[i]]]$full,

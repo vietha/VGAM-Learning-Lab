@@ -14,13 +14,12 @@ model_script <- 'examples/five-models.R'
 
 intro_examples <- c(
   LM='For every ten extra arrivals, average waiting time might rise by five minutes. A straight line describes that steady change.',
-  GLM='Daily admissions are counts. A Poisson model can describe how the expected count changes by a fixed percentage for each degree of warming.',
-  GAM='Admissions may rise on both cold and hot days. A smooth curve can show where demand is lowest and how quickly it rises on either side.',
+  GLM='Daily demand is a count. A Poisson model can describe how the expected count changes by a fixed percentage for each degree of warming.',
+  GAM='Demand may rise on both cold and hot days. A smooth curve can show where demand is lowest and how quickly it rises on either side.',
   VGLM='Two wards can have the same average demand and different risks of running out of beds. In a negative binomial model, separate equations can describe the average and the variability.',
   VGAM='As temperatures rise, average demand might climb gradually while day-to-day variation rises sharply during heatwaves. Separate curves can describe both patterns.')
 
 intro_map <- function() {
-  keys <- names(model_names)
   question <- function(topic, prompt, explanation, example) {
     tags$section(class='cover-question',
       h3(topic), p(strong(prompt)), p(explanation),
@@ -28,25 +27,79 @@ intro_map <- function() {
   }
   tagList(
     h2(id='regression-questions','Three fundamental questions in regression'),
-    p('The outcome we want to understand is the response variable. Factors that might help explain it are explanatory variables, also called predictors. In the hospital example, the response is the number of daily admissions and one possible predictor is outdoor temperature.'),
+    p('The ',strong('response variable'),' is the outcome we study, here the number of patients who need a bed each day. An ',strong('explanatory variable'),' (or ',strong('predictor'),') helps explain variation in that outcome. Outdoor temperature is one possible predictor.'),
     question('1. Distribution',
       'What probability distribution describes the response for given values of the predictors?',
       'A distribution tells us which outcomes are possible and how likely each is. The first step is to consider what we measure and how we record it.',
-      'A ward can admit zero, one or several patients in a day. Both the Poisson and negative binomial distributions can describe these counts. They differ in how much variation they allow at a given mean.'),
+      'If the ward fills up, recorded admissions can understate demand. Count everyone who needs a bed, including anyone turned away.'),
     question('2. Parameters',
       'Which parameters of the distribution depend on the predictors?',
-      'Parameters are numbers that determine the shape and location of a distribution. We often begin by modelling the mean. We can also ask whether the spread changes in ways the mean alone cannot explain.',
-      'On hot days, admissions might become less predictable even if the average stays the same. A negative binomial model can let temperature affect both the mean and a second parameter that controls the spread.'),
+      'A parameter describes a feature of a distribution. The Poisson model has one parameter, the mean. Its variance equals that mean. A negative binomial model adds a second parameter so the variance can exceed the mean.',
+      'Demand might become more variable on hot days even if the average stays the same. We can let temperature enter a separate equation for that variability.'),
     question('3. Functional relationship',
-      'Is the relationship between each predictor and the parameter being modelled linear or nonlinear?',
-      'A link function puts a parameter on the scale used in the regression equation. On that scale, a straight line gives the same change for every one-unit increase in a predictor. A smooth curve lets the slope vary.',
-      'Admissions may be lowest on mild days. A rise of one degree could reduce expected admissions on a cold day and increase them on a hot day. A U-shaped curve can capture both effects.'),
-    h2(id='model-map','From linear models to VGAM'),
-    p('Start with the linear model (LM). The generalized linear model (GLM) opens up the choice of distribution and link. From the GLM, move down to model several parameters or right to allow smooth effects. Follow both paths to reach the vector generalized additive model (VGAM).'),
-    radioButtons('intro_model','Select a model for an example',width='100%',
-      choiceNames=lapply(keys,function(k)tagList(strong(k),span(model_names[[k]]))),
-      choiceValues=as.list(keys),selected='LM'),
-    div(class='callout',role='status',textOutput('intro_example')))
+      'Is the relationship linear or nonlinear on the chosen scale?',
+      tagList('A ',strong('link function'),' puts a parameter on the scale used in the regression equation. On that scale, a straight line gives the same change for every one-unit increase in a predictor. A ',strong('smooth curve'),' lets the slope vary.'),
+      'Demand may be lowest on mild days. A one-degree rise could be associated with lower demand on a cold day and higher demand on a hot day. A U-shaped curve can capture both effects.'))
+}
+
+# Use stable lesson IDs so links follow changes to the course order.
+modelling_map <- function(registry) {
+  glossary <- course_terms()
+  first_use <- function(key) {
+    strong(glossary[[key]]$full,' (',span(class='cover-acronym',key),')')
+  }
+  stage <- function(n, title, prompt, lessons, ...) {
+    ids <- match(lessons,names(registry))
+    stopifnot(!anyNA(ids))
+    tags$details(class=paste('workflow-step',paste0('step-',n)),
+      open=if(n==1)NA, id=paste0('workflow-',n),
+      tags$summary(span(class='step-number',n),
+        span(strong(title),span(class='step-prompt',prompt))),
+      div(class='step-body',...,
+        if(length(ids))div(class='step-links',lapply(ids,function(i)
+          tags$button(type='button',class='math-link',`data-chapter`=i,
+            paste(i,chapter_display_title(registry[[i]]),sep=' · '))))))
+  }
+  tagList(
+    h2(id='model-map','The statistical modelling process'),
+    p('How does demand vary with temperature? Will three beds be enough tomorrow? Follow one hypothetical analysis from the choice of model to a check against new observations.'),
+    div(class='workflow',
+      stage(1,'Model specification','What should the model describe?',
+        c('glm','gam_foundations','vglm_framework','links','constraints','smooth'),
+        p('Start with a ',first_use('LM'),'. A ',first_use('GLM'),' lets us choose a distribution and a link.'),
+        p('The left branch leads to a ',first_use('VGLM'),', which allows several equations. The right branch leads to a ',first_use('GAM'),', which allows smooth effects. A ',first_use('VGAM'),' combines both ideas.'),
+        radioButtons('intro_model','Select a model for a hospital example',width='100%',
+          choiceNames=lapply(names(model_names),function(k)tagList(strong(k),span(model_names[[k]]))),
+          choiceValues=as.list(names(model_names)),selected='GLM'),
+        div(class='callout',role='status',textOutput('intro_example')),
+        p('For the next steps, start with a Poisson model for daily demand. Use a log link to keep the predicted mean positive. For simplicity, temperature is the only predictor.')),
+      stage(2,'Model fitting and parameter estimation','What can past demand tell us about the slope?',
+        c('likelihood','irls','penalized'),
+        p('For a linear model, ',first_use('OLS'),' chooses coefficients that minimize the sum of squared errors. For our Poisson model, the ',first_use('MLE'),' is the set of coefficients that makes the observed counts most likely.'),
+        math_block(r"(\log(\mu)=\beta_0+\beta_1 T)"),
+        p('Here T is temperature in °C and μ is expected demand at that temperature. The intercept β₀ gives log mean demand at 0°C. A fitted slope β₁ of 0.05 means that each additional degree multiplies the expected count by exp(0.05), about a 5.1% increase.'),
+        p('For this Poisson model, ',strong('Fisher scoring'),' takes the form of ',first_use('IRLS'),'. Each step updates the weights and fits another weighted regression. For smooth curves, a penalty can discourage unnecessary bends.'),
+        p(strong('Check convergence before interpreting the fit. '),'Read any fitting warnings. If the algorithm stopped before the estimates settled, investigate the data and model specification before using the results.')),
+      stage(3,'Statistical inference and prediction','One fitted model, two questions',
+        c('vglm_framework','inference','boundary','ts_start','validation'),
+        p('Estimating a parameter is part of statistical inference. The same fitted model can tell us how uncertain that estimate is and what might happen on a future day.'),
+        h3('Parameter inference'),
+        p('How much does expected demand change with temperature? Suppose the estimated slope is 0.05 and its ',first_use('SE'),' is 0.02. An approximate 95% Wald ',first_use('CI'),' on the log scale is'),
+        math_block(r"(\begin{aligned}&0.05\pm1.96(0.02)\\&\approx[0.011,\,0.089]\end{aligned})"),
+        p('On the original scale, this corresponds to an increase in mean demand of about 1.1% to 9.3% per degree, assuming the model is appropriate. A ',strong('Wald test'),' compares the estimated effect with its standard error when testing for zero effect. A ',strong('likelihood ratio test'),' compares fits with and without the effect. A ',strong('score test'),' uses the slope of the log-likelihood under the null hypothesis.'),
+        h3('Predictive inference'),
+        p('How often will the ward need extra beds? Return to the opening example. Suppose the fitted mean for tomorrow is two. Under the Poisson model, the chance that demand Y exceeds three is one minus the probability of needing at most three beds.'),
+        math_block(r"(\begin{aligned}P(Y>3)&=1-P(Y\leq 3)\\&\approx 0.143\end{aligned})"),
+        p('That works out to about 14 days over capacity per 100 comparable days. This calculation treats the fitted mean as known. Uncertainty in that estimate also matters when making predictions.'),
+        p('A ',strong('prediction interval'),' describes a range of plausible counts for tomorrow. Even if we knew the mean exactly, individual days would still vary.')),
+      stage(4,'Model assessment, diagnostics and reliability','Can we trust the estimated effects and the predictions?',
+        c('families','case_counts','boundary','validation'),
+        p(strong('Check the fit. '),'Plot the ',strong('residuals'),', the differences between observed and fitted counts, against temperature. A U-shaped pattern suggests a missing curve. More variation than the Poisson model allows suggests trying a negative binomial model.'),
+        p(strong('Check the inference. '),'Near a parameter boundary, a growing standard error can make a larger estimate look less significant in a Wald test. This is the ',first_use('HDE'),'.'),
+        p('The ',first_use('WSDM'),' uses derivatives of the signed Wald statistic to assess how its behaviour changes as the estimate moves.'),
+        p('When it exists, the ',first_use('COPS'),' provides a reference point. The ',first_use('COPSD'),' measures distance from that centre and can flag estimates approaching a boundary.'),
+        p(strong('Check predictions on new days. '),'Set aside later days before fitting. Among days with a predicted risk near 14%, how often did demand exceed three beds? Compare models on the same days. If both underestimate demand during heatwaves, revisit the temperature effect.'),
+        tags$button(type='button',class='math-link workflow-return','↩ Revisit model specification'))))
 }
 
 course_cover <- function(x, registry) {
@@ -58,21 +111,20 @@ course_cover <- function(x, registry) {
       p('The difference matters whenever a decision depends on the chance of an unusually high or low outcome. The VGAM package for R lets you model how a whole distribution changes, from the most likely outcome to the extremes.'),
       tags$button(type='button',class='btn btn-primary',`data-chapter`=match('r_basics',names(registry)),'Start with data and R →'),
       x$sections[['A richer view of regression']],
-      h2(id='scope','Beyond the five models'),
+      modelling_map(registry),
+      h2(id='scope','Applications across the course'),
       p('The same three questions arise across the course. What changes is the decision you need to make and the kind of evidence you have.'),
       tags$ul(class='cover-list',
         tags$li(strong('Counts and unusual patterns. '),'Investigate why counts vary more than a Poisson model predicts, why zeros are common and why people report some values more often than others.'),
         tags$li(strong('Categorical and ordinal responses. '),'Estimate the probability of each outcome, from unordered choices to ordered levels of symptom severity.'),
         tags$li(strong('Ecology and multivariate data. '),'Use reduced-rank regression and ordination to uncover environmental gradients shared by several species. Explore how encounters with marked animals can help estimate population size.'),
         tags$li(strong('Distributions, survival and extremes. '),'Predict a high percentile, model the dependence between two outcomes or estimate survival when follow-up ends before an event occurs.'),
-        tags$li(strong('Estimation and inference. '),'Follow how a model is fitted and investigate why a Wald test can give surprising results near the limits of a parameter’s range.'),
-        tags$li(strong('Time series. '),'Use VGAMextra to study how past observations inform forecasts, how several series move together and how volatility changes over time.'),
-        tags$li(strong('Model assessment. '),'Compare competing explanations using diagnostics, published studies and predictions for observations held out of the fitting process.')),
+        tags$li(strong('Time series. '),'Use VGAMextra to study how past observations inform forecasts, how several series move together and how volatility changes over time.')),
       h2(id='audience','Who this course is for'),
       p('This course is for students, researchers and practitioners who want to understand the choices behind a regression analysis in R. It helps to be comfortable reading a data frame, interpreting a plot and working with averages and probabilities.'),
       p('You can start without prior experience in vector regression or time series. The mathematical foundations lessons cover probability, calculus, matrix algebra and statistical inference. Read them alongside the course whenever you need a refresher.'),
       h2(id='outcomes','What you will learn'),
-      p('By the end of the course, you should be able to take a question like the hospital’s from an initial observation to a prediction you can defend. These are the skills you will practise along the way.'),
+      p('By the end of the course, you should be able to explain which model you chose, what it predicts and how much confidence to place in that prediction.'),
       tags$ul(class='cover-list',
         tags$li('Choose a response distribution that reflects how the observations were collected.'),
         tags$li('Explain which of the five regression frameworks suits your question and what assumptions that choice introduces.'),

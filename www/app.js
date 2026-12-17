@@ -209,9 +209,12 @@ function observeTerminology() {
   const processed=new WeakSet();
   function annotate() {
     if(active && !active.getClientRects().length) close();
-    if(!page.querySelector('.chapter-introduction')) return;
+    const cover=page.querySelector('.course-cover');
+    if(!cover && !page.querySelector('.chapter-introduction')) return;
     const seen=new Map();
-    for(const el of page.querySelectorAll('.chapter-introduction, .objectives, #theory, .tab-pane')) {
+    const areas = cover ? cover.querySelectorAll('.cover-acronym') :
+      page.querySelectorAll('.chapter-introduction, .objectives, #theory, .tab-pane');
+    for(const el of areas) {
       const area=el.closest('.tab-pane') || page;
       if(!seen.has(area)) seen.set(area,new Set([...area.querySelectorAll('.defined-term')].map(b=>b.dataset.term)));
       const used=seen.get(area);
@@ -598,4 +601,13 @@ $(document).on('shiny:bound', event => {
     });
   });
   card.prepend(button);
+});
+
+document.addEventListener('click', event => {
+  const back = event.target.closest('.workflow-return');
+  if (!back) return;
+  const first = back.closest('.workflow').querySelector('.step-1');
+  first.open = true;
+  first.querySelector('summary').focus({preventScroll:true});
+  first.scrollIntoView({block:'start'});
 });

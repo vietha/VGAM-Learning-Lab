@@ -39,6 +39,26 @@ shiny::testServer(server,{
   for(k in names(model_names)){
     session$setInputs(intro_model=k)
     stopifnot(grepl(intro_examples[[k]],output$intro_example,fixed=TRUE))
+  keys <- c('LM','GLM','VGLM','GAM','VGAM','OLS','MLE','IRLS','SE','CI','HDE','WSDM','COPS','COPSD')
+  terms <- xml2::xml_find_all(page,'//strong/span[@class="cover-acronym"]')
+  stopifnot(identical(xml2::xml_text(terms),keys))
+  for(i in seq_along(keys)) stopifnot(grepl(course_terms()[[keys[i]]]$full,
+    xml2::xml_text(xml2::xml_parent(terms[[i]])),fixed=TRUE))
+  steps <- xml2::xml_find_all(page,'//div[@class="workflow"]/details')
+  stopifnot(identical(xml2::xml_attr(steps,'id'),paste0('workflow-',1:4)),
+            length(xml2::xml_find_all(steps[[3]],'.//details'))==0L,
+            identical(xml2::xml_text(xml2::xml_find_all(steps[[3]],'.//h3')),
+                      c('Parameter inference','Predictive inference')),
+            identical(which(!is.na(xml2::xml_attr(steps,'open'))),1L),
+            grepl('Check convergence',xml2::xml_text(steps[[2]])),
+            grepl('Check predictions',xml2::xml_text(steps[[4]])),
+            length(xml2::xml_find_all(steps,'.//div[@data-tex]'))==3L,
+            length(xml2::xml_find_all(steps,'.//button[@class="math-link workflow-return"]'))==1L,
+            round(ppois(3,2,lower.tail=FALSE),3)==.143)
+  for(step in steps){
+    targets <- as.integer(xml2::xml_attr(xml2::xml_find_all(step,'.//button[@data-chapter]'),'data-chapter'))
+    stopifnot(length(targets)>=2,all(targets %in% seq_along(chapters)),all(targets>1))
+  }
   }
   for(id in names(model_lessons)){
     session$setInputs(chapter=chapter_index(id))

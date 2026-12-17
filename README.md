@@ -124,13 +124,24 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 
 </details>
 
+## Exercises and progress
+
+The course includes **522 automatically graded exercises**. There are 450 across 54 course chapters and six in each of the 12 Mathematical Foundations lessons. Practise choosing a model, reading a graph, interpreting a coefficient or calculating a probability. Enter numerical answers to three decimal places when needed.
+
+- Open **Exercises** to work through one question at a time. Use **Hint** or **Worked solution** as needed. Only a correct submission earns credit. Retries are unlimited.
+- Open **Menu → My Progress** to continue learning, revisit mistakes or jump to a chapter. Circles in the sidebar mark unstarted and in-progress chapters. A check mark means all graded exercises in that chapter are complete.
+- Optional R practice and reflection questions are ungraded. Compare your reasoning with the guidance provided.
+- Progress stays in the current browser for this site. It includes the last chapter, submitted answers, attempts and exercise positions. A shared chapter link takes priority over the last chapter. Other devices and browser profiles have separate progress. Clearing site data removes it. You can reset a lesson or all progress from the dashboard.
+
+Previously completed chapter quizzes count toward the corresponding original question in each expanded set.
+
 ## Study tools
 
 - Open **Prerequisites** for links to earlier chapters and relevant mathematics. Open **Menu → Mathematical Foundations** for lessons on probability, likelihood, calculus, matrix algebra, inference and smoothing. Close the lesson to return to your analysis.
 - **Explore** lets you change a quantity and watch the result. **Application** chapters let you fit models to real or simulated data. Where a Run button appears, run the analysis again after changing a setting.
 - **View R code** reveals the script beside the example. Copy the code or download the script and, where available, the data. Try the [ordinal regression comparison](www/examples/course/ordinal_families.R) or the [sleep duration analysis](www/examples/course/gaitd_sleep.R).
 - **Menu → Find a model** searches help topics from the installed version of VGAM. Use this when you know a function name or want to compare families beyond the worked examples.
-- **Menu → Resources** collects journal articles, CRAN manuals, dataset descriptions and a chapter reading guide. **Menu → Settings** adjusts text size and background. Reading preferences and completed quiz questions are saved in your browser.
+- **Menu → Resources** collects journal articles, CRAN manuals, dataset descriptions and a chapter reading guide. **Menu → Settings** adjusts text size and background. Reading preferences are saved in your browser.
 
 ## Reproducibility and testing
 

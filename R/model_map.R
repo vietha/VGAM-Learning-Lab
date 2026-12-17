@@ -123,6 +123,13 @@ course_cover <- function(x, registry) {
         div(role='status',uiOutput('intro_risk')),
         p('Try one bed, then four. Which ward has the greatest risk each time?')),
       p('With three beds, the risks are 0%, 14.3% and 50%. Changing capacity changes the cutoff. The three distributions of demand stay fixed.'),
+      h3('Where regression enters'),
+      p('Tomorrow may be hotter than a typical day. To learn whether that matters, pair each day’s temperature with the number of patients who needed a bed, including those turned away. The response is demand. The predictor is temperature.'),
+      p('Suppose a Poisson regression gives an expected count of two at 20°C and a slope of 0.05 on the log scale. Hold capacity fixed and change the temperature. Watch how a change in the predicted mean changes the risk.'),
+      div(class='capacity-demo',
+        sliderInput('intro_temp','Temperature (°C)',min=10,max=30,value=20,step=1,width='100%'),
+        div(role='status',textOutput('intro_forecast'))),
+      p('The Poisson model ties the variance to the mean. If hot days show more variation than this model predicts, a negative binomial VGLM can give temperature a separate role in the dispersion equation. A VGAM can also capture a rise in demand at both ends of the temperature range.'),
       h2(id='scope','Applications across the course'),
       p('The same three questions arise across the course. What changes is the decision you need to make and the kind of evidence you have.'),
       tags$ul(class='cover-list',
@@ -241,6 +248,14 @@ model_map_server <- function(input,output) {
           span(style=sprintf('width:%.5f%%',pct))),
         strong(sprintf('%.1f%%',pct)))
     }))
+  })
+  output$intro_forecast <- renderText({
+    req(input$intro_beds %in% as.character(1:5),input$intro_temp)
+    beds <- as.integer(input$intro_beds)
+    mu <- 2 * exp(0.05 * (input$intro_temp - 20))
+    risk <- stats::ppois(beds,lambda=mu,lower.tail=FALSE)
+    sprintf('At %d°C, predicted mean demand is %.2f patients. The chance of needing more than %d %s is %.1f%%.',
+      input$intro_temp,mu,beds,if(beds==1)'bed' else 'beds',100*risk)
   })
   output$intro_example <- renderText({
     k <- req(input$intro_model)

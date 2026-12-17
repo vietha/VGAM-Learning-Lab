@@ -22,6 +22,24 @@ local({
   stopifnot(coef(fixed,matrix=TRUE)[2,2]==0,coef(varying,matrix=TRUE)[2,2]>.5)
 })
 shiny::testServer(server,{
+  session$setInputs(chapter=chapter_index('orientation'))
+  page <- xml2::read_html(output$page$html)
+  stopifnot(length(xml2::xml_find_all(page,'//input[@name="intro_model"]'))==5,
+            length(xml2::xml_find_all(page,'//section[@class="cover-question"][h3 and p/strong and p[@class="cover-example"]]'))==3,
+            grepl('#regression-questions',output$chapter_contents$html,fixed=TRUE),
+            !grepl('map_plot|download_code|Chapter 14|lesson-outline|<pre',output$page$html),
+            !grepl('R example|#code',output$chapter_contents$html),
+            length(xml2::xml_find_all(page,'//details[@id="check" and not(@open)]'))==1,
+            length(xml2::xml_find_all(page,'//*[@data-chapter="2"]'))>=1,
+            length(xml2::xml_find_all(page,'//*[@id="model-map" or @id="routes"]'))==2)
+  nav <- xml2::read_html(output$chapter_contents$html)
+  anchors <- sub('^#','',xml2::xml_attr(xml2::xml_find_all(nav,'//a'),'href'))
+  stopifnot(all(c('scope','audience','outcomes','guide','routes') %in% anchors),
+            all(anchors %in% xml2::xml_attr(xml2::xml_find_all(page,'//*[@id]'),'id')))
+  for(k in names(model_names)){
+    session$setInputs(intro_model=k)
+    stopifnot(grepl(intro_examples[[k]],output$intro_example,fixed=TRUE))
+  }
   for(id in names(model_lessons)){
     session$setInputs(chapter=chapter_index(id))
     page <- xml2::read_html(output$page$html)

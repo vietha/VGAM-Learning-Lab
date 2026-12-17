@@ -288,7 +288,7 @@ build_course_registry <- function(existing) {
   extra[["validation"]]$lab <- "none"
   extra[["validation"]]$experiment <- "validation"
   extra[["validation"]]$coverage <- "Interactive analysis"
-  extra[["companions"]] <- lesson("Companion Packages and Further Study", "Locate extensions while keeping package boundaries clear.", "30–45 min",
+  extra[["companions"]] <- lesson("Companion Packages and Applied Studies", "Locate extensions while keeping package boundaries clear.", "30–45 min",
     c("Explain companion packages and further study", "Connect the equations to assumptions and fitted quantities", "Interpret results and identify limitations"),
     list("Model and assumptions" = prose("VGAMdata supplies datasets and some family functions moved from VGAM. VGAMextra adds families and links with an emphasis on time-series problems. svyVGAM supports design-based inference for survey applications. Distinguish these extensions from the core package being taught."),
       "Mathematical formulation" = math_block("\\text{model likelihood assumptions}\\quad\\ne\\quad\\text{survey sampling design assumptions}"),

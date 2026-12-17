@@ -416,3 +416,4 @@ body:has(#math-library[open]) {overflow:hidden}
 .explore-review {margin:16px 0 8px;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
 .explore-review summary {cursor:pointer}
 .explore-review p {margin:12px 0 0}
+.study-reading {scroll-margin-top:120px}

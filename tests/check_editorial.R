@@ -44,6 +44,22 @@ stopifnot(length(papers)==length(journal_papers), length(unique(paper_urls))==le
           all(startsWith(paper_urls,'https://doi.org/')),
           identical(as.integer(xml2::xml_attr(xml2::xml_find_all(papers,'.//button'),'data-chapter')),
                     match(names(journal_papers),course_order)),
-          length(packages)==3, length(xml2::xml_find_all(packages,'.//a'))==12,
+          length(packages)==4, length(xml2::xml_find_all(packages,'.//a'))==16,
           length(sessions)==nrow(workshop))
 cat('Article links, software resources and compact workshop index passed.\n')
+
+stopifnot(identical(tail(course_order,9),c(names(series_specs()),'software','validation','companions')),
+          all(startsWith(vapply(chapters[46:51],'[[',character(1),'part'),'VII · ')),
+          all(startsWith(vapply(chapters[52:54],'[[',character(1),'part'),'VIII · ')))
+results <- lapply(applied_studies,function(s)eval(parse(text=s$code),new.env()))
+stopifnot(results$nominal < 1e-6, identical(unname(results$zip),c(.39,.5)),
+          identical(as.integer(results$gaitd),c(86L,512L,69L,62L,508L,35L)))
+shiny::testServer(server,{
+  session$setInputs(chapter=chapter_index('companions'))
+  cases <- xml2::read_html(output$page$html)
+  for(id in names(applied_studies)){
+    stopifnot(length(xml2::xml_find_all(cases,sprintf('//details[@id="study-%s"]',id)))==1,
+              length(xml2::xml_find_all(guide,sprintf('//button[@data-study-case="%s"]',id)))==1)
+  }
+})
+cat('Final section, applied study links and R examples passed.\n')

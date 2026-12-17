@@ -215,16 +215,17 @@ reading_plan <- function() {
       'The formula and the VGAM family'='The formula is only part of the model',
       'Inspecting a fitted object'=c('Use accessors rather than guessing slots','context'),
       'From coefficients to predictions'=c('worked','Mean prediction versus parameter recovery','example'),
-      'Reproducing an analysis'='Keep the analysis reproducible'),
+      'Reproducing an analysis'=c('Keep the analysis reproducible','VGAM release notes')),
     validation=route('inference',c('Separate training fit from prediction error','Choose a split that respects the sampling units','Compare probability forecasts using log loss'),
       'Model fit and predictive accuracy'='model',
       'Training and test samples'='context',
       'Likelihood criteria and held-out scores'='formula',
       'Logarithmic loss for a binary outcome'=c('worked','example')),
-    companions=route('software',c('Choose the package for a dataset, time series or survey','Explain why survey weights affect uncertainty','Check the package and version behind an analysis'),
+    companions=route('software',c('Choose the package for a dataset, time series or survey','Explain why survey weights affect uncertainty','Apply a published modelling decision to a new example'),
       'VGAMdata, VGAMextra and svyVGAM'='model',
       'Frequency weights and survey weights'=c('worked','example'),
-      'Choosing the package and checking the design'=c('context','Application and interpretation','Diagnostics and limitations')),
+      'Choosing the package and checking the design'=c('context','Application and interpretation','Diagnostics and limitations'),
+      'VGAM in published studies'='Applied studies'),
     ts_start=route('glm',NULL,
       'From one measurement to a time series'='Random variables and observed paths',
       'Variation and dependence across time'='Mean, variance and covariance',
@@ -285,6 +286,9 @@ explain_steps <- function(registry) {
   registry$orientation$sections[c('Build understanding step by step','Learning path')] <- NULL
   registry$likelihood$sections[['The same rate on the link scale']] <- NULL
   registry$companions$sections[['Mathematical formulation']] <- NULL
+  registry$software$sections[['VGAM release notes']] <- vgam_release_note()
+  registry$companions$sections[['Applied studies']] <- study_readings(registry)
+  registry$companions$subtitle <- 'Choose an extension and examine how published studies handle reference groups, missed detections and rounded counts.'
   registry$r_basics$sections[['Model and assumptions']] <- prose('In a survey, one person may supply several measurements. In a frequency table, one row can summarize many people. Identify the independent sampling unit before counting the observations or choosing weights.')
   registry$vglm_framework$subtitle <- 'From one conditional mean to several parameters of a distribution.'
   registry$vglm_framework$introduction <- 'Suppose two groups average four events per person. In one group almost everyone reports three to five events. In the other, many report zero and a few report very large counts. A vector generalized linear model (VGLM) lets us ask whether group membership changes the spread as well as the mean.'

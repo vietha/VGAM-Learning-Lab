@@ -1,5 +1,20 @@
 document.addEventListener('click', async function(event) {
   const chapter = event.target.closest('[data-chapter]');
+  if (chapter?.dataset.studyCase) {
+    const target = 'study-' + chapter.dataset.studyCase;
+    const observer = new MutationObserver(() => {
+      const study = document.getElementById(target);
+      if (!study) return;
+      observer.disconnect();
+      study.open = true;
+      requestAnimationFrame(() => {
+        study.querySelector('summary').focus({preventScroll:true});
+        study.scrollIntoView({block:'start',behavior:'instant'});
+      });
+    });
+    observer.observe(document.getElementById('page'), {childList:true, subtree:true});
+    setTimeout(() => observer.disconnect(), 15000);
+  }
   if (chapter && window.Shiny) Shiny.setInputValue('chapter', Number(chapter.dataset.chapter), {priority:'event'});
   const copy = event.target.closest('.copy-code');
   if (copy) {

@@ -62,7 +62,7 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 | Study tails, censoring or incomplete counts | 35–41 | Fit quantiles, analyse event times or estimate population size from positive counts. |
 | Investigate unusual counts and inference | 42–45 | Explore dispersion, spikes in reported sleep hours and the behaviour of Wald tests near parameter boundaries. |
 | Work with time series | 46–51 | Use VGAMextra to study lagged effects, multiple series, changing volatility and long-run relationships. |
-| Modelling practice and reference | 52–54 | Find package functions, check predictions on held-out observations and explore companion packages. |
+| Modelling practice and reference | 52–54 | Check package versions, validate predictions and try R exercises inspired by studies of adolescent resilience, bird detection and smoking duration. |
 
 <details>
 <summary>View all 54 chapter titles</summary>
@@ -120,7 +120,7 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 51. Cointegration and Error Correction Models
 52. The VGAM Package
 53. Model Assessment and Predictive Validation
-54. Companion Packages and Further Study
+54. Companion Packages and Applied Studies
 
 </details>
 

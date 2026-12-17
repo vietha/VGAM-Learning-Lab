@@ -91,7 +91,9 @@ software_resources <- function() {
       software_entry('VGAMdata','Thomas Yee','Data Supporting the VGAM Package',
         'Find the sleep observations in xs.nz and the alaplace1() family for quantile regression.'),
       software_entry('VGAMextra','Victor Miranda','Additions and Extensions of the VGAM Package',
-        'Look up time series models and the HKdata and ap.mx datasets.')),
+        'Look up time series models and the HKdata and ap.mx datasets.'),
+      software_entry('svyVGAM','Thomas Lumley','Design-Based Inference in Vector Generalised Linear Models',
+        'Use survey design information to estimate uncertainty for supported parametric VGAM models. This package is optional.')),
     shiny::tags$details(class='resource-requirements',shiny::tags$summary('Citing the software used in an analysis'),
       shiny::p('Run these commands in the R environment used for your analysis. Include the versions you used and follow the citation recommendations for each package.'),
       r_example_block('for (pkg in c("VGAM", "VGAMdata", "VGAMextra")) {\n  print(packageVersion(pkg))\n  print(citation(pkg))\n}')))
@@ -122,6 +124,13 @@ references_ui <- function(chapters,workshop) {
         shiny::tags$thead(shiny::tags$tr(shiny::tags$th('Course chapter'),shiny::tags$th('Reading and R help'),shiny::tags$th('Workshop slides'))),
         shiny::tags$tbody(lapply(seq_along(chapters),function(i)reading_row(chapters[[i]],i,workshop)))))),
     software_resources(),
+    shiny::h2('Applied studies'),
+    shiny::p('Try the R exercises in ',shiny::tags$button(type='button',class='math-link',
+      `data-chapter`=chapter_index('companions'),'Companion Packages and Applied Studies'),'.'),
+    shiny::tags$ul(lapply(names(applied_studies),function(id){
+      s <- applied_studies[[id]]
+      shiny::tags$li(resource_link(s$title,paste0('https://doi.org/',s$doi)),' · ',study_button(id))
+    })),
     shiny::h2('Journal articles'),
     shiny::p('Select a topic to open its chapter or an article title to visit the publisher.'),
     shiny::tags$ul(class='reference-list journal-list',lapply(names(journal_papers),paper_entry)),
@@ -150,8 +159,83 @@ references_ui <- function(chapters,workshop) {
 
 chapter_reading_ui <- function(x,workshop) {
   shiny::tagList(shiny::h2('Further Reading'),shiny::p(x$book_ref),
+    if(x$id %in% names(applied_studies)){
+      s <- applied_studies[[x$id]]
+      shiny::p(resource_link(s$paper,paste0('https://doi.org/',s$doi)),' · ',
+        study_button(x$id))
+    },
     workshop_citation(x$source,x$slide_pages,workshop),
     if(length(x$reading_links))shiny::tags$ul(lapply(names(x$reading_links),function(label)shiny::tags$li(shiny::a(label,href=x$reading_links[[label]],target='_blank',rel='noopener')))),
     shiny::p(shiny::a('Package documentation ↗',href=chapter_help_url(x),target='_blank',rel='noopener')),
     shiny::p(shiny::a('VGAM reference manual ↗',href='https://cran.r-project.org/web/packages/VGAM/refman/VGAM.html',target='_blank',rel='noopener')))
+}
+
+# The examples use public teaching data or stated probabilities, independently of the papers.
+applied_studies <- list(
+  nominal=list(
+    title='Adolescent resilience and the reference group',
+    paper='Neural correlates of resilience to trauma during adolescence',
+    doi='10.1002/jcv2.70066',
+    context='Researchers used multinomial regression in VGAM to compare several outcome groups with a resilient group. A coefficient describes a contrast with that reference. Would changing the reference also change which outcome the model predicts?',
+    task='Use sepal width to predict species in the iris data. Fit the same model twice, changing only the reference species. Compare the coefficient headings and the largest difference between fitted probabilities.',
+    code='library(VGAM)
+fit_species <- function(ref) {
+  vglm(Species ~ Sepal.Width, multinomial(refLevel = ref), data = iris)
+}
+a <- fit_species("setosa")
+b <- fit_species("virginica")
+coef(a, matrix = TRUE)
+coef(b, matrix = TRUE)
+max(abs(fitted(a) - fitted(b)))',
+    answer='The coefficients now compare species with virginica. The largest probability difference is essentially zero. Changing the reference rewrites the same fitted distribution. When reading the study, name both groups before interpreting a coefficient.'),
+  zip=list(
+    title='Bird surveys and missed detections',
+    paper='Addressing widespread detection heterogeneity in avian occupancy modeling using passive acoustic surveys',
+    doi='10.1093/ornithapp/duag006',
+    context='A silent recorder could mean that birds were absent or that none were detected. The researchers used a zero-inflated beta-binomial model in VGAM. Five visits allow at most five detections, so the count has a fixed upper bound.',
+    task='Suppose 80% of sites are occupied. At occupied sites, compare a fixed detection probability of 0.25 per visit with a probability that varies between sites according to a Beta(1, 3) distribution. Its mean is also 0.25. How often would all five visits be silent?',
+    code='occupied <- 0.8
+fixed <- dbinom(0, size = 5, prob = 0.25)
+varying <- VGAM::dbetabinom.ab(0, size = 5, shape1 = 1, shape2 = 3)
+round((1 - occupied) + occupied * c(fixed = fixed, varying = varying), 3)',
+    answer='The chance of silence rises from 0.390 to 0.500 at unchanged occupancy. Sites with low detection probabilities can produce many zeros. Compare the two routes to zero in the Poisson lesson, keeping in mind that the Poisson count has no upper bound.'),
+  gaitd=list(
+    title='Smoking duration and rounded reports',
+    paper=journal_papers$drr[3],doi=journal_papers$drr[5],
+    context='Yee, Frigau and Ma studied how reports can accumulate at preferred values and leave gaps nearby. Before choosing special counts for a regression, inspect the distribution of reported durations.',
+    task='Count exact reports of 9, 10 and 11 years in VGAMdata. Repeat at 19, 20 and 21. Does the middle value stand out in both windows?',
+    code='data("xs.nz", package = "VGAMdata")
+years <- xs.nz$smokeyears
+counts <- table(years, useNA = "no")
+counts[as.character(c(9:11, 19:21))]',
+    answer='The two windows contain 86, 512 and 69 reports, then 62, 508 and 35. A spike at ten years is consistent with rounding, but the table cannot tell us which individuals rounded. Compare the raw and restricted samples in the GAITD lesson before attributing a gap to reporting behaviour.')
+)
+
+study_button <- function(id) {
+  tags$button(type='button',class='math-link',`data-chapter`=chapter_index('companions'),
+    `data-study-case`=id,'Try the R exercise')
+}
+
+study_readings <- function(registry) {
+  tagList(p('Choose a study and try its R exercise. The examples use teaching data or hypothetical probabilities to isolate one modelling decision. They do not reproduce the published estimates.'),
+    lapply(names(applied_studies),function(id){
+      s <- applied_studies[[id]]
+      index <- match(id,names(registry))
+      tags$details(id=paste0('study-',id),class='ex-section study-reading',tags$summary(s$title),
+        p(s$context),p(resource_link(s$paper,paste0('https://doi.org/',s$doi))),
+        h3('Try it in R'),p(s$task),r_example_block(s$code),
+        tags$details(class='explore-review',tags$summary('Check your interpretation'),p(s$answer)),
+        tags$button(type='button',class='math-link',`data-chapter`=index,
+          paste('Chapter',index,'·',chapter_display_title(registry[[id]]))))
+    }))
+}
+
+vgam_release_note <- function() {
+  div(class='callout',strong('Check which functions are available'),
+    p('This session uses VGAM ',as.character(packageVersion('VGAM')),'. ',
+      'VGAM 1.1-15 introduced ',tags$code('zfpoisson()'),' for zero-flated counts and randomized quantile residuals for ',
+      tags$code('binomialff()'),'. The generally-flated regression lesson computes the likelihood directly, so it also runs with earlier releases.'),
+    p('To check your own installation, run ',tags$code('packageVersion("VGAM")'),' and ',
+      tags$code('"zfpoisson" %in% getNamespaceExports("VGAM")'),'.'),
+    resource_link('VGAM release notes','https://cran.r-project.org/web/packages/VGAM/NEWS'))
 }

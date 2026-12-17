@@ -522,3 +522,22 @@ body:has(#math-library[open]) {overflow:hidden}
   .cap-table th:first-child:not(.cap-group) {min-width:8em;max-width:8em;overflow-wrap:anywhere}
   .dispersion-example .equation-block {padding:5px}
 }
+
+.lab-card.spread-lab {container-type:inline-size;border:0;margin:1.2em 0;padding:0;font-size:var(--reading-size)}
+.spread-lab details {font-size:inherit;line-height:1.6;margin:1em 0;border:0;padding:0}
+.spread-lab details summary {color:var(--green);font-weight:600;cursor:pointer}
+.spread-lab .lab-restore,.spread-lab label,.spread-lab .control-label {font-size:inherit}
+.spread-lab .spread-row {margin:1.7em 0 2em;padding:1.2em 0 0;border-top:3px solid var(--curve)}
+.spread-row h3 {display:flex;align-items:center;gap:.6em;font-size:1.28em;line-height:1.3;margin:0 0 .6em;font-weight:650}
+.spread-row h3 span {background:var(--curve);color:white;padding:.25em .55em;border-radius:6px;font-size:.75em;letter-spacing:.03em}
+.spread-row .spread-task {line-height:1.55;margin:0 0 1em}
+.spread-workspace {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.3em;align-items:center}
+.spread-controls .equation-block {margin:.5em 0 0;padding:4px .8em}
+.spread-controls .shiny-input-container {margin-bottom:.75em}
+.spread-controls .irs-single,.spread-controls .irs-min,.spread-controls .irs-max {font-size:max(14px,calc(var(--reading-size) - 4px));line-height:1.1}
+.spread-controls .irs-grid-text {font-size:max(12px,calc(var(--reading-size) - 6px))}
+.spread-graph .shiny-text-output {white-space:pre-line;text-align:center;line-height:1.45;font-size:1em;font-variant-numeric:tabular-nums}
+@container (max-width:650px){
+  .spread-workspace {grid-template-columns:minmax(0,1fr);gap:1em}
+  .spread-row h3 {align-items:baseline;font-size:1.18em}
+}

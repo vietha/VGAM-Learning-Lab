@@ -154,3 +154,34 @@ shiny::testServer(server,{
   }
 })
 cat('Five-model fits, linked effects, comparison controls and beta probabilities passed.\n')
+
+# Chapter 6 illustrates population spread, independently of the fitted curves.
+for(b in c(-2,0,2)){
+  lm_curve <- spread_curves('lm',b,0)
+  stopifnot(identical(lm_curve,spread_curves('vglm',b,0)),
+    all(lm_curve$sigma==1),all(lm_curve$mu==6+b*lm_curve$x))
+}
+for(b in c(-.4,0,.4)){
+  z <- spread_curves('poisson',b,0)
+  stopifnot(max(abs(z$sigma^2-z$mu))<1e-12,
+    all(spread_observations('poisson',b,0)$y %% 1 == 0))
+}
+for(d in c(-1,0,1)){
+  z <- spread_curves('vglm',0,d)
+  stopifnot(all(z$mu==6), max(abs(z$upper-z$lower-4*exp(d*z$x)))<1e-12)
+}
+shiny::testServer(server,{
+  session$setInputs(chapter=chapter_index('vglm_framework'),spread_lm_b=1.5,
+    spread_pois_b=.35,spread_vglm_b=0,spread_vglm_d=.75,spread_points=FALSE)
+  for(key in spread_keys){
+    stopifnot(nzchar(output[[paste0('spread_plot_',key)]]$src),
+      grepl('data-tex',output[[paste0('spread_eq_',key)]]$html))
+  }
+  before <- output$spread_plot_vglm$src
+  session$setInputs(spread_points=TRUE)
+  stopifnot(!identical(before,output$spread_plot_vglm$src))
+  session$setInputs(spread_vglm_b=1.5,spread_vglm_d=0,spread_pois_b=0)
+  stopifnot(identical(output$spread_change_lm,output$spread_change_vglm),
+    grepl('6.00 → 6.00',output$spread_change_poisson,fixed=TRUE))
+})
+cat('Chapter 6 conditional spread, simulated points and slider updates passed.\n')

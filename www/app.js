@@ -585,7 +585,7 @@ $(document).on('shiny:bound', event => {
   const el = event.target;
   const card = el.closest('.lab-card');
   if (!card || event.bindingType !== 'input' ||
-      !el.matches('select, input[type=number], .js-range-slider') ||
+      !el.matches('select, input[type=number], .js-range-slider, .spread-lab input[type=checkbox]') ||
       el.closest('.exercise-card') || labDefaults.has(el)) return;
   const binding = event.binding;
   labDefaults.set(el, {binding, value: binding.getValue(el)});
@@ -595,7 +595,7 @@ $(document).on('shiny:bound', event => {
   button.type = 'button';
   button.textContent = 'Reset controls';
   button.addEventListener('click', () => {
-    card.querySelectorAll('select, input[type=number], .js-range-slider').forEach(control => {
+    card.querySelectorAll('select, input[type=number], .js-range-slider, .spread-lab input[type=checkbox]').forEach(control => {
       const initial = labDefaults.get(control);
       if (initial) initial.binding.receiveMessage(control, {value: initial.value});
     });

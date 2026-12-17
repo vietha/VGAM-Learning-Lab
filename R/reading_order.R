@@ -18,8 +18,9 @@ reading_plan <- function() {
       'Maximum likelihood for a Poisson rate'='Work it out for one Poisson rate',
       'Score and information at the maximum'=c('Score is slope; information is curvature','context','example'),
       'From the rate to the log rate'='worked'),
-    vglm_framework=route(c('glm','likelihood'),c('Identify the predictor in a GLM','Build a VGLM with separate mean and size predictors','Connect a fitted mean and precision to a tail probability'),
+    vglm_framework=route(c('glm','likelihood'),c('Distinguish mean-dependent variance from a separate scale equation','Build a VGLM with separate mean and size predictors','Connect a fitted mean and precision to a tail probability'),
       'From one GLM predictor to a vector of predictors'=c('model','Application and interpretation','example'),
+      'Conditional mean and variance'='Conditional spread',
       'A negative binomial VGLM for mean and size'='worked',
       'The general VGLM equation'=c('context','formula'),
       'Beta regression for a bounded fraction'='Mean and precision',
@@ -309,6 +310,7 @@ explain_steps <- function(registry) {
     math_block(r"(\begin{aligned}\text{GLM:}\quad &g(\mu_i)=\eta_i\\\text{VGLM:}\quad &g_1(\boldsymbol\theta_i)=\eta_{i1},\quad g_2(\boldsymbol\theta_i)=\eta_{i2}\end{aligned})"),
     prose('The index i identifies an observation. The second index identifies a predictor. The vector θ collects the parameters of the distribution. One observed outcome can supply evidence about both predictors because the same distribution determines its location and spread.'))
   registry$vglm_framework$sections[['Application and interpretation']] <- prose('For a normal response we can predict the mean directly and use a second equation for the log standard deviation. Holding the first predictor fixed while changing the second widens or narrows the distribution.')
+  registry$vglm_framework$sections[['Conditional spread']] <- spread_lesson_ui()
   registry$vglm_framework$sections[['Mathematical formulation']] <- rich(
     prose('For M predictors, collect the equations into a column. Each predictor has an intercept and a contribution from each covariate. With one covariate x and two unrestricted slopes, the matrix form is'),
     math_block(r"(\begin{pmatrix}\eta_{i1}\\\eta_{i2}\end{pmatrix}=\begin{pmatrix}a_1\\a_2\end{pmatrix}+x_i\begin{pmatrix}b_1\\b_2\end{pmatrix})"),

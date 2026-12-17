@@ -18,8 +18,17 @@ for(q in flat){
 }
 for(items in exercise_bank)for(i in seq_along(items)){
   html <- as.character(exercise_card(items,i,list()))
-  stopifnot(grepl('Worked solution',html,fixed=TRUE),grepl(items[[i]]$id,html,fixed=TRUE))
+  stopifnot(grepl('Get a hint',html),!grepl('worked solution',html),grepl(items[[i]]$id,html,fixed=TRUE))
 }
+items <- exercise_bank$links
+record <- function(ok) list(links.purpose=list(last=ok,correct=ok,value=if(ok)3 else 1,attempts=1))
+invalid <- as.character(exercise_card(items,1,list(),'Choose an answer first.'))
+wrong <- as.character(exercise_card(items,1,record(FALSE)))
+right <- as.character(exercise_card(items,1,record(TRUE)))
+stopifnot(!grepl('worked solution',invalid),grepl('View worked solution',wrong),
+          grepl('Try again',wrong),grepl('Correct.',right,fixed=TRUE),
+          !grepl('Check answer|Retry unanswered',right),
+          grepl('Retry unanswered',as.character(exercise_dashboard(exercise_bank,record(TRUE),'links'))))
 # Independent numerical checks for transformations, dispersion and forecasting.
 checks <- c(links.odds=qlogis(.8),links.probability=plogis(.8),links.rate=exp(1),
   links.zero=.2+.8*dpois(0,3),case_counts.size=2^2/(6-2),extremes.decade=1-.99^10,

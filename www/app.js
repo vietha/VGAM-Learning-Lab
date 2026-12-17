@@ -498,6 +498,26 @@ document.addEventListener('click',event=>{
   if(!button)return;
   const {exAction:action,exKey:key}=button.dataset;
   const card=button.closest('.exercise-card');
+  if(action==='hint' || action==='solution'){
+    const panel=document.getElementById(button.getAttribute('aria-controls'));
+    panel.hidden=!panel.hidden;
+    button.setAttribute('aria-expanded',String(!panel.hidden));
+    if(action==='solution') button.textContent=panel.hidden?'View worked solution':'Hide worked solution';
+    else button.lastChild.textContent=panel.hidden?' Get a hint':' Hide hint';
+    return;
+  }
+  if(action==='retry'){
+    const fields=card.querySelector('fieldset');
+    fields.disabled=false;
+    button.hidden=true;
+    card.querySelector('[data-ex-action=submit]').hidden=false;
+    const solution=card.querySelector('[data-ex-action=solution]');
+    if(solution.getAttribute('aria-expanded')==='true')solution.click();
+    const first=fields.querySelector('input:checked') || fields.querySelector('input');
+    first.focus();
+    if(first.type==='text')first.select();
+    return;
+  }
   if(action==='theory'){
     if(key.startsWith('m') && card.closest('dialog')) card.closest('.math-reader').scrollTop=0;
     else {
@@ -525,6 +545,6 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',event=>{
   if(event.key==='Enter' && event.target.matches('.exercise-card input')){
     event.preventDefault();
-    event.target.closest('.exercise-card').querySelector('[data-ex-action=submit]').click();
+    event.target.closest('.exercise-card').querySelector('[data-ex-action=submit]:not([hidden])')?.click();
   }
 });

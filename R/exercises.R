@@ -103,7 +103,7 @@ exercise_card <- function(items,i,records,notice=NULL){
         })))
     })),
     if(any(state$mistakes))div(class='ex-actions',exercise_button('Review mistakes','mistakes',key)),
-    tags$fieldset(
+    tags$fieldset(disabled=if(length(old) && is.null(notice))NA,
       tags$legend(tabindex='-1',sprintf('Question %d of %d · %s',i,length(items),q$group)),
       exercise_plot(q$id),
       div(class='math-prose ex-prompt',q$prompt),
@@ -113,17 +113,26 @@ exercise_card <- function(items,i,records,notice=NULL){
         lapply(seq_along(q$choices),function(j)tags$label(class='ex-choice',
           tags$input(type=if(q$type=='single')'radio' else 'checkbox',name=key,
             value=j,checked=if(j %in% selected)NA),span(class='math-prose',q$choices[j]))))),
-    div(class='ex-actions',exercise_button('Check answer','submit',key),
-      if(length(old))span(paste('Attempts',old$attempts))),
     div(role='status',class='ex-feedback',
       if(!is.null(notice))notice else if(length(old)){
-        if(isTRUE(old$last))tagList(strong('Correct. '),span(class='math-prose',q$solution))
-        else tagList(strong('Try again. '),span(class='math-prose',q$hint),if(old$correct)' Earlier credit is retained.')
+        if(isTRUE(old$last))tagList(strong('Correct. '),span(class='math-prose',q$solution),div(class='ex-attempts',paste('Attempts',old$attempts)))
+        else tagList(strong('Not quite. '),span(class='math-prose',q$hint),if(old$correct)' Earlier credit is retained.')
       }),
-    if(!length(old))tags$details(tags$summary('Hint'),p(class='math-prose',q$hint)),
-    if(!isTRUE(old$last))tags$details(tags$summary('Worked solution'),strong(class='math-prose',correct),p(class='math-prose',q$solution),
-      if(q$type=='multiple')p('Check every statement. Selecting only part of the correct set leaves the answer incomplete.')),
-    div(class='ex-actions',if(i>1)exercise_button('← Previous','jump',items[[i-1]]$id),
+    if(!isTRUE(old$last))tagList(
+      div(class='ex-actions',
+        exercise_button('Check answer','submit',key,hidden=if(length(old) && is.null(notice))NA),
+        if(!length(old))exercise_button(tagList(icon('lightbulb'),' Get a hint'),'hint',key,
+          `aria-expanded`='false',`aria-controls`=paste0('hint-',key))
+        else tagList(
+          exercise_button('Try again','retry',key,hidden=if(!is.null(notice))NA),
+          exercise_button('View worked solution','solution',key,`aria-expanded`='false',
+            `aria-controls`=paste0('solution-',key)),
+          span(class='ex-attempts',paste('Attempts',old$attempts)))),
+      if(!length(old))div(id=paste0('hint-',key),hidden=NA,class='ex-help math-prose',q$hint)
+      else div(id=paste0('solution-',key),hidden=NA,class='ex-help',
+        strong(class='math-prose',correct),p(class='math-prose',q$solution),
+        if(q$type=='multiple')p('Select every correct statement for full credit.'))),
+    div(class=if(isTRUE(old$last))'ex-actions ex-nav ex-success' else 'ex-actions ex-nav',if(i>1)exercise_button('← Previous','jump',items[[i-1]]$id),
         exercise_button('Review theory','theory',key),
         if(i<length(items))exercise_button('Next question →','jump',items[[i+1]]$id)
         else if(any(!state$done))exercise_button('First unfinished','jump',items[[which(!state$done)[1]]]$id)

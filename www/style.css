@@ -398,3 +398,13 @@ body:has(#math-library[open]) {overflow:hidden}
 .done-mark {color:var(--green);flex:none}
 @media(max-width:850px){.exercise-card{scroll-margin-top:100px}}
 .ex-plot {display:block;width:100%;max-width:540px;margin:12px auto;font:15px system-ui}
+.exercise-card [hidden] {display:none}
+.exercise-card fieldset:disabled .ex-choice {cursor:default}
+.ex-help {margin-top:12px;padding:12px 16px;border-left:3px solid var(--green);background:var(--accent-panel)}
+.ex-help p:last-child {margin-bottom:0}
+.ex-attempts {color:var(--muted);font-size:14px}
+.ex-nav {border-top:1px solid var(--line);padding-top:16px}
+.ex-nav .ex-btn:last-child {margin-left:auto}
+.ex-btn[data-ex-action=theory],.ex-btn[data-ex-action=hint] {border-color:transparent}
+.ex-btn[data-ex-action=theory] {color:var(--muted)}
+.ex-btn[data-ex-action=retry],.ex-success .ex-btn:last-child {background:var(--green);color:white}

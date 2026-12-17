@@ -70,13 +70,13 @@ document.addEventListener('click',function(event){
 
 // Stable chapter links and progress stay in this browser; no learner account is required.
 const courseInitialHash = new URLSearchParams(location.hash.slice(1));
-const courseInitialChapter = courseInitialHash.get('chapter');
+let courseInitialChapter = courseInitialHash.get('chapter');
+if (!courseInitialChapter && !location.hash) {
+  try { courseInitialChapter = localStorage.getItem('vgam-last-chapter'); } catch (_) {}
+}
 let pendingCourseTab = courseInitialHash.get('tab');
 let currentCourseChapter = courseInitialChapter;
 let initialCourseLocationReceived = false;
-let courseSavedProgress = [];
-try { courseSavedProgress = JSON.parse(localStorage.getItem('vgam-course-progress') || '[]'); } catch (_) {}
-if (!Array.isArray(courseSavedProgress)) courseSavedProgress = [];
 function findStudyTab(value) {
   const tabs = [...document.querySelectorAll('.study-tabs .nav a[data-value]')];
   const exact = tabs.find(t => t.dataset.value === value);
@@ -100,23 +100,23 @@ $(document).on('shiny:connected', function() {
     }
     const changed = currentCourseChapter !== message.id;
     currentCourseChapter = message.id;
+    try { localStorage.setItem('vgam-last-chapter', message.id); } catch (_) {}
     const hash = new URLSearchParams(location.hash.slice(1));
     hash.set('chapter', message.id);
     if (changed && !pendingCourseTab) hash.delete('tab');
     history.replaceState(null, '', '#' + hash.toString());
     requestAnimationFrame(selectPendingCourseTab);
   });
-  Shiny.addCustomMessageHandler('courseProgress', function(ids) {
-    try { localStorage.setItem('vgam-course-progress', JSON.stringify(Array.isArray(ids) ? ids : [ids])); } catch (_) {}
-  });
   if (courseInitialChapter) Shiny.setInputValue('restore_chapter', courseInitialChapter, {priority:'event'});
-  Shiny.setInputValue('restore_progress', courseSavedProgress, {priority:'event'});
+  connectExercises();
   const page = document.getElementById('page');
   if (page) new MutationObserver(selectPendingCourseTab).observe(page, {childList:true,subtree:true});
 });
 $(document).on('shown.bs.tab', '.study-tabs a[data-value]', function(event) {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (currentCourseChapter) hash.set('chapter', currentCourseChapter);
+  if (event.target.dataset.value === 'practice' && currentCourseChapter)
+    Shiny.setInputValue('exercise_action',{action:'visit',key:currentCourseChapter},{priority:'event'});
   hash.set('tab', event.target.dataset.value);
   history.replaceState(null, '', '#' + hash.toString());
 });
@@ -436,4 +436,95 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('click', event => {
   const example = event.target.closest('[data-model-query]');
   if (example) Shiny.setInputValue('model_example',example.dataset.modelQuery,{priority:'event'});
+});
+
+// A saved exercise is scoped to this origin. Only an explicit submission
+// updates a score. Opening a solution never triggers a grading event.
+const exerciseStore = 'vgam-exercises-v2';
+let storeDisabled = false;
+function storageWarning() {
+  storeDisabled = true;
+  if (document.getElementById('exercise-storage-warning')) return;
+  const warning = document.createElement('p');
+  warning.id = 'exercise-storage-warning';
+  warning.setAttribute('role','alert');
+  warning.textContent = 'Browser storage is unavailable or unreadable. New progress will last only for this session.';
+  document.querySelector('.topbar').after(warning);
+}
+function connectExercises() {
+  let saved = {};
+  try {
+    const raw = localStorage.getItem(exerciseStore);
+    if (raw) {
+      saved = JSON.parse(raw);
+      if (saved?.version !== 2) throw new Error('Unknown exercise format');
+    } else {
+      const legacy = JSON.parse(localStorage.getItem('vgam-course-progress') || '[]');
+      saved = {legacy:Array.isArray(legacy) ? legacy : []};
+    }
+  } catch (_) { saved = {}; storageWarning(); }
+  Shiny.addCustomMessageHandler('exerciseSave', state => {
+    if (storeDisabled) return;
+    try { localStorage.setItem(exerciseStore,JSON.stringify(state)); }
+    catch (_) { storageWarning(); }
+  });
+  Shiny.addCustomMessageHandler('exerciseGo', openExercise);
+  Shiny.setInputValue('exercise_restore',saved,{priority:'event'});
+  new MutationObserver(() => renderLessonMath(document.getElementById('math_content')))
+    .observe(document.getElementById('math_content'),{childList:true,subtree:true});
+}
+let exerciseNavigation = 0;
+function openExercise(target) {
+  const token = ++exerciseNavigation;
+  const dialog = document.getElementById('math-library');
+  if (target.math && (!dialog.open || !dialog.querySelector('[data-current^="m'+target.math+'."]')))
+    openMathLesson(target.math);
+  if (!target.math && dialog.open) dialog.close();
+  function locate(tries) {
+    if (token !== exerciseNavigation || tries > 100) return;
+    if (!target.math && currentCourseChapter === target.lesson && target.lesson !== 'orientation') {
+      const tab = findStudyTab('practice');
+      if (tab && !tab.classList.contains('active')) tab.click();
+    }
+    const card = document.querySelector('[data-current="'+target.key+'"]');
+    if (!card || !card.getClientRects().length) return setTimeout(()=>locate(tries+1),50);
+    card.querySelector('legend').focus({preventScroll:true});
+    card.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  requestAnimationFrame(()=>locate(0));
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-ex-action]');
+  if(!button)return;
+  const {exAction:action,exKey:key}=button.dataset;
+  const card=button.closest('.exercise-card');
+  if(action==='theory'){
+    if(key.startsWith('m') && card.closest('dialog')) card.closest('.math-reader').scrollTop=0;
+    else {
+      const tab=findStudyTab('theory') || findStudyTab('background');
+      if(tab)tab.click();
+      (document.querySelector('.study-tabs') || document.getElementById('theory'))?.scrollIntoView();
+    }
+    return;
+  }
+  if(action==='reset' && !confirm(key==='all' ? 'Erase all course and mathematics progress in this browser?' : 'Erase all attempts and progress for this lesson?')) return;
+  if(action==='reset' && key==='all'){
+    try { localStorage.removeItem('vgam-last-chapter'); } catch (_) {}
+  }
+  if(action==='dashboard'){
+    document.getElementById('math-library').close();
+    window.scrollTo(0,0);
+  }
+  const message={action,key};
+  if(action==='submit') {
+    const field=card.querySelector('input[type=text]');
+    message.value=field ? field.value : Array.from(card.querySelectorAll('input:checked'),el=>el.value);
+  }
+  Shiny.setInputValue('exercise_action',message,{priority:'event'});
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && event.target.matches('.exercise-card input')){
+    event.preventDefault();
+    event.target.closest('.exercise-card').querySelector('[data-ex-action=submit]').click();
+  }
 });

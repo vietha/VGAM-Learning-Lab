@@ -361,3 +361,40 @@ body:has(#math-library[open]) {overflow:hidden}
 .finder-filters .lab-controls>.shiny-input-container {width:100%;min-width:0}
 .finder-empty {padding:16px;background:var(--accent-panel);border-radius:10px;margin-bottom:20px}
 #model_results .resource-card .btn {white-space:normal;overflow-wrap:anywhere}
+
+/* Exercises and browser progress */
+.exercise-card,.ex-section {border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:clamp(12px,2vw,24px);margin:20px 0;min-width:0}
+.exercise-card {scroll-margin-top:158px}
+.math-reader .exercise-card {scroll-margin-top:12px}
+.ex-meter {margin:0 0 18px}
+.ex-meter>div,.ex-row,.ex-actions,.ex-groups,.ex-groups>div>div {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ex-meter>div,.ex-groups {justify-content:space-between}
+.ex-meter progress {display:block;width:100%;height:12px;accent-color:var(--green)}
+.ex-groups {align-items:start;gap:12px}
+.ex-groups>div>span {display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.ex-groups>div>div {gap:4px}
+.ex-btn {color:var(--green);background:var(--paper);border:1px solid var(--line);border-radius:8px;font:600 15px/1.4 system-ui;padding:8px 12px}
+.ex-btn:hover,.ex-btn:focus-visible,.ex-btn[data-status=Correct] {background:var(--accent-panel)}
+.ex-btn[data-status=Retry] {color:#984313;background:#fff4e7}
+.ex-btn[aria-current],.ex-btn[data-ex-action=submit],.ex-btn[data-ex-action=continue] {color:white;background:var(--green)}
+.ex-btn[aria-current] {outline:2px solid var(--green);outline-offset:1px}
+.ex-groups .ex-btn {min-width:36px;padding:7px}
+.ex-actions {margin:16px 0 0}
+.exercise-card fieldset {margin-top:20px;min-width:0}
+.exercise-card legend {float:none;font:650 16px/1.5 system-ui;color:var(--green);border-top:1px solid var(--line);padding-top:14px}
+.ex-prompt {font-weight:550;margin:12px 0;line-height:1.55}
+.exercise-card label {font-weight:400;font-size:inherit;line-height:1.5;display:block}
+.exercise-card label.ex-choice {display:flex;gap:12px;align-items:baseline;padding:10px 14px;cursor:pointer;border:1px solid var(--line);border-radius:8px;margin:7px 0}
+.ex-choice:has(:checked) {background:var(--accent-panel);border-color:var(--green)}
+.ex-choice input {accent-color:var(--green);flex:none;width:16px;height:16px}
+.exercise-card input[type=text] {display:block;max-width:100%;padding:8px;border:1px solid var(--muted);border-radius:6px;margin-top:8px}
+.ex-feedback:not(:empty),.ex-complete,#exercise-storage-warning {background:var(--accent-panel);padding:12px;margin:14px 0}
+.exercise-card details {margin:14px 0}
+.exercise-card summary,.ex-section summary {cursor:pointer;color:var(--green);font-weight:600}
+.ex-row {padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.ex-row .ex-btn:first-child {flex:1;text-align:left;border:0;min-width:120px}
+.ex-section[open]>summary {margin-bottom:16px}
+.ex-section .ex-btn[data-ex-action=reset] {color:var(--muted)}
+.done-mark {color:var(--green);flex:none}
+@media(max-width:850px){.exercise-card{scroll-margin-top:100px}}
+.ex-plot {display:block;width:100%;max-width:540px;margin:12px auto;font:15px system-ui}

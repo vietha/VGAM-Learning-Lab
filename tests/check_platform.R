@@ -60,8 +60,8 @@ shiny::testServer(study_lab_server,args=list(current=shiny::reactive(course_regi
   stopifnot(valid()$setting=='P-spline')
 })
 shiny::testServer(server,{
-  session$setInputs(restore_chapter='penalized',restore_progress=c('glm','links'))
-  stopifnot(chapter()==chapter_index('penalized'),setequal(completed(),c(chapter_index('glm'),chapter_index('links'))))
+  session$setInputs(restore_chapter='penalized',exercise_restore=list(legacy=c('glm','links')))
+  stopifnot(chapter()==chapter_index('penalized'),progress$counts()$glm$n==1,progress$counts()$links$n==1)
   session$setInputs(find_model=1,model_query='negative binomial',model_type='Family',model_category='All')
   stopifnot(chapter()==finder_id,grepl('Find a model',output$page$html,fixed=TRUE),grepl('matching help topic',output$model_results$html,fixed=TRUE))
   session$setInputs(chapter=chapter_index('cao'))

@@ -35,6 +35,9 @@ source('R/reading_order.R',local=TRUE)
 course_registry <- arrange_course(course_registry)
 chapters <- unname(course_registry)
 course_order <- names(course_registry)
+source('R/exercises.R',local=TRUE)
+exercise_bank <- prepare_exercises(course_registry)
+progress_id <- length(chapters)+3L
 resources_id <- length(chapters) + 1L
 finder_id <- length(chapters) + 2L
 model_catalogue <- build_model_catalogue()
@@ -74,6 +77,7 @@ ui <- page_fluid(
         tags$summary(icon('bars'),' Menu'),
         div(class='menu-items',
           math_button(0,'Mathematical Foundations'),
+          actionButton('my_progress','My Progress',class='btn-resource'),
           actionButton('find_model','Find a model',class='btn-resource'),
           actionButton('resources','Resources',class='btn-resource'),
           tags$button(type='button',class='btn-resource',`data-dialog`='reading_settings',`aria-haspopup`='dialog','Settings'),
@@ -111,23 +115,23 @@ server <- function(input, output, session) {
   nb_predictors_server(input,output)
   trend_server(input,output,current)
   chapter <- reactiveVal(1L)
-  completed <- reactiveVal(integer())
-  observeEvent(input$chapter, { idx <- suppressWarnings(as.integer(input$chapter)); if(length(idx)==1 && !is.na(idx) && idx %in% seq_len(length(chapters)+2L)) {chapter(idx); updateRadioButtons(session,'answer',selected=character()); session$sendCustomMessage('scrollTop',TRUE)} })
+  progress <- exercise_server(input,output,session,chapter,exercise_bank)
+  observeEvent(input$my_progress,{chapter(progress_id);session$sendCustomMessage('scrollTop',TRUE)})
+  observeEvent(input$chapter, { idx <- suppressWarnings(as.integer(input$chapter)); if(length(idx)==1 && !is.na(idx) && idx %in% seq_len(length(chapters)+2L)) {chapter(idx); session$sendCustomMessage('scrollTop',TRUE)} })
   observeEvent(input$previous, {chapter(max(1,chapter()-1)); session$sendCustomMessage('scrollTop',TRUE)})
   observeEvent(input$next_chapter, {chapter(min(length(chapters),chapter()+1)); session$sendCustomMessage('scrollTop',TRUE)})
   observeEvent(input$find_model, {chapter(finder_id); session$sendCustomMessage('scrollTop',TRUE)})
   observeEvent(input$resources, {chapter(resources_id); session$sendCustomMessage('scrollTop',TRUE)})
   observeEvent(input$restore_chapter, {req(length(input$restore_chapter)==1L);i<-match(input$restore_chapter,course_order);if(!is.na(i))chapter(i)}, ignoreInit=FALSE)
-  observeEvent(input$restore_progress, {ids<-intersect(as.character(input$restore_progress),course_order);completed(match(ids,course_order))},ignoreInit=FALSE)
   observeEvent(chapter(), {if(chapter()<=length(chapters))session$sendCustomMessage('courseLocation',list(id=chapters[[chapter()]]$id))})
-  observeEvent(completed(), {session$sendCustomMessage('courseProgress',course_order[completed()])},ignoreInit=TRUE)
   chapter_key <- reactive({if(chapter()>length(chapters)) 'resources' else chapters[[chapter()]]$id})
   lab_kind <- reactive({if(chapter()>length(chapters)) 'none' else chapters[[chapter()]]$lab})
   current <- reactive({req(chapter()<=length(chapters)); chapters[[chapter()]]})
   output$chapter_nav <- renderUI({
     tagList(lapply(seq_along(chapters),function(i) {
+      t <- progress$counts()[[i]]
       tagList(if(i==1L || chapters[[i]]$part!=chapters[[i-1L]]$part) div(class='nav-group',chapters[[i]]$part),
-        tags$button(type='button',class=paste('chapter-link',if(chapter()==i)'active'),`data-chapter`=i,title=chapter_display_title(chapters[[i]]),span(class='chapter-number',sprintf('%02d',i)),span(chapters[[i]]$title),if(i %in% completed())span(class='done-mark','✓')))
+        tags$button(type='button',class=paste('chapter-link',if(chapter()==i)'active'),`data-chapter`=i,title=chapter_display_title(chapters[[i]]),span(class='chapter-number',sprintf('%02d',i)),span(chapters[[i]]$title),span(class='done-mark',title=sprintf('%d / %d complete',t$n,t$total),if(t$n==t$total)'✓' else if(t$n>0||any(t$mistakes))'◐' else '○')))
     }),tags$button(type='button',class=paste('chapter-link',if(chapter()==finder_id)'active'),`data-chapter`=finder_id,span(class='chapter-number','⌕'),span('Find a model')), tags$button(type='button',class=paste('chapter-link',if(chapter()==resources_id)'active'),`data-chapter`=resources_id,span(class='chapter-number','↗'),span('References & resources')))
   })
   output$chapter_contents <- renderUI({
@@ -138,6 +142,7 @@ server <- function(input, output, session) {
   })
   output$source_note <- renderUI({if(chapter()>length(chapters))return(NULL); x<-current(); tagList(div(class='sidebar-label','GO DEEPER'),a('Package reference ↗',href=chapter_help_url(x),target='_blank',rel='noopener'),a('VGAM reference manual ↗',href='https://cran.r-project.org/web/packages/VGAM/refman/VGAM.html',target='_blank',rel='noopener'))})
   output$page <- renderUI({
+    if(chapter()==progress_id)return(uiOutput('progress_body'))
     if(chapter()==resources_id) return(references_ui(chapters,workshop))
     if(chapter()==finder_id) return(model_finder_ui())
     x <- current()
@@ -177,7 +182,10 @@ server <- function(input, output, session) {
     if(!is.null(x$experiment))examples_ui <- study_code_ui('course_lab')
     else if(!is.null(x$application))examples_ui <- case_code_ui()
     reading_ui <- chapter_reading_ui(x,workshop)
-    practice_ui <- div(id='check',class='knowledge-check',if(length(content$practice))chapter_sections_ui(content$practice) else chapter_tasks_ui(x),extra_practice,span(class='eyebrow','PAUSE & THINK'),h2('Check your understanding'),radioButtons('answer',x$question,choices=setNames(seq_along(x$choices),x$choices),selected=character()),actionButton('check_answer','Check answer'),uiOutput('feedback'))
+    practice_ui <- div(id='check',uiOutput('course_exercise'),
+      tags$details(class='ex-section',tags$summary('Optional practice · ungraded'),
+        if(length(content$practice))chapter_sections_ui(content$practice) else chapter_tasks_ui(x),
+        extra_practice))
     tagList(div(class='breadcrumb','THE FIELD GUIDE',span(' / '), x$part),
       div(class='chapter-meta',span(class='eyebrow',paste('CHAPTER',sprintf('%02d',chapter()))),span(paste('◷',x$time)),span(class='coverage-badge',x$coverage)),
       h1(chapter_display_title(x)),
@@ -196,10 +204,6 @@ server <- function(input, output, session) {
           bslib::nav_panel('References',value='reading',reading_ui))),
       div(class='chapter-footer',actionButton('previous','← Previous',disabled=if(chapter()==1)'disabled' else NULL),span(paste(chapter(),'of',length(chapters),'chapters')),actionButton('next_chapter',if(chapter()==length(chapters))'Review this chapter' else 'Next chapter →')))
   })
-  observeEvent(chapter(),{feedback(NULL)})
-  feedback <- reactiveVal(NULL)
-  observeEvent(input$check_answer,{req(chapter()<=length(chapters)); if(is.null(input$answer)){feedback(div(class='feedback','Choose an answer first.'));return()}; correct<-as.integer(input$answer)==current()$answer; if(correct)completed(union(completed(),chapter())); feedback(div(class=paste('feedback',if(correct)'correct' else 'retry'),strong(if(correct)'Exactly. ' else 'Try again. '),if(correct)current()$explanation else 'Revisit the relevant explanation above, then make another choice.'))})
-  output$feedback <- renderUI(feedback())
   seed <- reactiveVal(123L)
   observeEvent(input$resample,{seed(seed()+1L)})
   dataset <- reactive({req(input$n,input$pi,input$slope);simulate_counts(as.integer(input$n),input$pi,input$slope,seed())})

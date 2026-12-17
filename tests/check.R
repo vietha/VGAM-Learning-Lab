@@ -126,8 +126,9 @@ shiny::testServer(server, {
     stopifnot(grepl(chapter_display_title(chapters[[i]]),output$page$html,fixed=TRUE))
     stopifnot(!grepl('discussion PDF|ChatGPT|your discussion|supplied conversation|during development|local core|Installed VGAM',output$page$html,ignore.case=TRUE))
     stopifnot(!grepl('(?:href|src)="workshop/',output$page$html,perl=TRUE))
-    session$setInputs(answer=as.character(chapters[[i]]$answer),check_answer=i)
-    stopifnot(i %in% completed())
+    item <- exercise_bank[[i]][[1]]
+    session$setInputs(exercise_action=list(action='submit',key=item$id,value=as.character(item$answer)))
+    stopifnot(progress$counts()[[i]]$n==1)
   }
   session$setInputs(chapter=chapter_index('links'),link_kind='logit',link_eta=0,link_direction='inverse',linked_model='zip',linked_x=0,link_a0=-1,link_a1=-2,link_b0=1,link_b1=2)
   stopifnot(grepl('0.50000',output$link_value$html,fixed=TRUE))

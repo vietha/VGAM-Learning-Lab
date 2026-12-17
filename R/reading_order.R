@@ -5,10 +5,10 @@ reading_plan <- function() {
     list(prior=prior, goals=goals, stages=list(...))
   }
   list(
-    orientation=route(character(),c('Choose a model from a question about the response','Find a lesson, run an example and check your understanding'),
-      'A first look at regression with VGAM'=c('Who this course is for','A richer view of regression'),
+    orientation=route(character(),c('Explain why the average alone cannot predict the risk of running out of beds','Trace how five regression models handle different outcomes, changing spread and curved effects'),
+      'Three choices in regression'='A richer view of regression',
       'From observations to predictions'=c('context','worked','example'),
-      'A path through the course'=c('Learn by changing one thing at a time','Explore the course','Continue learning')),
+      'A path through the course'=c('Who this course is for','Learn by changing one thing at a time','Explore the course','Continue learning')),
     r_basics=route('orientation',c('Identify the sampling unit and count the observations','Distinguish frequency weights from survey weights','Read the columns created by an R formula'),
       'Rows, observations and variables'=c('model','context'),
       'Frequency tables and individual records'=c('example','worked'),
@@ -279,8 +279,7 @@ study_routes <- list(
   'Assessing a fitted model'=c('inference','boundary','software','validation','companions'))
 
 course_overview <- function(registry) {
-  parts <- vapply(registry,'[[',character(1),'part')
-  tagList(prose('New to regression? Begin with the foundations. For a specific application, choose a route and check Prerequisites in each chapter for the background you need.'),
+  tagList(p('Follow the foundations in order, or open a topic to find the lessons most relevant to your work.'),
     lapply(names(study_routes),function(route){
       ids <- study_routes[[route]]
       tags$details(class='ex-section',tags$summary(route),tags$ol(lapply(ids,function(id){
@@ -288,13 +287,7 @@ course_overview <- function(registry) {
         tags$li(tags$button(type='button',class='math-link',`data-chapter`=n,
           paste(n,chapter_display_title(registry[[id]]),sep=' · ')))
       })))
-    }),
-    h3('All course sections'),
-    tags$ul(lapply(unique(parts[-1]),function(part){
-      rows <- which(parts==part)
-      tags$li(tags$button(type='button',class='math-link',`data-chapter`=rows[1],
-        paste0(part,' (',min(rows),'–',max(rows),')')))
-    })))
+    }))
 }
 
 # Short explanations immediately before notation that depends on an earlier idea.

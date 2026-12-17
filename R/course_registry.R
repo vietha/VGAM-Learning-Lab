@@ -382,7 +382,7 @@ build_course_registry <- function(existing) {
     shiny::tags$summary("Optional derivation: why rotations preserve predictions"),
     math_block("\\mathbf C_* = \\mathbf C\\mathbf T,\\quad\\mathbf A_* = \\mathbf A\\mathbf T^{-\\mathsf T},\\qquad\\mathbf C_*\\mathbf A_*^{\\mathsf T}=\\mathbf C\\mathbf A^{\\mathsf T}"),
     prose("For any invertible rank-by-rank T, the coefficient product is unchanged. Identification conventions select a representation; they do not create new fitted information. This is why numerical checks compare predictors or fitted responses rather than raw factor signs."))
-  registry[["orientation"]]$subtitle <- "A progressive course through the VGAM framework, model applications and workshop extensions."
+  registry[["orientation"]]$subtitle <- "Regression beyond the average"
   registry[["orientation"]]$sections[["Learning path"]] <- prose("Build regression foundations, understand parameter links and constraints, then study additive models, reduced-rank methods and ordination. Apply these tools across distribution families before exploring the Auckland workshop extensions. Use Find a model for the versioned package reference. Coverage labels distinguish fitted analyses from theory lessons.")
   registry
 }

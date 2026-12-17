@@ -5,9 +5,9 @@ bridge <- function(refs,title,setup,formula,interpret,check) {
 }
 build_bridges <- function() list(
 orientation=bridge(c(1,2,3),'From a research question to a prediction',
-  'Imagine planning the number of beds needed tomorrow. A mean of two admissions helps describe average demand. A ward with only three beds also needs the probability of exceeding capacity. These questions ask for different summaries of the same distribution.',
+  'Let Y be tomorrow’s count and x the conditions we know today, such as the temperature forecast. It is often easier to calculate the chance that everyone gets a bed. The only counts that fit are zero, one, two and three.',
   r"(P(Y>3\mid x)=1-\sum_{j=0}^3 P(Y=j\mid x))",
-  'The vertical bar means that we hold the observed conditions x fixed. Add the probabilities of zero through three admissions, then subtract from one. A Poisson mean of two gives a probability of about 0.143. A count distribution with equal mass at zero and four has the same mean and an overflow probability of 0.5.',
+  'The vertical bar means that we hold the observed conditions x fixed. Add the probabilities of zero through three admissions, then subtract from one. Under a Poisson model with mean two, the four probabilities add to about 0.857. That leaves a 14.3% chance of needing extra beds.',
   'In R, ppois(3, 2, lower.tail = FALSE) computes the first answer. A fitted mean alone leaves the answer undetermined until you choose a distribution.'),
 r_basics=bridge(c(1,3,8),'Individual records and frequency weights',
   'Suppose 30 people each answer a yes or no question and 12 say yes. A binary column, a pair of success and failure counts, and a proportion with a trial count can all encode this evidence. The meaning of one row changes across the three formats.',

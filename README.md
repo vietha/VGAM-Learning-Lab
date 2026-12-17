@@ -145,6 +145,7 @@ Previously completed chapter quizzes count toward the corresponding original que
 ## Study tools
 
 - Open **Prerequisites** for links to earlier chapters and relevant mathematics. Open **Menu → Mathematical Foundations** for lessons on probability, likelihood, calculus, matrix algebra, inference and smoothing. Close the lesson to return to your analysis.
+- Chapter 1 offers six routes through the course. Chapter 14 compares LM, GLM, GAM, VGLM and VGAM.
 - **Explore** lets you change a quantity and watch the result. **Application** chapters let you fit models to real or simulated data. Where a Run button appears, run the analysis again after changing a setting.
 - **View R code** reveals the script beside the example. Copy the code or download the script and, where available, the data. Try the [ordinal regression comparison](www/examples/course/ordinal_families.R) or the [sleep duration analysis](www/examples/course/gaitd_sleep.R).
 - **Menu → Find a model** searches help topics from the installed version of VGAM. Use this when you know a function name or want to compare families beyond the worked examples.
@@ -160,7 +161,7 @@ To check the app in an isolated directory, install the additional test dependenc
 Rscript tests/check_independent.R
 ```
 
-The suite checks statistical calculations, reproducible examples, chapter navigation and Shiny server behaviour. See the [teaching guide](docs/teaching-standard.md) for the approach used to develop lessons.
+The suite checks statistical calculations, reproducible examples, chapter navigation and Shiny server behaviour. The [course review](docs/course-audit.md) maps each lesson to a skill and explains the limits of the checks. See the [teaching guide](docs/teaching-standard.md) for the approach used to develop lessons.
 
 ## Authors and further reading
 

@@ -6,9 +6,13 @@ Use formal statistical topic names for section headings, such as “Parent Distr
 
 For each topic, write a specific motivating question, explain why a simpler model does not answer it, identify the response and observation mechanism, define the parameters and scales, and walk through an actual calculation. Illustrations need a reading instruction and an explanation of what changes and what remains fixed. Separate an illustration, a simulated experiment, a fitted application and scientific evidence.
 
-Theory contains the motivating explanation, mathematical development and worked reasoning. Application contains the data, fitted analysis, diagnostics and substantive limitations. R Code contains a reproducible script. Exercises ask learners to apply the ideas; reasoning checks within Theory explain common misconceptions. Each content section has one home. Do not add tabs merely to repeat a summary of another tab.
+Theory contains the motivating explanation, mathematical development and worked reasoning. Application contains the data, fitted analysis, diagnostics and substantive limitations. Place the downloadable R script alongside the example. In Explore, ask learners to predict a change, adjust one control and explain the result. State when a new fit is needed. Exercises ask learners to apply the ideas; reasoning checks within Theory explain common misconceptions. Each content section has one home. Do not add tabs merely to repeat a summary of another tab.
 
 Reference-only coverage must remain labelled. A collection of separately parameterized masses is not a fully developed heaping analysis; a simulated example is not evidence about a real population; a convergence message is not a model check. Explain these distinctions when they affect interpretation, rather than adding a generic disclaimer to every paragraph.
+
+## Review before publication
+
+Use the [lesson matrix](course-audit.md) to check the interpretation task. Verify the family and link defaults against installed package help. Test the first fit in a fresh session, change a setting and confirm that stale results disappear. Give fitting warnings an explicit consequence for interpretation. Recalculate numerical exercise keys independently and have a second reader check plausible alternative answers.
 
 ## Workshop source mapping
 

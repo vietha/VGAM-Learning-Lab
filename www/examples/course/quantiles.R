@@ -7,9 +7,21 @@ setting <- 0.5
 if (!requireNamespace("VGAMdata", quietly = TRUE))
   stop("Install VGAMdata to run the quantile example.")
 fit <- vglm(dist ~ speed, VGAMdata::alaplace1(tau = setting), data = d,
-  control = vglm.control(maxit = 200))
+  control = vglm.control(maxit = 500))
 grid <- data.frame(speed = seq(min(d$speed), max(d$speed), length.out = 100))
-result <- list(fit = fit, data = d, observed = d$dist,
+# Check the fitted objective independently. With one slope and an intercept,
+# a minimum of this piecewise linear loss occurs at a line through two points.
+loss <- function(e) sum(e * (setting - (e < 0)))
+pairs <- combn(seq_len(nrow(d)), 2)
+pairs <- pairs[, d$speed[pairs[1, ]] != d$speed[pairs[2, ]]]
+losses <- apply(pairs, 2, function(i) {
+  b <- diff(d$dist[i]) / diff(d$speed[i])
+  loss(d$dist - d$dist[i[1]] - b * (d$speed - d$speed[i[1]]))
+})
+comparison <- data.frame(Tau = setting,
+  Fitted_loss = loss(d$dist - fitted(fit)), Minimum_loss = min(losses),
+  Fraction_below = mean(d$dist < fitted(fit)))
+result <- list(fit = fit, data = d, observed = d$dist, comparison = comparison,
   predicted = fitted(fit), grid = grid$speed,
   curve = as.numeric(predict(fit, newdata = grid, type = "link")))
 # Asymmetric Laplace likelihood targets a conditional quantile.

@@ -34,7 +34,7 @@ study_script <- function(id, setting=NULL) {
 run_study <- function(id, setting=NULL) {
   code <- study_script(id,setting)
   env <- new.env(parent=globalenv())
-  messages <- character()
+  messages <- warnings <- character()
   # Preserve the session's RNG state; examples deliberately set their own seed.
   had_seed <- exists('.Random.seed',.GlobalEnv,inherits=FALSE)
   if(had_seed) old_seed <- get('.Random.seed',.GlobalEnv)
@@ -42,13 +42,15 @@ run_study <- function(id, setting=NULL) {
   err <- NULL
   transcript <- capture.output(tryCatch(withCallingHandlers(
     eval(parse(text=code),envir=env),
-    warning=function(w){messages<<-c(messages,conditionMessage(w));invokeRestart('muffleWarning')},
+    warning=function(w){warnings<<-c(warnings,conditionMessage(w));messages<<-c(messages,conditionMessage(w));invokeRestart('muffleWarning')},
     message=function(m){messages<<-c(messages,conditionMessage(m));invokeRestart('muffleMessage')}),
     error=function(e){err<<-conditionMessage(e)}))
   if(!is.null(err))return(list(id=id,setting=setting,code=code,error=err,messages=unique(messages)))
   r <- env$result
   if(id %in% names(series_specs()))r$draw <- env$draw_series
   stopifnot(is.list(r),!is.null(r$fit),all(is.finite(r$predicted)))
+  r$warnings <- unique(warnings)
+  r$failed <- any(grepl('convergence not obtained|did not converge|failed to converge',warnings,ignore.case=TRUE))
   r$id<-id;r$setting<-setting;r$code<-code;r$messages<-unique(messages)
   if(is.null(r$coefficients))r$coefficients <- coef(r$fit,matrix=TRUE)
   ll <- if(is.null(r$loglik))as.numeric(logLik(r$fit)) else r$loglik
@@ -56,6 +58,25 @@ run_study <- function(id, setting=NULL) {
     Value=c(nrow(as.matrix(r$observed)),ncol(as.matrix(r$observed)),if(length(ll))ll else NA_real_))
   if(!is.null(r$n_trials))r$summary<-rbind(r$summary,data.frame(Quantity='Individuals represented by grouped counts',Value=r$n_trials))
   r
+}
+
+study_status <- function(r) {
+  if(isTRUE(r$failed))return('The fit did not converge. Estimates and plots are withheld. Check the warnings and model specification before refitting.')
+  if(!length(r$warnings))return('Analysis fitted. Check the plot and assumptions before interpreting coefficients.')
+  if(r$id=='quantiles' && any(grepl('half-step',r$warnings)))
+    return('The fit stopped at a shortened step. Compare the two check losses below. Treat standard errors and residual diagnostics as unreliable.')
+  if(r$id=='rcim' && all(r$warnings=='NAs introduced by coercion'))
+    return('VGAM checks whether the column labels start with digits. The conversion warning concerns the labels. Verify the fitted table and margins below.')
+  if(r$id=='cqo')return('Check the fitting warnings. Very small working weights can signal sparse responses. Compare solutions across starting values before interpreting the gradient.')
+  'The model returned estimates with warnings. Review them before using the results.'
+}
+
+study_views <- function(id) {
+  c('Observed and fitted'='fitted','Response residuals'='residual',
+    if(id %in% c('cao','cqo','rr_fit'))c('Fitted responses along the first axis'='curve')
+    else if(id=='copula')c('Dependence contours'='curve')
+    else if(id=='survival')c('Survival at time 1.5'='curve')
+    else if(id %in% c('penalized','continuous','location_scale','quantiles','expectiles'))c('Fitted response curve'='curve'))
 }
 
 study_lab_ui <- function(id, experiment) {
@@ -69,7 +90,7 @@ study_lab_ui <- function(id, experiment) {
     shiny::actionButton(ns('run'),'Run analysis',class='btn-primary'),
     shiny::uiOutput(ns('status')),
     shiny::uiOutput(ns('profile_controls')),shiny::uiOutput(ns('analysis_note')),
-    shiny::selectInput(ns('view'),'Visualization',if(temporal)series_views(experiment) else if(categorical)c('Category probabilities'='probability',if(experiment!='nominal')c('Cumulative probabilities'='cumulative'),'Linked predictors'='link','Observed and fitted proportions'='fitted','Proportion residuals'='residual') else c('Observed and fitted'='fitted','Response residuals'='residual','Response curves / gradient'='curve')),
+    shiny::selectInput(ns('view'),'Visualization',if(temporal)series_views(experiment) else if(categorical)c('Category probabilities'='probability',if(experiment!='nominal')c('Cumulative probabilities'='cumulative'),'Linked predictors'='link','Observed and fitted proportions'='fitted','Proportion residuals'='residual') else study_views(experiment)),
     shiny::plotOutput(ns('plot'),height='420px'),
     shiny::textOutput(ns('plot_guide'),container=function(...)shiny::p(class='figure-caption',...)),
     if(!temporal)study_dataset_ui(experiment),
@@ -95,13 +116,17 @@ study_lab_server <- function(id,current) shiny::moduleServer(id,function(input,o
     get(key,cache,inherits=FALSE)
   },ignoreInit=TRUE)
   fresh <- shiny::reactive({r<-result();shiny::req(identical(r$id,selected()),identical(r$setting,setting()));r})
-  valid <- shiny::reactive({r<-fresh();shiny::validate(shiny::need(is.null(r$error),paste('Analysis could not be fitted:',r$error)));r})
+  valid <- shiny::reactive({
+    r <- fresh()
+    shiny::req(is.null(r$error),!isTRUE(r$failed))
+    r
+  })
   output$status<-shiny::renderUI({
     if(is.null(input$run)||input$run==0)return(shiny::p(role='status','Select Run analysis to fit this example.'))
     r<-result()
     if(!identical(r$id,selected())||!identical(r$setting,setting()))return(shiny::p(role='status','Controls changed. Run analysis to update the results.'))
     if(!is.null(r$error))return(shiny::div(class='callout',role='alert',r$error))
-    shiny::tagList(shiny::p(role='status','Analysis fitted. Inspect assumptions and diagnostics before interpreting coefficients.'),
+    shiny::tagList(shiny::p(role='status',study_status(r)),
       if(length(r$messages))shiny::tags$details(open=NA,shiny::tags$summary('Fitting warnings and messages'),shiny::tags$ul(lapply(r$messages,shiny::tags$li))))
   })
   output$profile_controls<-shiny::renderUI({r<-valid();if(!is.null(r$profiles))shiny::selectInput(session$ns('profile'),'Prediction profile',choices=names(r$profiles),selected=names(r$profiles)[1])})
@@ -246,7 +271,7 @@ study_dataset_ui <- function(id) {
     rcim=list(name='auuc · VGAM',topic='auuc',text='Auckland University undergraduate enrolments in 1990, supplied as a labelled contingency table. Each cell is a nonnegative count. CSV downloads use row category, column category and frequency; the R script retains original matrix labels.'),
     continuous=list(name='trees · datasets',topic=NULL,text='31 black cherry trees. Girth is trunk diameter in inches (despite its variable name), Height is feet and Volume is cubic feet. This model uses Volume and log(Girth); Height remains available in the preview but is not a predictor.'),
     location_scale=,quantiles=,expectiles=list(name='cars · datasets',topic=NULL,text='50 observations of speed in mph and stopping distance (dist) in feet. The historical measurements illustrate model behavior. Speed is a predictor; dist is the response. A descriptive association does not establish a modern braking-performance relationship.'),
-    bivariate=,nominal=list(name='iris · datasets',topic=NULL,text='150 flowers with sepal and petal length/width in centimetres and a three-level Species factor. The bivariate application uses only the 50 setosa flowers and the two sepal measurements. The multinomial application uses all species and the sepal predictors.'),
+    bivariate=,nominal=list(name='iris · datasets',topic=NULL,text='150 flowers with sepal and petal length/width in centimetres and a three-level Species factor. The bivariate application uses only the 50 setosa flowers and the two sepal measurements. The multinomial application uses all species and sepal length alone.'),
     extremes=list(name='oxtemp · VGAM',topic='oxtemp',text='Oxford temperature data. The response maxtemp is an annual maximum temperature in degrees Celsius. The intercept-only analysis assumes comparable annual blocks and a stationary distribution; inspect the original dataset documentation for recording details.'),
     validation=list(name='warpbreaks · datasets',topic=NULL,text='54 weaving observations. breaks is a count of yarn breaks, wool has levels A/B, and tension has levels L/M/H. Six rows per wool–tension group are selected for training; three per group are held out. Group membership is retained in both sets.'),
     penalized=list(name='Simulated Poisson regression',topic=NULL,text='500 independent rows: x is uniform on [−1,1], y is a Poisson count with mean exp(0.5 + sin(3x)). Rows 1–350 train the model; rows 351–500 evaluate predictions. The generating curve is visible because this is a teaching simulation.'),

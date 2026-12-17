@@ -30,6 +30,13 @@ for(id in ids){
       pdf(NULL)
       tryCatch(for(view in series_views(id))r$draw(r,view),finally=dev.off())
     }
+    stopifnot(!r$failed)
+    if(id=='quantiles')stopifnot(r$comparison$Fitted_loss >= r$comparison$Minimum_loss-1e-6,
+      r$comparison$Fitted_loss-r$comparison$Minimum_loss < .02,
+      r$comparison$Fraction_below >= 0, r$comparison$Fraction_below <= 1)
+    if(id=='survival')stopifnot(all(r$data$log_time[r$data$event==0]==.8))
+    if(id %in% c('nominal','survival'))stopifnot(!length(r$warnings))
+    if('curve' %in% study_views(id))stopifnot(any(c('grid','latent','dependence') %in% names(r)))
     if(id=='nominal')stopifnot(max(abs(rowSums(r$predicted)-1))<1e-12)
     if(id %in% c('rr_fit','rcim','cqo','cao','penalized','continuous','capture'))stopifnot(all(r$predicted>0))
     if(id=='rcim'&&choice=='0'){

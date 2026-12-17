@@ -5,7 +5,7 @@ d <- data.frame(x = runif(500,-1,1))
 d$event_time <- exp(0.3 + 0.6*d$x + rnorm(nrow(d),sd=0.5))
 d$observed_time <- pmin(d$event_time,exp(0.8))
 d$event <- as.integer(d$event_time < exp(0.8))
-d$log_time <- log(d$observed_time)
+d$log_time <- pmin(log(d$event_time), 0.8)  # Keep censored values exactly at the threshold.
 # Normal log times with a fixed upper censoring threshold give a lognormal AFT model.
 fit <- vglm(log_time ~ x, tobit(Lower = -Inf,Upper = 0.8),data=d)
 grid <- data.frame(x = seq(-1,1,length.out=100))

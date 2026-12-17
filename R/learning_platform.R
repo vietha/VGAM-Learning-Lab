@@ -256,6 +256,20 @@ study_dataset_ui <- function(id) {
 }
 
 chapter_tasks_ui <- function(x) {
+  if(x$id=='links')return(shiny::tagList(
+    shiny::h3('Recover both negative binomial parameters'),
+    shiny::p('Fit an intercept-only negative binomial model to the machinists accident counts. Weight each count by its observed frequency. Inspect the predictor names, undo each link and compare the two results with fitted().'),
+    shiny::tags$details(shiny::tags$summary('Worked R solution'),
+      r_example_block(r"(library(VGAM)
+data(machinists, package = "VGAM")
+fit <- vglm(accidents ~ 1, negbinomial(),
+            weights = ofreq, data = machinists)
+eta <- predict(fit, type = "link")
+colnames(eta)
+exp(eta[1, ])
+fitted(fit)[1, ])"),
+      shiny::p('Both default links are logarithms. The fitted mean is about 0.483 accidents per machinist and size is about 0.474. The fitted response gives the mean alone. The second predictor still matters because size controls the spread.'))))
+
   tasks<-switch(if(is.null(x$experiment))'' else x$experiment,
     ordinal_families=c('Compare cumulative() and propodds() with reverse=FALSE. Verify equal fitted probabilities, then explain why their defaults need care.','Compare cratio() and sratio(). Explain how coefficient signs can reverse while category probabilities remain equal.'),
     partial_po=c('Compare proportional, partial and nonparallel models. Identify the coefficient count and shared age constraint in each.','Switch factor profiles, inspect cumulative ordering, and explain why valid predictions on this grid do not justify extrapolation.'),

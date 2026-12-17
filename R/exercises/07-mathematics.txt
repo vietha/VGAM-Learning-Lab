@@ -1,0 +1,84 @@
+@m1
+event|Roll a fair die. Which outcomes belong to the event “even and larger than two”?|4|6|2|5|Apply both conditions together.|Four and six meet both tests. Two lies on the excluded boundary.
+conditional|In P(A given B), which outcomes form the denominator?|Those in B|Those only in A|All outcomes regardless of B|Restrict the sample space.|Conditioning uses P(B) as denominator when P(B) is positive.
+joint|Independent inspections each fail with probability 0.2. Find the probability that both fail.|0.04|Multiply independent probabilities.|0.2 × 0.2 = 0.04. Addition does not describe joint occurrence.
+one|For two independent checks with failure probability 0.2 each, find the chance of exactly one failure.|0.32|Count the two possible orders.|2 × 0.2 × 0.8 = 0.32. One order alone gives half the answer.
+given|Of 36 pairs with at least one failure, four failed twice. Find the conditional fraction.|0.111111|Use only eligible pairs.|4/36 ≈ 0.111. The original full sample is no longer the denominator.
+overlap|Two mutually exclusive events each have positive probability. Can they be independent?|No|Always|Only if equally probable|Compare joint probability with the product.|The joint probability is zero while the product is positive.
+@m2
+mass|Which quantities can represent discrete probabilities?|Mass at a count|A sum of masses over an event|Any density height above one|A negative CDF difference for an ordered interval|Probabilities lie between zero and one.|Masses add across disjoint outcomes. A density requires integration.
+quantile|For a discrete CDF, how is the median quantile usually selected?|First value reaching cumulative probability 0.5|Most frequent value|Largest observed value|Look for a threshold.|The inverse CDF takes the first qualifying value even if it jumps past 0.5.
+interval|F(2) = 0.4 and F(5) = 0.9. Find P(2 < Y ≤ 5).|0.5|Remove the lower tail.|0.9 − 0.4 = 0.5. Mass at two is excluded.
+tail|For Poisson mean 2 calculate P(Y > 2).|0.323324|Subtract masses at zero, one and two.|1 − exp(−2) × (1 + 2 + 2) ≈ 0.323.
+density|A uniform density on [0,0.5] has height 2. Is it valid?|Yes, its area is one|No, the height exceeds one|No, the support is too short|Multiply width by height.|Density has units of inverse width. Its area is 0.5 × 2 = 1.
+code|Which R expression gives the chance of at least three Poisson events with mean 2?|ppois(2, 2, lower.tail = FALSE)|dpois(3, 2)|ppois(3, 2)|Check the strict upper tail.|Counts greater than two are exactly counts of three or more.
+@m3
+center|Which summaries have the original response units?|Mean|Standard deviation|Variance|Squared error|Track powers of the units.|The standard deviation takes a square root. Variance and squared error retain squared units.
+binary|Why is E(Y²) equal to E(Y) for a Bernoulli variable?|Both possible values equal their squares|Every variable has this property|The variance vanishes|List the possible outcomes.|Zero and one are unchanged by squaring, giving identical expectations.
+weighted|Y equals 2 with probability 0.75 and 6 otherwise. Find E(Y).|3|Weight by probabilities.|2 × 0.75 + 6 × 0.25 = 3. Equal weighting would give 4.
+variance|E(Y²) is 12 and E(Y) is 3. Find Var(Y).|3|Subtract the squared mean.|12 − 3² = 3. Squaring the second moment is unnecessary.
+pooled|Within-group variance averages 5. Group means have variance 2. Find total variance.|7|Add within and between components.|5 + 2 = 7 by total variance.
+scale|Measurements change from metres to centimetres. By what factor does variance change?|10000|Square the unit conversion.|Multiplying by 100 multiplies squared deviations by 100².
+@m4
+direction|Which paired deviations contribute positively to covariance?|Both positive|Both negative|One positive and one negative|One exactly zero|Consider the sign of the product.|Products of matching nonzero signs are positive.
+units|Which measure is unchanged when X is multiplied by 10 with positive standard deviations?|Correlation|Covariance in general|Variance of X|Look for standardization.|Both the covariance and standard deviation of X scale by ten, cancelling in the correlation.
+rho|Covariance is −3 and standard deviations are 2 and 3. Find correlation.|-0.5|Divide by both standard deviations.|−3/(2 × 3) = −0.5.
+sum|Variances are 4 and 9 with covariance 3. Find the variance of the sum.|19|Include both cross-products.|4 + 9 + 2 × 3 = 19.
+zero|Does zero correlation generally rule out nonlinear dependence?|No|Always|Only with positive means|Consider symmetric X and Y = X².|A symmetric centered X can have zero covariance with its square despite a deterministic relationship.
+matrix|A covariance matrix has diagonal 4 and 9. What is the largest possible covariance?|6|Correlation cannot exceed one.|The largest value is √4 × √9 = 6, corresponding to perfect positive correlation.
+@m5
+support|Which inverse links always return values strictly between zero and one for finite predictors in exact arithmetic?|Inverse logit|Standard normal CDF|Identity|Exponential|Check the limiting range.|Both cumulative distribution functions approach zero and one at their tails.
+log|Which transformation turns multiplication of positive quantities into addition?|Logarithm|Square root|Reciprocal|Compare the rules for products.|log(ab) = log(a) + log(b), which turns multiplicative effects into additive ones.
+odds|Probability is 0.25. Calculate odds.|0.333333|Divide by the complementary probability.|0.25/0.75 = 1/3. A probability and its odds differ.
+inverse|Given odds 4, calculate the probability.|0.8|Solve odds = p/(1−p).|4/(1 + 4) = 0.8.
+effect|A coefficient doubles odds from an initial probability of 0.2. Find the new probability.|0.333333|Double odds before converting back.|Initial odds 0.25 become 0.5. The new probability is 0.5/1.5.
+combine|An inactive probability is 0.1 and active mean is 5. Find the overall mean when inactive counts are zero.|4.5|Weight by the active probability.|0.9 × 5 + 0.1 × 0 = 4.5.
+@m6
+rules|Which operations are involved in differentiating a composite inverse link?|Differentiate the outer function|Multiply by the inner derivative|Add both derivatives instead|Hold the inner argument constant throughout|Recall the chain rule.|Multiply the outer slope at the current inner value by the inner slope.
+gradient|What does the gradient of a scalar objective contain?|First partial derivatives|Only second derivatives|The raw observations|Count one quantity per parameter.|Each component describes change in one coordinate holding the rest fixed.
+slope|Differentiate $f(x)=3x^2$ and evaluate at x = 2.|12|Bring the power down.|The derivative is 6x, giving 12. This is a local rate of change.
+chain|A logistic predictor has slope 2 and current probability 0.2. Find dp/dx.|0.32|Use slope × p × (1−p).|2 × 0.2 × 0.8 = 0.32.
+approx|With local derivative 0.3, approximate the change for an x increase of 0.02.|0.006|Multiply slope by the small increment.|0.3 × 0.02 = 0.006 is the tangent approximation.
+curvature|At a stationary point of a smooth scalar objective the second derivative is negative. What does that imply?|A strict local maximum|A strict local minimum|A guaranteed global maximum|Check the local bending direction.|Downward curvature gives a local peak. Other peaks can still exist.
+@m7
+dimension|A 6 by 3 design multiplies a 3 by 1 coefficient vector. What is the result’s shape?|6 by 1|3 by 6|6 by 3|Match inner dimensions.|The inner threes contract and the outer six and one remain.
+rank|Which features imply dependent design columns?|Two identical columns|One column twice another|Different column means alone|Unequal column lengths in a proposed matrix|Look for exact linear combinations.|Proportional columns add no new direction. Unequal lengths cannot form a rectangular matrix.
+product|Multiply row (1,2,−1) by column (3,4,5). Find the result.|6|Sum elementwise products.|3 + 8 − 5 = 6.
+det|Find the determinant of a 2 by 2 matrix with rows (1,2) and (2,4).|0|Use ad − bc.|1 × 4 − 2 × 2 = 0. The rows are proportional.
+eigen|A matrix maps v = (1,1) to (3,3). What is the eigenvalue for v?|3|Compare corresponding components.|The output is three times the original vector.
+identify|All observations have x = 2 in a model with intercept and slope. Which expression is estimable from the mean alone?|Intercept plus twice the slope|Both parameters separately|The slope alone|Write down a fitted value.|Every row contributes the same combination. A second distinct x value is needed to separate the coefficients.
+@m8
+likelihood|What varies along a likelihood curve for a fixed dataset?|Candidate parameter value|Observed outcomes|Number of observed trials|Separate data from the unknown parameter.|The curve compares how the same observed outcomes are explained at different parameter values.
+log|Which properties make log likelihood useful?|Products become sums|Maximizers of positive likelihood are preserved|Every log likelihood is quadratic|All parameter values become equally likely|Use monotonicity and the product rule for logs.|Logs simplify independent contributions and preserve their ordering.
+mle|Nine successes occur among twelve independent Bernoulli trials. Estimate p by maximum likelihood.|0.75|Divide successes by trials.|The score equation gives 9/12 = 0.75.
+information|For 20 Bernoulli trials and p = 0.5, calculate information n/[p(1−p)].|80|Compute the denominator first.|20/0.25 = 80 on the probability scale.
+repeat|Under regular independent sampling, quadrupling sample size changes an approximate standard error by what factor?|0.5|Information grows with sample size.|Standard error is proportional to 1/√n, so the multiplier is 1/√4.
+boundary|All ten trials fail. Where is the likelihood maximized over [0,1]?|At p = 0|At p = 0.5|At p = 1|Write the likelihood as (1−p) raised to ten.|The likelihood decreases as p increases. An interior zero-score solution is unnecessary.
+@m9
+objective|What does a Newton update approximate locally when maximizing a smooth likelihood?|The score by a straight line|The data by a constant|Every iteration by a new dataset|Consider a Taylor expansion.|Solving the local linear score approximation gives a candidate step.
+checks|Which diagnostics help assess numerical convergence?|A small score near an interior optimum|Small changes in parameters|A short object name|A high iteration limit alone|Inspect the actual iterates.|Small changes and a small score support stationarity. A limit merely ends computation.
+step|Score is 6 and negative second derivative is 3. Find the Newton increment for maximization.|2|Divide score by observed information.|6/3 = 2. Add this increment to the current parameter.
+poisson|Observed mean is 4, current mean is 2. Calculate the next mean after a log-scale Newton increment of 1.|5.436564|Multiply the current mean by exp(1).|2 exp(1) ≈ 5.437. The update can overshoot the target.
+shrink|A proposed step of 1.6 is halved twice. Find the resulting increment.|0.4|Apply the reduction twice.|1.6/2/2 = 0.4. A shorter step may improve likelihood.
+singularity|The objective is flat in one coefficient direction. What can go wrong?|The curvature matrix may be singular|The likelihood must be zero|The solution is necessarily unique|Consider information along that direction.|A flat direction can leave the update unidentified. Check constraints and redundant terms.
+@m10
+sample|What does a standard error describe?|Sampling variability of an estimator|The spread of all individual responses|A fixed parameter’s value|Think about repeated samples.|Repeated estimates vary even when the underlying parameter stays fixed.
+tests|Which tests can compare a single coefficient with a specified null?|Wald test|Likelihood-ratio test|AIC as a null-test p-value|Residual histogram alone|Look for a null reference distribution.|Both tests can compare a restriction with a full fit under regularity conditions.
+z|Estimate 0.4 and standard error 0.16. Calculate signed Wald z against zero.|2.5|Use distance divided by uncertainty.|0.4/0.16 = 2.5.
+upper|Find the upper normal 95% endpoint for estimate 0.4 with standard error 0.15.|0.694|Add 1.96 standard errors.|0.4 + 1.96 × 0.15 = 0.694.
+ratio|Exponentiate a log rate ratio estimate of 0.4.|1.491825|Use the inverse log link.|exp(0.4) ≈ 1.492. The corresponding percentage increase is about 49%.
+coverage|What is the frequentist meaning of a 95% confidence procedure under its assumptions?|About 95% of repeated intervals cover the fixed parameter|95% of observations lie inside every interval|Every interval contains exactly 95% of fitted values|Imagine repeating the sampling procedure.|The coverage property applies to the procedure across repeated samples.
+@m11
+criteria|Which comparisons support meaningful likelihood-based information criteria?|Same observations|Compatible likelihood constants|Different response datasets without adjustment|Only matching variable names|Keep the statistical target fixed.|Different datasets or constants can change likelihood values for reasons unrelated to model quality.
+residual|Which residual divides observed minus fitted by the modelled standard deviation?|Pearson|Raw|The fitted value|Think about standardization.|Pearson residuals adjust for predicted variance, unlike raw differences.
+aic|Log likelihood −40 and four parameters. Calculate AIC.|88|Use −2ℓ + 2k.|80 + 8 = 88. A smaller value is preferred among comparable models.
+bic|With 100 observations, adding one coefficient gains two log-likelihood units. Compute new BIC minus old.|0.60517|Subtract twice the gain from log(100).|−4 + log(100) ≈ 0.605. The penalty exceeds the improvement.
+deviance|Saturated and fitted log likelihoods are −21 and −25. Find deviance.|8|Double the difference.|2 × (−21 + 25) = 8. Zero would indicate equal likelihoods.
+predict|Why reserve an untouched test sample?|To evaluate a final choice on fresh observations|To select every tuning value repeatedly|To force residuals to zero|Check which data guided selection.|Repeated use for selection can make the estimated test performance optimistic.
+@m12
+basis|What is a spline knot?|A location where polynomial pieces meet|A fitted response probability|The number of iterations|Look for boundaries between local pieces.|Continuity restrictions connect polynomial pieces at knots.
+controls|Which quantities influence the shape available to a fitted spline?|Basis functions|Penalty strength|The order of legends|The filename|Separate representation and regularization.|The basis supplies candidate shapes and the penalty discourages roughness.
+roughness|Coefficients are 1, 5, 5. Find the squared second difference.|16|Square the difference between successive slopes.|(5 − 2 × 5 + 1)² = 16.
+tie|Find λ where 12 + 2λ equals 8 + 10λ.|0.5|Collect the λ terms.|4 = 8λ gives λ = 0.5. Both candidate objectives then equal 13.
+scale|The slider displays log base 10 of λ as −2. Find λ.|0.01|Raise 10 to the displayed value.|10 to the power −2 equals 0.01. A negative log value still yields a positive penalty.
+trace|What does a decreasing trace of the smoother matrix indicate?|Lower effective degrees of freedom|More independent observations|Necessarily lower training error|Consider flexibility.|Stronger smoothing often reduces the trace, limiting how closely the fit can follow local noise.

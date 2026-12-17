@@ -30,8 +30,8 @@ series_lessons <- function(previous) {
       help=topics[1],help_package='VGAMextra',source=NA_integer_,lab='none',experiment=id,
       code=study_script(id),coverage='Interactive analysis',
       book_ref='Victor Miranda’s VGAMextra extends the VGAM framework to dependent observations.',
-      reading_links=c(setNames(urls,paste('VGAMextra',topics)),
-        'Forecasting: Principles and Practice · Time series features'='https://otexts.com/fpp3/graphics.html',
+      reading_links=c(setNames(urls,ifelse(topics=='notDocumentedYetVGAMextra','VGAMextra · Experimental functions',paste('VGAMextra',topics))),
+        'Forecasting: Principles and Practice · Time series graphics'='https://otexts.com/fpp3/graphics.html',
         'Forecasting: Principles and Practice · ARIMA models'='https://otexts.com/fpp3/arima.html'))
     previous <<- entries[[id]]
   }

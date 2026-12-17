@@ -269,9 +269,27 @@ reading_plan <- function() {
       'Engle–Granger estimation in VGAMextra'='Estimation and model interpretation'))
 }
 
+# These are reading suggestions, independent of the learner’s saved answers.
+study_routes <- list(
+  'Regression foundations'=c('r_basics','glm','gam_foundations','likelihood','vglm_framework','links','irls','constraints','design','inference','smooth','penalized','model_review'),
+  'Counts and excess zeros'=c('families','case_counts','zip','case_zeros','vfl','gaitd','flation'),
+  'Categorical responses'=c('categorical','factor_predictors','nominal','case_ordinal','ordinal_families','partial_po','smooth_ordinal'),
+  'Ecology and ordination'=c('case_ecology','reducedrank','rr_fit','cqo','cao'),
+  'Time series'=c('ts_start','ts_ar','ts_integrated','ts_var','ts_vol','ts_ecm'),
+  'Assessing a fitted model'=c('inference','boundary','software','validation','companions'))
+
 course_overview <- function(registry) {
   parts <- vapply(registry,'[[',character(1),'part')
-  tagList(prose('Choose a starting point. Each chapter lists earlier lessons and mathematical background under Prerequisites.'),
+  tagList(prose('New to regression? Begin with the foundations. For a specific application, choose a route and check Prerequisites in each chapter for the background you need.'),
+    lapply(names(study_routes),function(route){
+      ids <- study_routes[[route]]
+      tags$details(class='ex-section',tags$summary(route),tags$ol(lapply(ids,function(id){
+        n <- match(id,names(registry))
+        tags$li(tags$button(type='button',class='math-link',`data-chapter`=n,
+          paste(n,chapter_display_title(registry[[id]]),sep=' · ')))
+      })))
+    }),
+    h3('All course sections'),
     tags$ul(lapply(unique(parts[-1]),function(part){
       rows <- which(parts==part)
       tags$li(tags$button(type='button',class='math-link',`data-chapter`=rows[1],
@@ -281,7 +299,6 @@ course_overview <- function(registry) {
 
 # Short explanations immediately before notation that depends on an earlier idea.
 explain_steps <- function(registry) {
-  registry$orientation$sections[['Explore the course']] <- course_overview(registry)
   registry$orientation$sections[['Continue learning']] <- rich(
     prose('Begin with data preparation if you are new to R formulas. If you already know how to read a model formula, start with the linear model in Chapter 3.'),
     tags$button(type='button',class='btn btn-outline-primary',`data-chapter`=match('glm',names(registry)),'Open Chapter 3 · Linear models'))

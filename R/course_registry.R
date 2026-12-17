@@ -267,7 +267,7 @@ build_course_registry <- function(existing) {
     paste(readLines("www/examples/course/capture.R",warn=FALSE),collapse="\n"), "Why is an ordinary Poisson fit to observed positive counts inappropriate?", c("The sampling process excludes the zero class","Poisson probabilities never include zero","There are no count responses"), 1L, "The sampling process excludes the zero class. Equal catchability, independent encounter processes and population closure are strong assumptions. Heterogeneity can produce serious underestimation. Individual encounter histories require other capture–recapture models; this positive-count example does not cover all designs.", help="pospoisson")
   extra[["capture"]]$id <- "capture"
   extra[["capture"]]$part <- "V · Distribution applications"
-  extra[["capture"]]$book_ref <- "Book chs. 17–18"
+  extra[["capture"]]$book_ref <- "Book ch. 17 · Positive counts and conditional sampling"
   extra[["capture"]]$source <- NA_integer_
   extra[["capture"]]$slide_pages <- NULL
   extra[["capture"]]$lab <- "none"
@@ -282,7 +282,7 @@ build_course_registry <- function(existing) {
     paste(readLines("www/examples/course/validation.R",warn=FALSE),collapse="\n"), "What makes a test-set score a validation measure?", c("Those observations were excluded from fitting and selection","It is computed on the training rows","It is always larger than zero"), 1L, "Those observations were excluded from fitting and selection. A single small split has substantial uncertainty. Dependent observations require grouped or time-respecting splits. Do not compare AIC across different response transformations, incompatible likelihood constants or different observation sets without adjustment.", help="negbinomial")
   extra[["validation"]]$id <- "validation"
   extra[["validation"]]$part <- "VIII · Modelling practice and reference"
-  extra[["validation"]]$book_ref <- "Book §§3.7, 9.3"
+  extra[["validation"]]$book_ref <- "Book §§3.7 and 9.3 · Residual diagnostics and information criteria"
   extra[["validation"]]$source <- NA_integer_
   extra[["validation"]]$slide_pages <- NULL
   extra[["validation"]]$lab <- "none"

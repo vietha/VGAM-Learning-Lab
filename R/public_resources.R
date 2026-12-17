@@ -157,17 +157,45 @@ references_ui <- function(chapters,workshop) {
   )
 }
 
+# Keep paper metadata in journal_papers, shared with the resource index.
+chapter_papers <- list(
+  smooth=c('gam_foundations','smooth','penalized','model_review','case_ecology'),
+  categorical=c('nominal','case_ordinal'),
+  reducedrank=c('reducedrank','rr_fit'),rcim='rcim',cqo='cqo',cao='cao',
+  case_counts=c('families','case_counts','case_zeros','vglm_framework','validation'),
+  capture='capture',vfl='vfl',gaitd=c('gaitd','flation'),drr=c('drr','gaitd'),
+  boundary=c('boundary','inference'))
+
+chapter_sources <- function(x) {
+  pkg <- if(is.null(x$help_package))'VGAM' else x$help_package
+  links <- setNames(chapter_help_url(x),paste(pkg,'·',x$help))
+  if(grepl('Book|Yee [(]2015',x$book_ref))
+    links <- c(links,'Yee (2015) · Book contents and section numbers'='https://www.stat.auckland.ac.nz/~yee/VGLAM/toc.pdf')
+  for(key in names(chapter_papers))if(x$id %in% chapter_papers[[key]]){
+    ref <- journal_papers[[key]]
+    links <- c(links,setNames(paste0('https://doi.org/',ref[5]),paste(ref[2],ref[3])))
+  }
+  extra <- switch(x$id,
+    r_basics=c('R · Model matrices'='https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.matrix.html'),
+    glm=c('R · Generalized linear models'='https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html'),
+    flation=c('VGAM release notes · Availability of zfpoisson()'='https://cran.r-project.org/web/packages/VGAM/NEWS'),
+    software=c('VGAM release notes'='https://cran.r-project.org/web/packages/VGAM/NEWS'),
+    companions=c('VGAMdata'='https://cran.r-project.org/package=VGAMdata','VGAMextra'='https://cran.r-project.org/package=VGAMextra','svyVGAM'='https://cran.r-project.org/package=svyVGAM'))
+  links <- c(links,x$reading_links,extra,
+    setNames(paste0('https://cran.r-project.org/web/packages/',pkg,'/refman/',pkg,'.html'),paste(pkg,'reference manual')))
+  links[!duplicated(links)]
+}
+
 chapter_reading_ui <- function(x,workshop) {
-  shiny::tagList(shiny::h2('Further Reading'),shiny::p(x$book_ref),
+  links <- chapter_sources(x)
+  shiny::tagList(shiny::h2('Further reading'),shiny::p(x$book_ref),
     if(x$id %in% names(applied_studies)){
       s <- applied_studies[[x$id]]
-      shiny::p(resource_link(s$paper,paste0('https://doi.org/',s$doi)),' · ',
-        study_button(x$id))
+      shiny::p(resource_link(s$paper,paste0('https://doi.org/',s$doi)),' · ',study_button(x$id))
     },
     workshop_citation(x$source,x$slide_pages,workshop),
-    if(length(x$reading_links))shiny::tags$ul(lapply(names(x$reading_links),function(label)shiny::tags$li(shiny::a(label,href=x$reading_links[[label]],target='_blank',rel='noopener')))),
-    shiny::p(shiny::a('Package documentation ↗',href=chapter_help_url(x),target='_blank',rel='noopener')),
-    shiny::p(shiny::a('VGAM reference manual ↗',href='https://cran.r-project.org/web/packages/VGAM/refman/VGAM.html',target='_blank',rel='noopener')))
+    shiny::tags$ul(class='chapter-sources',lapply(seq_along(links),function(i)
+      shiny::tags$li(resource_link(names(links)[i],links[i])))))
 }
 
 # The examples use public teaching data or stated probabilities, independently of the papers.

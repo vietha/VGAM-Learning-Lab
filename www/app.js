@@ -285,8 +285,15 @@ document.addEventListener('click', event => {
   if (!jump) return;
   const heading = document.getElementById(jump.dataset.lessonTarget);
   if (!heading) return;
-  heading.focus({preventScroll:true});
-  heading.scrollIntoView({block:'start',behavior:'instant'});
+  const reveal = () => {
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start',behavior:'instant'});
+  };
+  const theory = findStudyTab('theory');
+  if (theory && heading.closest('.tab-pane:not(.active)')) {
+    $(theory).one('shown.bs.tab', reveal);
+    theory.click();
+  } else reveal();
 });
 
 // Rank local lesson matches without sending each keystroke to Shiny.

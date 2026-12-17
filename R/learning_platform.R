@@ -63,14 +63,15 @@ study_lab_ui <- function(id, experiment) {
   temporal <- experiment %in% names(series_specs())
   categorical <- experiment %in% c('ordinal_families','partial_po','smooth_ordinal','nominal')
   shiny::div(class='lab-card',shiny::h2('Fit the model'),
-    shiny::p('Change the controls and select Run analysis. Inspect the predictions, coefficients and diagnostics below; download the reproducible R script below.'),
+    shiny::p(if(is.null(spec))'Select Run analysis, then change Visualization to inspect the same fit from different angles.'
+      else paste0('Run the analysis with the initial setting. Record one result, change “',spec$label,'” and run again. Changing Visualization alone keeps the fit fixed.')),
     if(!is.null(spec))shiny::selectInput(ns('setting'),spec$label,spec$choices,selected=spec$default),
     shiny::actionButton(ns('run'),'Run analysis',class='btn-primary'),
     shiny::uiOutput(ns('status')),
     shiny::uiOutput(ns('profile_controls')),shiny::uiOutput(ns('analysis_note')),
     shiny::selectInput(ns('view'),'Visualization',if(temporal)series_views(experiment) else if(categorical)c('Category probabilities'='probability',if(experiment!='nominal')c('Cumulative probabilities'='cumulative'),'Linked predictors'='link','Observed and fitted proportions'='fitted','Proportion residuals'='residual') else c('Observed and fitted'='fitted','Response residuals'='residual','Response curves / gradient'='curve')),
     shiny::plotOutput(ns('plot'),height='420px'),
-    shiny::p(class='figure-caption',if(temporal)'Each step is one observation in time order. Residual plots use the first response and standardize by the fitted conditional standard deviation for the volatility model.' else if(categorical)'Category curves are point predictions. Cumulative curves accumulate category probabilities in the stated order. Linked predictors have family-specific meanings; no confidence bands are implied. Grouped residuals compare observed proportions with fitted probabilities.' else 'Observed/fitted plots assess training fit. Response residuals are observed minus fitted family summaries; they are not standardized or deviance residuals. Gradient curves connect fitted values at sampled sites.'),
+    shiny::textOutput(ns('plot_guide'),container=function(...)shiny::p(class='figure-caption',...)),
     if(!temporal)study_dataset_ui(experiment),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('metrics'))),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('parameters'))),
@@ -106,6 +107,10 @@ study_lab_server <- function(id,current) shiny::moduleServer(id,function(input,o
   output$profile_controls<-shiny::renderUI({r<-valid();if(!is.null(r$profiles))shiny::selectInput(session$ns('profile'),'Prediction profile',choices=names(r$profiles),selected=names(r$profiles)[1])})
   output$analysis_note<-shiny::renderUI({r<-valid();if(!is.null(r$link_label))shiny::div(class='callout',shiny::strong('Linked predictors: '),r$link_label,shiny::p('Read coefficient signs against this definition. Inspect constraints to identify shared effects.'))})
   output$constraints<-shiny::renderPrint({r<-valid();tryCatch(print(constraints(r$fit)),error=function(e)cat('This explicit optimizer does not use a VGAM constraint object.'))})
+  output$plot_guide <- shiny::renderText({
+    shiny::req(input$view)
+    study_plot_guide(valid(),input$view)
+  })
   output$plot<-shiny::renderPlot({
     r<-valid();shiny::req(input$view);y<-as.matrix(r$observed);p<-as.matrix(r$predicted)
     if(!is.null(r$draw))return(r$draw(r,input$view))

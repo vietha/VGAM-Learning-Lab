@@ -16,6 +16,7 @@ source('R/learning_platform.R', local=TRUE)
 source('R/model_search.R',local=TRUE)
 source('R/editorial.R', local=TRUE)
 source('R/chapter_layout.R', local=TRUE)
+source('R/explore_guides.R', local=TRUE)
 source('R/teaching_visuals.R', local=TRUE)
 source('R/reproduced_figures.R', local=TRUE)
 source('R/gaitd_lesson.R', local=TRUE)
@@ -147,7 +148,10 @@ server <- function(input, output, session) {
     if(chapter()==finder_id) return(model_finder_ui())
     x <- current()
     content <- chapter_content(x)
-    theory_ui <- if(x$id!='boundary') div(id='theory',theory_steps_ui(x,content$theory))
+    guide <- explore_guides[[x$id]]
+    theory_ui <- if(x$id!='boundary') div(id='theory',theory_steps_ui(x,content$theory),
+      if(!is.null(guide))tags$button(type='button',class='btn btn-primary',`data-study-tab`='explore','Try the experiment →')
+      else if('application' %in% chapter_tab_spec(x))tags$button(type='button',class='btn btn-primary',`data-study-tab`='application','Open application →'))
     explore_ui <- tagList(if(!is.null(x$application))case_study_ui(x),
       if(!is.null(x$experiment))study_lab_ui('course_lab',x$experiment),
       if(chapter_key()=='categorical')categorical_probability_ui('cat_prob'),
@@ -160,7 +164,7 @@ server <- function(input, output, session) {
         sliderInput('linked_x','Covariate x',-1,1,0,step=.1),div(class='lab-controls',numericInput('link_a0','Predictor 1 · intercept',-1,min=-2,max=2,step=.1),numericInput('link_a1','Predictor 1 · slope',-2,min=-2,max=2,step=.1),numericInput('link_b0','Predictor 2 · intercept',1,min=-2,max=2,step=.1),numericInput('link_b1','Predictor 2 · slope',2,min=-2,max=2,step=.1)),
         uiOutput('linked_steps'),tags$details(tags$summary('R calculation for these controls'),r_example_block(textOutput('linked_code',inline=TRUE)))),
       if(lab_kind()!='none' && chapter_key()!='gaitd')div(id='experiment',class='lab-card',div(class='lab-heading',span(class='lab-icon','↗'),div(span(class='eyebrow','THE INTERACTIVE LAB'),h2(if(lab_kind()=='likelihood')'Locate the likelihood maximum' else if(lab_kind()=='irls')'Inspect the IRLS iterations' else if(chapter_key()=='smooth')'Let the relationship bend' else if(chapter_key()=='boundary')'Watch the Wald statistic turn' else if(chapter_key()=='vfl')'Mean and variance, side by side' else if(lab_kind() %in% c('gaitd','flation'))'Reshape a count distribution' else 'One dataset. Two ways to model it.'))),
-        p(class='muted',if(lab_kind()=='likelihood')'Four fixed observations: 1, 3, 2 and 6. Change the candidate rate.' else if(lab_kind()=='irls')'The same Poisson dataset is reused at every iteration; compare the working algorithm with glm().' else if(chapter_key()=='smooth')'Compare a straight Poisson GLM with a VGAM smooth on the same simulated data.' else if(chapter_key()=='boundary')'Move the sample size to explore an intercept-only binomial model.' else if(chapter_key()=='vfl')'An NB2 probability experiment to prepare for VFL models.' else if(lab_kind() %in% c('gaitd','flation'))'These are theoretical probability curves, not estimated models.' else 'Simulated ZIP data, fitted live with glm() and vglm().'),
+        p(class='muted',if(lab_kind()=='likelihood')'Four fixed observations: 1, 3, 2 and 6. Change the candidate rate.' else if(lab_kind()=='irls')'Each step updates the intercept and slope using the same Poisson counts. The dot marks the selected step.' else if(chapter_key()=='smooth')'Compare 2, 4 and 8 degrees of freedom on the same simulated counts. Where does the smooth follow the dotted generating mean more closely than the Poisson GLM? Where does it start to follow noise?' else if(chapter_key()=='boundary')'Move the sample size to explore an intercept-only binomial model.' else if(chapter_key()=='vfl')'Hold the mean at 4 and reduce NB2 size from 2 to 1. Watch the zero probability. Switch to Mean–variance relationships and vary δ to see how a constant variance-to-mean ratio differs from constant size.' else if(lab_kind() %in% c('gaitd','flation'))'Hold the parent rate at 3. Start at δ = 0, then try 0.5 and −0.5. Compare the probability at zero with the parent distribution and look for compensating changes at positive counts.' else 'Hold the slope and sample size fixed. Compare structural-zero probabilities of 0.1 and 0.5. Check the observed zero percentage and which model has the lower AIC within each sample. Similar mean curves can hide different probabilities of zero.'),
         if(lab_kind()=='zip')tagList(div(class='lab-controls',sliderInput('pi','Structural-zero probability π',min=0.05,max=0.7,value=0.3,step=0.05),sliderInput('slope','Log-rate slope β₁',min=-1.5,max=1.5,value=0.8,step=0.1),selectInput('n','Observations',choices=c(200,600,1500),selected=600)),actionButton('resample','Generate another sample',class='btn-sm')),
         if(lab_kind()=='likelihood')sliderInput('likelihood_rate','Candidate Poisson rate λ',.2,8,3,step=.1),
         if(lab_kind()=='irls')sliderInput('irls_iteration','Inspect iteration',0,8,1,step=1),
@@ -172,7 +176,7 @@ server <- function(input, output, session) {
         plotOutput('lab_plot',height='370px'),if(lab_kind()=='irls')div(class='table-wrap',tableOutput('irls_table')),uiOutput('lab_numbers'),uiOutput('lab_warning'),
         if(lab_kind()=='zip')tags$details(tags$summary('Inspect the fitted coefficients and constraints'),verbatimTextOutput('model_output'))),
       if(chapter_key()=='gaitd')div(class='callout',strong('Explore the full distribution toolkit'),p('Continue through Thomas’s six examples, then return here to connect probability shapes to regression and inference.'),a('Open Thomas’s GAITD demo ↗',href='https://frigau-gaitd.share.connect.posit.cloud/',target='_blank',rel='noopener')),
-      if(lab_kind()=='none' && is.null(x$application) && is.null(x$experiment) && chapter_key()!='links')core_explore_ui(x$id))
+      if(!is.null(guide) && lab_kind()=='none' && !x$id %in% c('links','categorical'))core_explore_ui(x$id))
     examples_ui <- tagList(
       div(id='code',class='download-row',downloadButton('download_code',
         if(lab_kind()=='zip')'Chapter example · R script' else 'Download R script',class='btn-sm')),
@@ -198,7 +202,7 @@ server <- function(input, output, session) {
         else bslib::navset_tab(id='study_tabs',selected='theory',
           bslib::nav_panel('Theory',value='theory',theory_ui),
           if('application' %in% chapter_tab_spec(x))bslib::nav_panel('Application',value='application',chapter_application_ui(x,explore_ui,content$application,if(!is.null(x$experiment)||!is.null(x$application))examples_ui else application_code_panel(examples_ui)))
-          else if('explore' %in% chapter_tab_spec(x))bslib::nav_panel('Explore',value='explore',explore_ui,application_code_panel(examples_ui)),
+          else if('explore' %in% chapter_tab_spec(x))bslib::nav_panel('Explore',value='explore',explore_intro(guide),explore_ui,explore_review(x,guide),application_code_panel(examples_ui)),
           bslib::nav_panel('Exercises',value='practice',
             if(!any(c('application','explore') %in% chapter_tab_spec(x)))application_code_panel(examples_ui),practice_ui),
           bslib::nav_panel('References',value='reading',reading_ui))),

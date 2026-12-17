@@ -408,3 +408,11 @@ body:has(#math-library[open]) {overflow:hidden}
 .ex-btn[data-ex-action=theory],.ex-btn[data-ex-action=hint] {border-color:transparent}
 .ex-btn[data-ex-action=theory] {color:var(--muted)}
 .ex-btn[data-ex-action=retry],.ex-success .ex-btn:last-child {background:var(--green);color:white}
+.explore-guide {border-left:4px solid var(--green);padding:16px 20px;background:var(--accent-panel);border-radius:0 10px 10px 0;margin:24px 0}
+.explore-guide h2 {margin:0 0 12px;font-size:1.2em;line-height:1.35}
+.explore-guide ol {margin:0;padding-left:1.4em}
+.explore-guide li+li {margin-top:8px}
+.explore-guide li::marker,.explore-review summary {font-weight:650;color:var(--green)}
+.explore-review {margin:16px 0 8px;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.explore-review summary {cursor:pointer}
+.explore-review p {margin:12px 0 0}

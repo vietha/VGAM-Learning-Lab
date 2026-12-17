@@ -1,5 +1,6 @@
 # Every section has exactly one home; code and fitted analysis each render once.
 source('app.R')
+stopifnot(setequal(names(explore_guides),names(Filter(function(x)'explore' %in% chapter_tab_spec(x),course_registry))))
 for(x in chapters){
   stopifnot(is.character(x$introduction),nchar(x$introduction)>100)
   content<-chapter_content(x)
@@ -24,6 +25,18 @@ x<-course_registry$nominal;parts<-chapter_content(x)
 stopifnot(all(c('Model and assumptions','Mathematical formulation','Numerical example') %in% names(parts$theory)),
   setequal(names(parts$application),c('Application and interpretation','Diagnostics and limitations')))
 shiny::testServer(server,{
+  for(id in names(explore_guides)){
+    session$setInputs(chapter=chapter_index(id))
+    guide <- explore_guides[[id]]
+    doc <- xml2::read_html(output$page$html)
+    panel <- xml2::xml_find_first(doc,'//div[@data-value="explore"]')
+    anchor <- xml2::xml_attr(xml2::xml_find_first(panel,'.//button[@data-lesson-target]'),'data-lesson-target')
+    stopifnot(length(xml2::xml_find_all(panel,'.//section[@class="explore-guide"]//li'))==2,
+      grepl(guide$interpretation,xml2::xml_text(panel),fixed=TRUE),
+      identical(anchor,paste0('lesson-',id,'-',guide$stage)),
+      anchor %in% xml2::xml_attr(xml2::xml_find_all(doc,'//div[@id="theory"]//h2'),'id'),
+      !grepl('Open R example',xml2::xml_text(panel)))
+  }
   session$setInputs(chapter=chapter_index('nominal'))
   html<-output$page$html
   positions<-vapply(c('class="chapter-introduction"','WHAT YOU’LL LEARN','class="source-context"'),function(text)regexpr(text,html,fixed=TRUE)[1],integer(1))
@@ -50,7 +63,10 @@ shiny::testServer(study_lab_server,args=list(current=shiny::reactive(course_regi
   stopifnot(identical(output$code,study_script('partial_po','partial')))
   session$setInputs(setting='nonparallel')
   stopifnot(identical(output$code,study_script('partial_po','nonparallel')))
-  session$setInputs(run=1)
+  session$setInputs(run=1,view='probability')
+  stopifnot(grepl('sum to one',output$plot_guide))
+  session$setInputs(view='residual')
+  stopifnot(grepl('raw differences',output$plot_guide))
   stopifnot(identical(output$code,valid()$code))
 })
 cat('Chapter content is partitioned once; application and code controls passed.\n')

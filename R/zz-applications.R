@@ -119,7 +119,11 @@ chapters[[1]]$sections[['Explore the course']]<-rich(shiny::div(class='table-wra
 case_study_ui <- function(x) {
   cfg<-x$application
   shiny::div(id='experiment',class='lab-card',shiny::span(class='eyebrow','WORKED APPLICATION · REAL PACKAGE DATA'),shiny::h2('Inspect the data and fit the model'),
-    shiny::p(shiny::strong(cfg$dataset),' is distributed with VGAM. Explore the data below, fit competing models and compare their predictions.'),
+    shiny::p(shiny::strong(cfg$dataset),' is distributed with VGAM. ',switch(cfg$kind,
+      counts='Compare Poisson with NB. Switch to square-root frequency differences and look for runs of bars above zero, where the model predicts too few observations.',
+      zeros='Compare the observed and expected zero frequencies under Poisson, NB and ZIP. Check positive counts too. Which model captures both the spike and the tail?',
+      ordinal='Hold exposure at 30 years and switch models. Compare the category probabilities, then increase exposure to 40 years. Which categories gain probability?',
+      ecology='Keep the species fixed and compare 2 and 5 degrees of freedom. Look for changes in curve shape near the edges, where observations may be sparse.')),
     shiny::p(shiny::a('Dataset documentation ↗',href=paste0('https://search.r-project.org/CRAN/refmans/VGAM/html/',cfg$dataset,'.html'),target='_blank',rel='noopener')),
     shiny::div(class='table-wrap',shiny::tags$table(class='learning-table',shiny::tags$thead(shiny::tags$tr(shiny::tags$th('Variable'),shiny::tags$th('Meaning'))),shiny::tags$tbody(lapply(names(cfg$dictionary),function(nm)shiny::tags$tr(shiny::tags$td(shiny::tags$code(nm)),shiny::tags$td(cfg$dictionary[[nm]])))))),
     shiny::tags$details(shiny::tags$summary('Preview the original dataset'),shiny::div(class='table-wrap',shiny::tableOutput('case_preview'))),

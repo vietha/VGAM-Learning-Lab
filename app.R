@@ -144,7 +144,7 @@ server <- function(input, output, session) {
     if(chapter()>length(chapters))return(NULL)
     if(chapter_key()=='orientation'){
       links <- c(theory='Introduction','regression-questions'='Three questions','model-map'='Modelling map',
-        scope='Course scope',audience='Who this is for',outcomes='Learning outcomes',
+        capacity='Worked example',scope='Course scope',audience='Who this is for',outcomes='Learning outcomes',
         guide='Using the course',routes='Reading paths',check='Optional questions')
       return(tagList(lapply(names(links),function(id)a(links[[id]],href=paste0('#',id)))))
     }

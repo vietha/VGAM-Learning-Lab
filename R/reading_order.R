@@ -5,7 +5,7 @@ reading_plan <- function() {
     list(prior=prior, goals=goals, stages=list(...))
   }
   list(
-    orientation=route(character(),c('Explain why the average alone cannot predict the risk of running out of beds','Trace how five regression models handle different outcomes, changing spread and curved effects'),
+    orientation=route(character(),c('Explain how predictors can change the mean, variability and probability of extreme outcomes','Trace how five regression models handle different outcomes, changing spread and curved effects'),
       'Three choices in regression'='A richer view of regression',
       'From observations to predictions'=c('context','worked','example'),
       'A path through the course'=c('Who this course is for','Learn by changing one thing at a time','Explore the course','Continue learning')),

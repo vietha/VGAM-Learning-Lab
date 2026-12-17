@@ -281,7 +281,7 @@ build_course_registry <- function(existing) {
       "Diagnostics and limitations" = prose("A single small split has substantial uncertainty. Dependent observations require grouped or time-respecting splits. Do not compare AIC across different response transformations, incompatible likelihood constants or different observation sets without adjustment.")),
     paste(readLines("www/examples/course/validation.R",warn=FALSE),collapse="\n"), "What makes a test-set score a validation measure?", c("Those observations were excluded from fitting and selection","It is computed on the training rows","It is always larger than zero"), 1L, "Those observations were excluded from fitting and selection. A single small split has substantial uncertainty. Dependent observations require grouped or time-respecting splits. Do not compare AIC across different response transformations, incompatible likelihood constants or different observation sets without adjustment.", help="negbinomial")
   extra[["validation"]]$id <- "validation"
-  extra[["validation"]]$part <- "VII · Modelling practice and reference"
+  extra[["validation"]]$part <- "VIII · Modelling practice and reference"
   extra[["validation"]]$book_ref <- "Book §§3.7, 9.3"
   extra[["validation"]]$source <- NA_integer_
   extra[["validation"]]$slide_pages <- NULL
@@ -296,7 +296,7 @@ build_course_registry <- function(existing) {
       "Diagnostics and limitations" = prose("Companion packages have their own families, supported methods and inferential assumptions. Complex survey designs, time-series dependence and additional distributional structures require the corresponding package documentation and diagnostics.")),
     "library(VGAM)\nhelp(\"VGAM-package\", package = \"VGAM\")\n", "Why identify a companion package explicitly?", c("Its functions and assumptions may differ from core VGAM","All companion functions are core VGAM functions","Version information is unnecessary"), 1L, "Its functions and assumptions may differ from core VGAM. Companion packages have their own families, supported methods and inferential assumptions. Complex survey designs, time-series dependence and additional distributional structures require the corresponding package documentation and diagnostics.", help="VGAM-package")
   extra[["companions"]]$id <- "companions"
-  extra[["companions"]]$part <- "VII · Modelling practice and reference"
+  extra[["companions"]]$part <- "VIII · Modelling practice and reference"
   extra[["companions"]]$book_ref <- "VGAM package overview"
   extra[["companions"]]$source <- NA_integer_
   extra[["companions"]]$slide_pages <- NULL
@@ -344,7 +344,7 @@ build_course_registry <- function(existing) {
     if (x$id %in% c("links", "irls", "constraints", "design", "inference")) x$part <- "II · Vector generalized linear models"
     if (x$id == "smooth") x$part <- "III · Vector generalized additive models"
     if (x$id == "reducedrank") x$part <- "IV · Reduced rank and ordination"
-    if (x$id == "software") x$part <- "VII · Modelling practice and reference"
+    if (x$id == "software") x$part <- "VIII · Modelling practice and reference"
     if(x$id %in% c("nominal","case_ordinal"))x$part <- "V · Categorical data analysis"
     x$prerequisite_ids <- if (i > 1) order[max(1, i-1)] else character()
     x$prerequisites <- if (i > 1) registry[[i-1]]$title else "Basic arithmetic; R essentials are introduced next"

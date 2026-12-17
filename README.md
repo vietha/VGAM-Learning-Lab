@@ -61,8 +61,8 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 | Analyse categorical data | 28–34 | Compare nominal and ordinal models and examine the proportional odds assumption. |
 | Study tails, censoring or incomplete counts | 35–41 | Fit quantiles, analyse event times or estimate population size from positive counts. |
 | Investigate unusual counts and inference | 42–45 | Explore dispersion, spikes in reported sleep hours and the behaviour of Wald tests near parameter boundaries. |
-| Assess a model | 46–48 | Find package functions, check predictions on held-out observations and explore companion packages. |
-| Work with time series | 49–54 | Use VGAMextra to study lagged effects, multiple series, changing volatility and long-run relationships. |
+| Work with time series | 46–51 | Use VGAMextra to study lagged effects, multiple series, changing volatility and long-run relationships. |
+| Modelling practice and reference | 52–54 | Find package functions, check predictions on held-out observations and explore companion packages. |
 
 <details>
 <summary>View all 54 chapter titles</summary>
@@ -112,15 +112,15 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 43. Generally Altered, Inflated, Truncated and Deflated Regression
 44. Generally-Flated Regression
 45. Parameter Space Inference
-46. The VGAM Package
-47. Model Assessment and Predictive Validation
-48. Companion Packages and Further Study
-49. Foundations of Time Series Analysis
-50. Autoregressive and Moving Average Models
-51. Integrated Time Series and ARIMAX Models
-52. Vector Autoregressive Models
-53. Conditional Volatility and Heavy-Tailed Errors
-54. Cointegration and Error Correction Models
+46. Foundations of Time Series Analysis
+47. Autoregressive and Moving Average Models
+48. Integrated Time Series and ARIMAX Models
+49. Vector Autoregressive Models
+50. Conditional Volatility and Heavy-Tailed Errors
+51. Cointegration and Error Correction Models
+52. The VGAM Package
+53. Model Assessment and Predictive Validation
+54. Companion Packages and Further Study
 
 </details>
 

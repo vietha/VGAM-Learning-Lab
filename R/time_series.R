@@ -17,7 +17,7 @@ series_lessons <- function(previous) {
                      example,application,limits,exercise,solution,question,choices,answer,reason,topics) {
     urls <- paste0('https://search.r-project.org/CRAN/refmans/VGAMextra/html/',topics,'.html')
     entries[[id]] <<- list(id=id,title=title,subtitle=subtitle,introduction=intro,
-      part='VIII · Time Series Analysis with VGAMextra',time='45–60 min',terms=terms,
+      part='VII · Time Series Analysis with VGAMextra',time='45–60 min',terms=terms,
       prerequisites=if(id=='ts_start')'Basic regression, averages and reading a scatterplot' else previous$title,prerequisite_ids=if(id=='ts_start')'glm' else previous$id,objectives=goals,
       sections=c(series_background(id),setNames(list(rich(prose(concept),math_block(equation),prose(interpretation))),heading),
         list('Numerical example'=prose(example),

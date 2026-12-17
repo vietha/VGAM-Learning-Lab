@@ -458,7 +458,13 @@ body:has(#math-library[open]) {overflow:hidden}
   #intro_model .radio span span {font-size:14px}
   .workflow-step summary {padding:12px;gap:8px}
 }
-#map-fits,#map_model-label {scroll-margin-top:150px}
+#map_lines {margin:12px 0 4px}
+#map_lines .shiny-options-group {display:flex;flex-wrap:wrap;gap:8px}
+#map_lines .checkbox-inline {display:flex;align-items:center;cursor:pointer;padding:8px 10px;margin:0;border:1px solid var(--line);border-radius:8px}
+#map_lines input {position:static;margin:0 6px 0 0;accent-color:var(--green)}
+#map_lines label:has(input:not(:checked)) {color:var(--muted);text-decoration:line-through}
+.curve-key {display:inline-block;width:1em;height:4px;margin:0 5px 4px 0}
+#map_reading {margin-top:1em}
 
 .skip-reading {position:fixed;top:8px;left:8px;padding:12px 16px;background:var(--paper);color:var(--green);border:2px solid currentColor;z-index:5000;transform:translateY(-150%)}
 .skip-reading:focus {transform:none}
@@ -498,4 +504,21 @@ body:has(#math-library[open]) {overflow:hidden}
 @media(max-width:560px) {
   .capacity-row {grid-template-columns:1fr auto;gap:.2em}
   .capacity-track {grid-row:2;grid-column:1/-1}
+}
+
+.cap-scroll {position:relative;overflow-x:auto;margin:1em 0 .6em;border:1px solid var(--line);border-radius:10px}
+.cap-scroll:focus-visible {outline:2px solid var(--green)}
+.cap-table {width:100%;border-spacing:0;border-collapse:separate;font-size:.9em;line-height:1.35}
+.cap-table :is(th,td) {padding:10px 6px;text-align:center;border-bottom:1px solid var(--line);overflow-wrap:normal}
+.cap-table th:first-child:not(.cap-group) {position:sticky;left:0;background:var(--paper);text-align:left;z-index:1;min-width:9em;padding-left:12px;font-weight:500}
+.cap-table thead th {background:var(--panel);padding:12px 8px}
+.cap-table .cap-group {background:var(--accent-panel);color:var(--green);text-align:left;padding:10px 12px}
+.cap-table .cap-options td {color:var(--green);font-weight:700}
+.cap-table .cap-fits td {font-weight:500}
+.cap-table thead th:first-child:not(.cap-group) {background:var(--panel);font-weight:700}
+.dispersion-example {margin:1em 0}
+.dispersion-example[open] > summary {margin-bottom:1em}
+@media(max-width:600px){
+  .cap-table th:first-child:not(.cap-group) {min-width:8em;max-width:8em;overflow-wrap:anywhere}
+  .dispersion-example .equation-block {padding:5px}
 }

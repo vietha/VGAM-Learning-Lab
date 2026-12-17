@@ -34,7 +34,7 @@ The app opens in your browser. Keep R running while you work. Press **Esc** in R
 
 ## Compare five regression models
 
-Open **Chapter 14 · Comparing LM, GLM, GAM, VGLM and VGAM** at the end of Part III. Select a model in the diagram to compare its fitted mean, spread and tail probability with a related model. At 85°C, compare the GAM and VGAM. Their mean moisture predictions nearly coincide, yet they give different probabilities of exceeding 4%.
+Open **Chapter 14 · Comparing LM, GLM, GAM, VGLM and VGAM** at the end of Part III. Theory compares the five frameworks in a table and derives how the link, smooth effects and spread influence predictions. Application walks through the R code and lets you toggle each model in the plot legend. At 85°C, compare the GAM and VGAM. Their mean moisture predictions nearly coincide, yet they give different probabilities of exceeding 4%.
 
 The [standalone R script](www/examples/five-models.R) fits all five models to the same simulated batches. Chapter 6 also explores bounded fractions with beta regression, and Chapter 8 works through the score and information for two predictors.
 

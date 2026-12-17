@@ -6,6 +6,7 @@ d$temperature <- 80 + 10 * d$x
 d$y <- rnorm(nrow(d), mean = exp(1.4 - .35*d$x + .12*d$x^2),
              sd = exp(-.9 + .6*d$x + .3*d$x^2))
 
+# ---- Fit
 # Gaussian models. Only the mean varies in the first three.
 models <- list(
   LM = lm(y ~ x, data = d),
@@ -15,6 +16,7 @@ models <- list(
   VGAM = vgam(y ~ s(x, df = 4), uninormal(lmean = "loglink", zero = NULL), data = d)
 )
 
+# ---- Predict
 grid <- data.frame(temperature = seq(70, 90, by = .25))
 grid$x <- (grid$temperature - 80) / 10
 curves <- lapply(names(models), function(name) {
@@ -27,12 +29,24 @@ curves <- lapply(names(models), function(name) {
 })
 names(curves) <- names(models)
 
+# ---- Results
 # Change this temperature to any grid point to reproduce the table.
 temperature <- 85
 at <- which(grid$temperature == temperature)
-if (identical(environment(), globalenv())) print(do.call(rbind, lapply(curves, function(z) z[at, ])))
+results <- do.call(rbind, lapply(curves, function(z) z[at, ]))
+if (identical(environment(), globalenv())) print(round(results, 4))
+
+# ---- Plot
 if (interactive() && identical(environment(), globalenv())) {
-  plot(y ~ temperature, data = d, col = "grey75", pch = 16)
-  for (j in seq_along(curves)) lines(grid$temperature, curves[[j]]$mean, col = j, lwd = 2)
-  legend("topright", names(curves), col = seq_along(curves), lty = 1, lwd = 2)
+  old_par <- par(mfrow = c(1, 3))
+  for (quantity in c("mean", "sd", "above4")) {
+    values <- sapply(curves, function(z) z[[quantity]])
+    label <- switch(quantity, mean = "Mean moisture (%)",
+                    sd = "SD (percentage points)", above4 = "Probability above 4%")
+    matplot(grid$temperature, values, type = "l", lwd = 2,
+            xlab = "Temperature (C)", ylab = label)
+    abline(v = temperature, lty = 3)
+    legend("topright", names(curves), col = 1:5, lty = 1:5, lwd = 2, cex = .7)
+  }
+  par(old_par)
 }

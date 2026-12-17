@@ -1,7 +1,7 @@
 # Give each piece of chapter content one home; tabs represent different learner tasks.
 chapter_content <- function(x) {
   names_all<-names(x$sections)
-  application<-character();practice<-grep('Practice the reasoning',names_all,value=TRUE)
+  application<-as.character(x$worked_sections);practice<-grep('Practice the reasoning',names_all,value=TRUE)
   if(!is.null(x$experiment))application<-intersect(c('Application and interpretation','Diagnostics and limitations'),names_all)
   legacy_theory<-switch(x$id,
     case_counts='3 · Specify and fit two complete distributions',
@@ -13,8 +13,7 @@ chapter_content <- function(x) {
        application=x$sections[application],practice=x$sections[practice])
 }
 chapter_tab_spec <- function(x) {
-  if(x$id=="model_review")return(c(Summary="theory",Exercises="practice",References="reading"))
-  fitted<-!is.null(x$experiment)||!is.null(x$application)||x$lab %in% c('zip','smooth')
+  fitted<-length(x$worked_sections)>0||!is.null(x$experiment)||!is.null(x$application)||x$lab %in% c('zip','smooth')
   explorer<-x$lab!='none'||x$id %in% c('glm','links','constraints','design','inference','reducedrank','software','families','categorical')
   c('Theory'='theory',if(fitted)c('Application'='application') else if(explorer)c('Explore'='explore'),
     'Exercises'='practice','References'='reading')

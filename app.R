@@ -118,7 +118,7 @@ server <- function(input, output, session) {
   math_server(input,output)
   nb_predictors_server(input,output)
   trend_server(input,output,current)
-  model_map_server(input,output)
+  model_map_server(input,output,session)
   fraction_server(input,output)
   chapter <- reactiveVal(1L)
   progress <- exercise_server(input,output,session,chapter,exercise_bank)
@@ -211,11 +211,11 @@ server <- function(input, output, session) {
       div(class='study-tabs',
         if(x$id=='boundary')psi_ui(x,practice_ui)
         else bslib::navset_tab(id='study_tabs',selected='theory',
-          bslib::nav_panel(if(x$id=='model_review')'Summary' else 'Theory',value='theory',theory_ui),
-          if('application' %in% chapter_tab_spec(x))bslib::nav_panel('Application',value='application',chapter_application_ui(x,explore_ui,content$application,if(!is.null(x$experiment)||!is.null(x$application))examples_ui else application_code_panel(examples_ui)))
+          bslib::nav_panel('Theory',value='theory',theory_ui),
+          if('application' %in% chapter_tab_spec(x))bslib::nav_panel('Application',value='application',chapter_application_ui(x,explore_ui,content$application,if(length(x$worked_sections))NULL else if(!is.null(x$experiment)||!is.null(x$application))examples_ui else application_code_panel(examples_ui)))
           else if('explore' %in% chapter_tab_spec(x))bslib::nav_panel('Explore',value='explore',explore_intro(guide),explore_ui,explore_review(x,guide),application_code_panel(examples_ui)),
           bslib::nav_panel('Exercises',value='practice',
-            if(x$id!='model_review' && !any(c('application','explore') %in% chapter_tab_spec(x)))application_code_panel(examples_ui),practice_ui),
+            if(!any(c('application','explore') %in% chapter_tab_spec(x)))application_code_panel(examples_ui),practice_ui),
           bslib::nav_panel('References',value='reading',reading_ui))),
       div(class='chapter-footer',actionButton('previous','← Previous',disabled=if(chapter()==1)'disabled' else NULL),span(paste(chapter(),'of',length(chapters),'chapters')),actionButton('next_chapter',if(chapter()==length(chapters))'Review this chapter' else 'Next chapter →')))
   })

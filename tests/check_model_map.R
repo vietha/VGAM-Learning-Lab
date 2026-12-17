@@ -48,11 +48,12 @@ shiny::testServer(server,{
   headings <- xml2::xml_attr(xml2::xml_find_all(page,'//h2[@id]'),'id')
   stopifnot(identical(headings[1:3],c('regression-questions','model-map','capacity')),
             !grepl('ward|hospital|bed',xml2::xml_text(xml2::xml_find_first(page,'//p[@class="chapter-intro"]'))))
-  keys <- c('VGLM','VGAM','LM','GLM','GAM','OLS','MLE','IRLS','SE','CI','HDE','WSDM','COPS','COPSD')
+  keys <- c('LM','GLM','VGLM','VGAM','GAM','OLS','MLE','IRLS','SE','CI','HDE','WSDM','COPS','COPSD')
   terms <- xml2::xml_find_all(page,'//strong/span[@class="cover-acronym"]')
   stopifnot(identical(xml2::xml_text(terms),keys))
   for(i in seq_along(keys)) stopifnot(grepl(course_terms()[[keys[i]]]$full,
     xml2::xml_text(xml2::xml_parent(terms[[i]])),fixed=TRUE))
+  stopifnot(!grepl('cap-table|dispersion-example',output$page$html))
   steps <- xml2::xml_find_all(page,'//div[@class="workflow"]/details')
   stopifnot(identical(xml2::xml_attr(steps,'id'),paste0('workflow-',1:4)),
             length(xml2::xml_find_all(steps[[3]],'.//details'))==0L,
@@ -74,7 +75,9 @@ shiny::testServer(server,{
             all(anchors %in% xml2::xml_attr(xml2::xml_find_all(page,'//*[@id]'),'id')))
   for(k in names(model_names)){
     session$setInputs(intro_model=k)
-    stopifnot(grepl(intro_examples[[k]],output$intro_example,fixed=TRUE))
+    example <- xml2::xml_text(xml2::read_html(output$intro_example$html))
+    stopifnot(all(vapply(intro_examples[[k]],grepl,logical(1),x=example,fixed=TRUE)),
+              grepl('variance',example,fixed=TRUE))
   }
   for(id in names(model_lessons)){
     session$setInputs(chapter=chapter_index(id))
@@ -83,19 +86,66 @@ shiny::testServer(server,{
   }
   session$setInputs(chapter=chapter_index('model_review'))
   page <- xml2::read_html(output$page$html)
-  stopifnot(length(xml2::xml_find_all(page,'//input[@name="map_model"]'))==5,
-            length(xml2::xml_find_all(page,'//*[@id="map_plot"]'))==1,
-            length(xml2::xml_find_all(page,'//a[@download="five-models.R"]'))==1)
-  for(k in names(model_names)){
-    session$setInputs(map_model=k,map_base='GAM',map_temp=85,map_view='mean')
-    stopifnot(grepl(k,output$map_equation$html),grepl(k,output$map_reading),grepl(k,output$map_values))
+  stopifnot(length(xml2::xml_find_all(page,'//table[@class="cap-table"]'))==1L,
+    !grepl('model-overview|map-equations|Five regression frameworks at a glance',output$page$html),
+    !grepl('#model-overview',output$chapter_contents$html,fixed=TRUE))
+  theory <- xml2::xml_find_first(page,'//div[@data-value="theory"]')
+  application <- xml2::xml_find_first(page,'//div[@data-value="application"]')
+  general <- xml2::xml_find_all(page,'//*[@class="chapter-introduction" or @class="objectives" or @id="theory"]')
+  stopifnot(!any(grepl('moisture|drying|batch|temperature|4%',xml2::xml_text(general),ignore.case=TRUE)),
+            grepl('4% moisture',xml2::xml_text(application),fixed=TRUE),
+            !grepl('[[:cntrl:]]',paste(xml2::xml_attr(xml2::xml_find_all(application,'//*[@data-tex]'),'data-tex'),collapse='')))
+  snippets <- xml2::xml_text(xml2::xml_find_all(application,'.//pre/code'))
+  stopifnot(length(snippets)==5L,
+    length(xml2::xml_find_all(theory,'.//section[@class="lesson-step"]'))==6L,
+    length(xml2::xml_find_all(theory,'.//pre|.//*[@id="map_plot"]'))==0L,
+    length(xml2::xml_find_all(application,'.//*[@id="map_plot"]'))==1L)
+  example <- new.env()
+  withr::with_preserve_seed(for(snippet in snippets)eval(parse(text=snippet),example))
+  stopifnot(isTRUE(all.equal(example$curves,r$curves)),
+    abs(example$results['GAM','above4']-.164)<.005,
+    abs(example$results['VGAM','above4']-.214)<.005)
+  table <- xml2::xml_find_first(theory,'.//table[@class="cap-table"]')
+  stopifnot(identical(xml2::xml_text(xml2::xml_find_all(table,'.//thead//th'))[-1],names(model_names)),
+            length(xml2::xml_find_all(table,'.//button'))==0L)
+  fit_rows <- xml2::xml_find_all(table,'.//tbody[@class="cap-fits"]/tr[td]')
+  observed <- do.call(rbind,lapply(fit_rows,function(row)xml2::xml_text(xml2::xml_find_all(row,'./td'))))
+  stopifnot(nrow(observed)==3L,ncol(observed)==5L)
+  linear <- function(y)max(abs(diff(y,differences=2))) < 1e-8
+  for(i in seq_along(model_names)){
+    curve <- example$curves[[i]]
+    eta <- if(observed[1,i]=='Identity')curve$mean else log(curve$mean)
+    spread <- if(sd(curve$sd)<1e-8)'Constant' else if(linear(log(curve$sd)))'Linear' else 'Smooth'
+    stopifnot(observed[1,i]==if(i==1)'Identity' else 'Log',
+              observed[2,i]==if(linear(eta))'Linear' else 'Smooth',
+              observed[3,i]==spread)
   }
-  session$setInputs(map_base='VGLM',map_temp=70)
-  stopifnot(grepl('VGLM',output$map_reading),grepl('70°C',output$map_reading))
+  stopifnot(all(round((4-example$results[c('GAM','VGAM'),'mean'])/
+    example$results[c('GAM','VGAM'),'sd'],2)==c(.98,.79)))
+  rows <- xml2::xml_find_all(table,'.//tbody[@class="cap-options"]/tr[td]')
+  capability <- vapply(rows,function(row)paste(as.integer(xml2::xml_text(
+    xml2::xml_find_all(row,'./td/span[@aria-hidden]'))=='✓'),collapse=''),character(1))
+  stopifnot(identical(capability,c('01111','01111','01111','00101','00011','00001')),
+            length(xml2::xml_find_all(page,'//details[contains(@class,"dispersion-example") and not(@open)]//div[@data-tex]'))==3L)
+  for(k in c(4,1)){
+    y <- 0:500
+    stopifnot(abs(sum((y-2)^2*dnbinom(y,size=k,mu=2))-(2+4/k))<1e-10)
+  }
+  keys <- names(model_names)
+  stopifnot(!grepl('map_base|map_model|Compare VGAM with',output$page$html),
+    length(xml2::xml_find_all(page,'//input[@name="map_lines" and @checked]'))==5,
+    length(xml2::xml_find_all(page,'//*[@id="map_plot"]'))==1,
+    length(xml2::xml_find_all(page,'//a[@download="five-models.R"]'))==1)
   for(v in c('mean','sd','density','above4')){
-    session$setInputs(map_view=v)
-    stopifnot(nzchar(output$map_plot$src))
+    for(visible_keys in list(keys,'LM',c('GAM','VGAM'))){
+      session$setInputs(map_lines=visible_keys,map_temp=85,map_view=v)
+      values <- xml2::read_html(output$map_values)
+      stopifnot(nzchar(output$map_plot$src),grepl('85°C',output$map_reading),
+        identical(trimws(xml2::xml_text(xml2::xml_find_all(values,'//tbody/tr/td[1]'))),visible_keys))
+    }
   }
+  session$setInputs(map_lines=character())
+  stopifnot(grepl('Show all models',output$map_reading),is.null(output$map_values))
   session$setInputs(chapter=chapter_index('vglm_framework'),fraction_mu=.3,fraction_phi=50)
   stopifnot(grepl('0.00412',output$fraction_result,fixed=TRUE),nzchar(output$fraction_plot$src))
   for(m in c(.15,.3,.6,.75)) for(phi in c(10,150)){

@@ -102,9 +102,7 @@ exercise_card <- function(items,i,records,notice=NULL){
             `data-status`=status,`aria-current`=if(i==j)'step',`aria-label`=paste('Question',j,status))
         })))
     })),
-    div(class='ex-actions',
-      if(any(state$mistakes))exercise_button('Review mistakes','mistakes',key),
-      if(any(state$unanswered)&&any(!state$unanswered))exercise_button('Retry unanswered','unanswered',key)),
+    if(any(state$mistakes))div(class='ex-actions',exercise_button('Review mistakes','mistakes',key)),
     tags$fieldset(
       tags$legend(tabindex='-1',sprintf('Question %d of %d · %s',i,length(items),q$group)),
       exercise_plot(q$id),
@@ -152,6 +150,7 @@ exercise_dashboard <- function(bank,records,last){
     exercise_meter(exercise_totals(unlist(maths,recursive=FALSE),records),'Mathematical Foundations'),
     p(sprintf('%d of %d chapters completed · %d questions to revisit',finished,length(course),sum(allstats$mistakes))),
     div(class='ex-actions',exercise_button('Continue learning','continue',last),
+      if(any(allstats$unanswered))exercise_button('Retry unanswered','unanswered','all'),
       if(any(allstats$mistakes))exercise_button('Review mistakes','review','all')),
     h2('Course chapters'),
     lapply(unique(sections),function(part){
@@ -235,9 +234,10 @@ exercise_server <- function(input,output,session,chapter,bank){
       if(last() %in% ids)last(names(bank)[1])
       save();return()
     }
-    if(action=='review'){
-      failed <- which(exercise_totals(flat,records())$mistakes)
-      req(length(failed));q <- flat[[failed[1]]]
+    if(action %in% c('review','unanswered')){
+      stats <- exercise_totals(flat,records())
+      pending <- which(if(action=='review')stats$mistakes else stats$unanswered)
+      req(length(pending));q <- flat[[pending[1]]]
       navigate(q$lesson,match(q$id,exercise_ids(bank[[q$lesson]])));return()
     }
     if(action %in% c('continue','resume')){
@@ -257,7 +257,7 @@ exercise_server <- function(input,output,session,chapter,bank){
     items <- bank[[id]];i <- match(k,exercise_ids(items))
     if(action=='jump'){navigate(id,i);return()}
     req(i==where(id))
-    if(action %in% c('mistakes','unanswered')){
+    if(action=='mistakes'){
       subset <- which(counts()[[id]][[action]])
       req(length(subset));navigate(id,if(any(subset>i))min(subset[subset>i]) else subset[1]);return()
     }

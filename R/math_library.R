@@ -213,7 +213,7 @@ math_server <- function(input,output) {
         plotOutput(paste0('math_plot_',i),height='290px'),textOutput(paste0('math_result_',i)),
         p(m$observation)),
       tags$details(tags$summary('View R code'),r_example_block(textOutput(paste0('math_script_',i),inline=TRUE))),
-      h3('Check your understanding'),p(m$question),tags$details(tags$summary('Worked answer'),p(m$answer)),
+      uiOutput('math_exercise'),tags$details(tags$summary('Optional reflection · ungraded'),p(m$question),tags$details(tags$summary('Worked answer'),p(m$answer))),
       math_sources(g),
       div(class='math-links',if(i>1)math_button(i-1,'← Previous'),if(i<12)math_button(i+1,'Next lesson →')))
   })

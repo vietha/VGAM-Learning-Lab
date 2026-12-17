@@ -154,7 +154,7 @@ psi_ui<-function(x,practice) {
       shiny::p('Reproduce the two-group analysis, inspect its diagnostics, then compare it with the separation sequence.'),
       r_example_block(x$code),
       shiny::div(class='download-row',shiny::downloadButton('download_code','Chapter R script'),shiny::a(class='btn btn-outline-primary',href='examples/parameter-space-inference.R',download='parameter-space-inference.R','Visual experiments · R script')),
-      shiny::h3('Exercises'),shiny::tags$ol(lapply(c('Compare R = 80, 91, 95 and 99 with R₀ = 25. Explain the Wald/LR difference using the derivative.','Compare inference for κ and log κ at the same null size. Which statistics change under reparameterization?','Change sample size in the link experiment. Explain why the Wald height changes while the logistic derivative-root and WSDM landmarks stay fixed.','Compare the Iris coefficient trajectories. Identify where Wald, COPSD and WSDM give different impressions and examine the fitting messages.'),shiny::tags$li)),practice)
+      practice,shiny::tags$details(shiny::tags$summary('Additional inference challenges · ungraded'),shiny::tags$ol(lapply(c('Compare R = 80, 91, 95 and 99 with R₀ = 25. Explain the Wald/LR difference using the derivative.','Compare inference for κ and log κ at the same null size. Which statistics change under reparameterization?','Change sample size in the link experiment. Explain why the Wald height changes while the logistic derivative-root and WSDM landmarks stay fixed.','Compare the Iris coefficient trajectories. Identify where Wald, COPSD and WSDM give different impressions and examine the fitting messages.'),shiny::tags$li))))
   )
 }
 

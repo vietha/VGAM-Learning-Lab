@@ -128,7 +128,7 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 
 The course includes **522 automatically graded exercises**. There are 450 across 54 course chapters and six in each of the 12 Mathematical Foundations lessons. Practise choosing a model, reading a graph, interpreting a coefficient or calculating a probability. Enter numerical answers to three decimal places when needed.
 
-- Open **Exercises** to work through one question at a time. Use **Hint** or **Worked solution** as needed. Only a correct submission earns credit. Retries are unlimited.
+- Open **Exercises** to work through one question at a time. Choose **Get a hint** before answering. After a mistake, try again or open the worked solution. Correct answers show the explanation automatically. Only a correct submission earns credit. Retries are unlimited.
 - Open **Menu → My Progress** to continue learning, revisit mistakes or jump to a chapter. Circles in the sidebar mark unstarted and in-progress chapters. A check mark means all graded exercises in that chapter are complete.
 - Optional R practice and reflection questions are ungraded. Compare your reasoning with the guidance provided.
 - Progress stays in the current browser for this site. It includes the last chapter, submitted answers, attempts and exercise positions. A shared chapter link takes priority over the last chapter. Other devices and browser profiles have separate progress. Clearing site data removes it. You can reset a lesson or all progress from the dashboard.

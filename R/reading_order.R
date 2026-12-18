@@ -504,6 +504,9 @@ formula_guides <- function(registry) {
     registry[[id]]$sections[[key]] <<- rich(prose(text),render_lesson_section(pieces[[key]]))
   }
   formula <- function(id,text)lead(id,'Mathematical formulation',text)
+  lead('nominal','Model and assumptions','In the wool example a factor appeared on the right of the formula. Put Species on the left and the prediction becomes a set of probabilities, one for each species. Move the sepal-length slider after fitting to see how they share a total of one.')
+  lead('case_ordinal','2 · Translate order into cumulative probabilities','An iris species has no natural rank. Disease severity does. What fraction of workers have at most mild disease? Add the normal and mild probabilities before interpreting that threshold.')
+  lead('ordinal_families','Cumulative logits and proportional odds','Keep the same eight exposure groups from Chapter 32. At one exposure duration, compare the unordered multinomial fit with the cumulative model. Then change the duration. How much does using the order change the predicted fraction with severe disease?')
   lead('likelihood','Work it out for one Poisson rate','In Chapter 3, glm() estimated a separate mean for each year through one intercept and slope. Remove the slope and every observation has the same rate. The Explore script compares logLik() for this simpler fit with the sum of the four log probabilities. Chapter 8 follows the updates when several coefficients must be estimated together.')
   lead('links','1 · Know what each symbol represents','In the stopping-distance VGLM, the first predictor was already in feet. Why did we exponentiate the second one to get the SD?')
   lead('irls','Turn likelihood into an iterative update','The stopping-distance model estimates mean and log SD together. Start with one Poisson equation to see how each update uses the current fit before tackling coupled predictors.')

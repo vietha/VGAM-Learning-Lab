@@ -30,9 +30,12 @@ fit <- fits[[setting]]
 profiles <- lapply(levels(d$sex),function(sex_level){
   grid <- data.frame(age=seq(20,70,length.out=121),sex=factor(sex_level,levels=levels(d$sex)))
   grid$age_std <- (grid$age-45)/25
-  p <- predict(fit,newdata=grid,type='response')
-  stopifnot(all(p>=0),max(abs(rowSums(p)-1))<1e-10)
-  list(x=grid$age,probabilities=p,eta=predict(fit,newdata=grid,type='link'),xlab='Age (years)')
+  # Hold age and the factor level fixed while comparing slope assumptions.
+  alternatives <- lapply(fits, function(m) predict(m,newdata=grid,type='response'))
+  p <- alternatives[[setting]]
+  if(any(!is.finite(p)) || any(p < 0) || any(abs(rowSums(p)-1)>1e-10))
+    stop("Invalid probabilities. Check whether cumulative predictors cross in this age range.")
+  list(x=grid$age,probabilities=p,alternatives=alternatives,eta=predict(fit,newdata=grid,type='link'),xlab='Age (years)')
 })
 names(profiles) <- paste('Simulated sex',levels(d$sex))
 result <- list(n_trials=sum(Y),fit=fit,data=d,observed=Y/rowSums(Y),predicted=fitted(fit),profiles=profiles,
@@ -50,3 +53,9 @@ print(constraints(fit))
 # In an interactive R session, inspect centered smooths and standard-error bands:
 # plot(fit, se = TRUE)
 # These are smooth-component bands, not category-probability intervals.
+
+# At the middle grid point, add probabilities in severity order to recover P(Y <= j).
+profile <- result$profiles[[1]]
+i <- ceiling(length(profile$x)/2)
+print(cbind(category=profile$probabilities[i,], cumulative=cumsum(profile$probabilities[i,])))
+print(do.call(rbind, lapply(profile$alternatives, function(p) p[i,])))

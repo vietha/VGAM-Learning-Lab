@@ -79,6 +79,16 @@ study_views <- function(id) {
     else if(id %in% c('penalized','continuous','location_scale','quantiles','expectiles'))c('Fitted response curve'='curve'))
 }
 
+probability_comparison <- function(models,i) {
+  ok <- vapply(models,function(p)all(is.finite(p)) && all(p>=0) &&
+    all(abs(rowSums(p)-1)<1e-8),logical(1))
+  tagList(
+    if(any(!ok))div(class='callout',role='alert',
+      paste('Invalid probabilities on the grid. Check for crossing thresholds in',paste(names(models)[!ok],collapse=', '))),
+    if(any(ok))lab_table(data.frame(Model=names(models)[ok],
+      do.call(rbind,lapply(models[ok],function(p)p[i,])),check.names=FALSE)))
+}
+
 study_lab_ui <- function(id, experiment) {
   ns <- shiny::NS(id); spec<-experiment_specs()[[experiment]]
   temporal <- experiment %in% names(series_specs())
@@ -95,6 +105,7 @@ study_lab_ui <- function(id, experiment) {
     shiny::selectInput(ns('view'),'Visualization',if(temporal)series_views(experiment) else if(categorical)c('Category probabilities'='probability',if(experiment!='nominal')c('Cumulative probabilities'='cumulative'),'Linked predictors'='link','Observed and fitted proportions'='fitted','Proportion residuals'='residual') else study_views(experiment)),
     shiny::div(`aria-describedby`=ns('plot_guide'),role='group',`aria-label`='Analysis plot',shiny::plotOutput(ns('plot'),height='420px')),
     shiny::textOutput(ns('plot_guide'),container=function(...)shiny::p(class='figure-caption',...)),
+    if(categorical)shiny::uiOutput(ns('profile_values')),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('metrics'))),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('parameters'))),
     shiny::div(class='table-wrap',shiny::tableOutput(ns('comparison'))),
@@ -132,7 +143,40 @@ study_lab_server <- function(id,current) shiny::moduleServer(id,function(input,o
     shiny::tagList(shiny::p(role='status',class=if(!isTRUE(r$failed))'fit-available',study_status(r)),
       if(length(r$messages))shiny::tags$details(open=NA,shiny::tags$summary('Fitting warnings and messages'),shiny::tags$ul(lapply(r$messages,shiny::tags$li))))
   })
-  output$profile_controls<-shiny::renderUI({r<-valid();if(!is.null(r$profiles))shiny::selectInput(session$ns('profile'),'Prediction profile',choices=names(r$profiles),selected=names(r$profiles)[1])})
+  profile_data <- reactive({
+    profiles <- req(valid()$profiles)
+    key <- if(isTRUE(input$profile %in% names(profiles)))input$profile else names(profiles)[1]
+    profiles[[key]]
+  })
+  profile_index <- reactive({
+    x <- profile_data()$x
+    if(is.null(input$point))ceiling(length(x)/2) else which.min(abs(x-input$point))
+  })
+  output$profile_controls <- renderUI({
+    profiles <- req(valid()$profiles)
+    z <- profiles[[1]]
+    div(class='lab-controls',
+      if(length(profiles)>1)selectInput(session$ns('profile'),'Prediction profile',choices=names(profiles)),
+      sliderInput(session$ns('point'),paste(z$xlab,'· nearest grid point'),min(z$x),max(z$x),median(z$x),step=.1))
+  })
+  output$profile_values <- renderUI({
+    req(input$view %in% c('probability','cumulative','link'))
+    z <- profile_data()
+    i <- profile_index()
+    p <- z$probabilities[i,]
+    values <- data.frame(Category=names(p),Probability=p)
+    if(selected()!='nominal')values$Cumulative <- cumsum(p)
+    tagList(h3(sprintf('%s · %.2f',z$xlab,z$x[i])),lab_table(values),
+      if(selected()!='nominal')tagList(
+        p(sprintf('Subtract consecutive cumulative probabilities to recover the probability of %s. Using rounded values, %.3f − %.3f ≈ %.3f.',
+          names(p)[2],sum(p[1:2]),p[1],p[2])),
+        h4('Same profile, different models'),
+        p(switch(selected(),
+          ordinal_families='The multinomial fit ignores severity order. Compare its severe probability with the cumulative fit. Why do cumulative and propodds agree?',
+          partial_po='Recall H from Chapter 9. The partial fit shares the age slope across thresholds but frees the factor slopes. Compare it with proportional and nonparallel fits.',
+          smooth_ordinal='This new simulation bends the age effect. Compare the linear and smooth fits at the ends of the age range. The partial fit also frees the factor slopes.')),
+        probability_comparison(z$alternatives,i)))
+  })
   output$analysis_note<-shiny::renderUI({r<-valid();if(!is.null(r$link_label))shiny::div(class='callout',shiny::strong('Linked predictors: '),r$link_label,shiny::p('Read coefficient signs against this definition. Inspect constraints to identify shared effects.'))})
   output$constraints<-shiny::renderPrint({r<-valid();tryCatch(print(constraints(r$fit)),error=function(e)cat('This explicit optimizer does not use a VGAM constraint object.'))})
   output$plot_guide <- shiny::renderText({
@@ -147,13 +191,14 @@ study_lab_server <- function(id,current) shiny::moduleServer(id,function(input,o
     if(!is.null(r$frequency)&&input$view!='residual'){
       z<-r$frequency;matplot(z$x,cbind(z$observed,z$fitted),type='h',lwd=3,lty=1,col=c('#a5afb7','#17634b'),xlab='Reported sleep duration (hours)',ylab='Proportion / fitted probability');points(z$x,z$fitted,pch=19,col='#17634b');legend('topright',c('Observed','GAITD fitted'),col=c('#a5afb7','#17634b'),lwd=3,bty='n')
     } else if(input$view %in% c('probability','cumulative','link')&&!is.null(r$profiles)){
-      profile<-if(!is.null(input$profile)&&input$profile %in% names(r$profiles))input$profile else names(r$profiles)[1]
-      z<-r$profiles[[profile]];pgrid<-z$probabilities
+      z <- profile_data()
+      pgrid <- z$probabilities
       shown<-switch(input$view,probability=pgrid,cumulative=t(apply(pgrid,1,cumsum))[,seq_len(ncol(pgrid)-1),drop=FALSE],link=as.matrix(z$eta))
       colors<-c('#17634b','#b06c19','#386b91','#8460ac','#a64750')
       ylab<-switch(input$view,probability='Category probability',cumulative='Cumulative probability',link='Linked predictor (see definition)')
       labels<-if(input$view=='probability')colnames(pgrid) else if(input$view=='cumulative')paste('P(Y ≤',colnames(pgrid)[seq_len(ncol(pgrid)-1)],')') else paste('Predictor',seq_len(ncol(shown)))
       matplot(z$x,shown,type='l',lwd=2.5,lty=seq_len(ncol(shown)),col=colors[seq_len(ncol(shown))],xlab=z$xlab,ylab=ylab,ylim=if(input$view=='link')range(shown) else c(0,1))
+      abline(v=z$x[profile_index()],lty=3,col='#354e60')
       legend('topright',labels,col=colors[seq_len(ncol(shown))],lty=seq_len(ncol(shown)),lwd=2,bty='n',cex=.8)
     } else if(input$view=='curve'&&!is.null(r$dependence)){
       plot(r$dependence,pch=19,col=adjustcolor('#17634b',.35),xlab='Uniform margin U',ylab='Uniform margin V')

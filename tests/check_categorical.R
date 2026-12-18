@@ -73,3 +73,18 @@ shiny::testServer(study_lab_server,args=list(current=shiny::reactive(course_regi
   }
 })
 cat('Categorical probability identities, equivalent models, constraints and interactive profiles passed.\n')
+for(id in c('ordinal_families','partial_po','smooth_ordinal')){
+  r <- run_study(id,experiment_specs()[[id]]$default)
+  for(z in r$profiles){
+    stopifnot(length(z$alternatives)>=3,identical(z$probabilities,z$alternatives[[r$setting]]))
+    for(p in z$alternatives)stopifnot(identical(colnames(p),colnames(z$probabilities)),
+      all(p>=0),max(abs(rowSums(p)-1))<1e-8)
+  }
+}
+stopifnot(grepl('crossing',as.character(probability_comparison(list(bad=matrix(c(.5,-.1,.6),1)),1))))
+shiny::testServer(study_lab_server,args=list(current=shiny::reactive(course_registry$ordinal_families)),{
+  session$setInputs(setting='cumulative',run=1,view='probability',point=5.8)
+  stopifnot(profile_index()==1,grepl('multinomial',output$profile_values$html))
+  session$setInputs(point=51.5)
+  stopifnot(profile_index()==121,grepl('51.50',output$profile_values$html))
+})

@@ -37,10 +37,21 @@ nb_script <- function(key) {
     'print(constraints(fit)$x)','print(coef(fit, matrix = TRUE))',
     'print(cbind(estimate = coef(fit), SE = sqrt(diag(vcov(fit)))))',
     '# Each observation contributes two consecutive rows to the expanded design.',
-    'D <- model.matrix(fit)',
+    'X <- model.matrix(fit, type = "lm")',
+    'D <- model.matrix(fit, type = "vlm")',
+    'print(dim(X))','print(dim(D))',
+    '# Build the expanded rows from the two intercepts and the actual slope constraint.',
+    'H_x <- constraints(fit)$x',
+    'expanded <- do.call(rbind, lapply(X[, "x"], function(x) cbind(diag(2), x * H_x)))',
+    'stopifnot(max(abs(D - expanded)) < 1e-7)',
+    '# Multiply first, then pair the log mean and log size for each observation.',
     'eta <- matrix(D %*% coef(fit), ncol = 2, byrow = TRUE)',
     'stopifnot(max(abs(eta - predict(fit, type = "link"))) < 1e-7)',
-    'print(head(cbind(d, mean = exp(eta[,1]), size = exp(eta[,2]))))')
+    'print(head(cbind(d, mean = exp(eta[,1]), size = exp(eta[,2]))))',
+    '# Order by x before joining the fitted values.',
+    'idx <- order(d$x)',
+    'parameters <- exp(eta[idx, , drop = FALSE])',
+    'print(head(parameters))')
 }
 xij_script <- r"---(library(VGAM)
 # Adapted from example 5 in ?vglm. Each eye uses its own measurement.
@@ -186,7 +197,7 @@ applied_ui <- function(id) {
   if(!id %in% names(lab_titles))return(NULL)
   div(class='lab-card applied-lab',h2(lab_titles[[id]]),
     switch(id,
-      constraints=p('The graph above uses your chosen coefficients. Now estimate the free slopes from the same 600 simulated counts as the chapter script. The true size is 2. Which fitted slope must be exactly zero?'),
+      constraints=p('The graph above uses your chosen coefficients. Now estimate the free slopes from the same 600 simulated counts as the chapter script. The true size is 2. Which slopes, if any, must be exactly zero? Choose a restriction based on how x could affect the process. Check the standard errors and compare predictions on new data before adding a size slope.'),
       design=tagList(radioButtons('design_task','Fitted example',c('Negative binomial'='nb','Paired measurements with xij'='xij'),inline=TRUE),
         conditionalPanel("input.design_task == 'nb'",p('The model uses the slope structure above. Find the two rows for the selected observation and multiply them by the free coefficients.')),
         conditionalPanel("input.design_task == 'xij'",p('Two eyes share a slope but use different measurements. The third predictor describes their association. Compare the first two entries of the final design column with left and right. The term variable names the block and its placeholder values are replaced by xij. Adapted from example 5 in ?vglm.'))),
@@ -208,6 +219,9 @@ applied_server <- function(input,output,session,chapter_key) {
   last_structure <- reactiveVal('free')
   observeEvent(input$core_constraint,{
     if(chapter_key()=='constraints' && input$core_constraint %in% slope_choices)last_structure(input$core_constraint)
+  })
+  observeEvent(input$core_design,{
+    if(chapter_key()=='design' && input$core_design %in% slope_choices)last_structure(input$core_design)
   })
   observeEvent(chapter_key(),{
     if(chapter_key() %in% c('design','constraints')){
@@ -283,7 +297,18 @@ applied_server <- function(input,output,session,chapter_key) {
         Value=model.matrix(e$fit)[1:3,3],Slope=coef(e$fit,matrix=TRUE)['term',])),
       p('The first two rows use different measurements with the same fitted slope. The association row has no slope.'),
       tags$details(tags$summary('Inspect the fitted object'),tags$pre(r$transcript))))
-    tagList(lab_table(data.frame(Parameter=names(coef(e$fit)),Estimate=coef(e$fit),SE=sqrt(diag(vcov(e$fit))))),
+    B <- coef(e$fit,matrix=TRUE)
+    tagList(
+      p(sprintf('The ordinary design has %d rows and %d columns. The expanded design has %d rows and %d columns, one for each free coefficient.',nrow(e$X),ncol(e$X),nrow(e$D),ncol(e$D))),
+      if(id=='constraints')tagList(
+        h3('What did VGAM estimate?'),
+        math_block(sprintf(r"(H_x=%s,\quad \log\mu=%.3f%+.3f x,\quad \log k=%.3f%+.3f x)",matrix_tex(constraints(e$fit)$x),B[1,1],B[2,1],B[1,2],B[2,2])),
+        p('Read the rows of H in predictor order. A zero row fixes a slope. Two identical rows share a slope. A small estimated slope can still be free.'),
+        plotOutput('nb_parameters',height='330px'),
+        p('The dashed lines show the generating mean and size. For the same mean, a smaller size k gives more variability.')),
+      tags$details(tags$summary('Read constraints(fit)$x and coef(fit, matrix = TRUE)'),
+        tags$pre(paste(capture.output(print(constraints(e$fit)$x),print(B)),collapse='\n'))),
+      lab_table(data.frame(Parameter=names(coef(e$fit)),Estimate=coef(e$fit),SE=sqrt(diag(vcov(e$fit))))),
       sliderInput('design_obs','Observation',1,600,1,step=1),uiOutput('design_selected'),
       if(id=='constraints')plotOutput('nb_fitted_mass',height='250px'))
   })
@@ -300,10 +325,26 @@ applied_server <- function(input,output,session,chapter_key) {
     a <- observation()
     tagList(p(sprintf('Observation %d has x = %.4f and y = %d. The ordinary row is (1, %.4f).',a$i,a$x,a$y,a$x)),
       div(class='selected-rows',strong(sprintf('Expanded rows %d and %d',2*a$i-1,2*a$i)),
-        lab_table(data.frame(Predictor=c('log mean','log size'),a$D,check.names=FALSE))),
+        p('Highlighted entries multiply the corresponding free coefficients. A zero contributes nothing to that row.'),
+        div(class='table-wrap',tags$table(class='learning-table',
+          tags$thead(tags$tr(tags$th('Predictor'),lapply(names(a$gamma),tags$th))),
+          tags$tbody(lapply(1:2,function(j)tags$tr(tags$th(c('log mean','log size')[j]),
+            lapply(a$D[j,],function(v)tags$td(if(v==0)'0' else tags$mark(format(round(v,4))))))))))),
       math_block(paste0('H_x=',matrix_tex(a$H),',\\quad D_i=[I_2\\mid x_i H_x]')),
       math_block(paste0(matrix_tex(a$D),matrix_tex(a$gamma),'\\approx',matrix_tex(a$eta))),
       p(sprintf('Both rows match predict(fit, type = "link") before rounding. Exponentiating gives mean %.3f and size %.3f.',a$pars[1],a$pars[2])))
+  })
+  output$nb_parameters <- renderPlot({
+    e <- active()$data
+    req(chapter_key()=='constraints')
+    x <- e$d$x[e$idx]
+    par(mfrow=c(2,1),mar=c(3,4,1,1),mgp=c(1.8,.55,0))
+    for(j in 1:2){
+      truth <- if(j==1)exp(1+x) else rep(2,length(x))
+      matplot(x,cbind(e$parameters[,j],truth),type='l',lty=1:2,lwd=2,
+        col=c('#00796d','#994015'),xlab='x',ylab=c('Mean','Size k')[j])
+      abline(v=observation()$x,lty=3)
+    }
   })
   output$nb_fitted_mass <- renderPlot({
     req(chapter_key()=='constraints')

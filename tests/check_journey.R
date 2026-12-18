@@ -12,3 +12,15 @@ shiny::testServer(server,{
   session$setInputs(stop_speed=20,stop_model='Varying')
   stopifnot(grepl('20 mph',output$stop_values$html),length(output$stop_curves)>0)
 })
+for(key in slope_choices){
+  r <- run_applied(nb_script(key))
+  e <- r$data
+  stopifnot(is.null(r$error),all(e$H_x==slope_matrix(key)),ncol(e$D)==2+ncol(e$H_x),
+    max(abs(e$parameters-exp(predict(e$fit,type='link')[e$idx,])))<1e-7)
+}
+shiny::testServer(server,{
+  session$setInputs(chapter=chapter_index('constraints'),core_constraint='shared',applied_run=0)
+  session$setInputs(applied_run=1,design_obs=600)
+  stopifnot(grepl('1200 rows and 3 columns',output$applied_results$html),
+    grepl('1199 and 1200',output$design_selected$html),length(output$nb_parameters)>0)
+})

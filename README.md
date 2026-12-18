@@ -153,10 +153,11 @@ Previously completed chapter quizzes count toward the corresponding original que
 
 ### Guided investigations
 
-- Open Explore in Chapters 2–4 to fit a straight line, a Poisson GLM and a smooth Poisson GAM to the same century of recorded discoveries. Change the year or smoothing setting and download the matching R script.
-
+- Use the Guided lesson in Chapter 2 and Explore in Chapters 3–4 to fit a straight line, a Poisson GLM and a smooth Poisson GAM to the same century of recorded discoveries. Change the year or smoothing setting and download the matching R script.
+- In Chapter 6, compare fitted stopping distances with lm() and two versions of vglm().
 - In Chapters 9 and 10, choose a slope restriction. Compare the hypothetical slopes with a fitted model, select an observation and reproduce its two predictions. Switch to paired measurements to inspect `xij`.
 - In Chapter 11, compare a baseline with a deliberately difficult sample. Chapter 24 scores four count models on identical test data.
+- In Chapters 31 and 33–35, move the predictor slider after fitting. For ordinal responses compare category probabilities across models at the same profile.
 - In Chapter 53, select a dataset, family and predictors. The app generates the same standalone script it runs. A change of model hides stale results.
 - Eleven supplementary challenges provide feedback without changing the 528 graded items. The [curriculum map](docs/course-map.csv) connects all 67 lessons to teaching goals, R topics and resources. Refresh it with `Rscript tools/course_map.R`.
 

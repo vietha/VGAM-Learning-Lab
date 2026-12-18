@@ -4,10 +4,14 @@ explore_guide <- function(stage, question, first, second, interpretation) {
 }
 
 explore_guides <- list(
-  glm=explore_guide(2, 'How can the same straight line describe a count or a probability?',
-    'Set the intercept to 0 and the slope to 1. Choose Poisson and read the mean at x = 0 and x = 1 in the table.',
-    'Switch to Bernoulli without moving the sliders. Compare the same rows. Which column stays fixed?',
-    'The linear predictor η goes from 0 to 1 in both models. The log link gives means of 1 and 2.72. The logit link gives probabilities of 0.50 and 0.73. A unit increase multiplies the Poisson mean or the Bernoulli odds by the same factor, about 2.72.'),
+  glm=explore_guide(4,'Does a decade add a fixed amount or multiply the mean?',
+    'Compare the fitted counts at 1900 and 1930. Zoom in if the curves look identical.',
+    'Use the three years in the table to compare successive differences and ratios.',
+    'Across each 30-year interval the LM subtracts about 0.496 discoveries from the mean. The Poisson GLM multiplies it by about 0.851. Both fitted trends decrease throughout. Could they describe an increase followed by a decline?'),
+  gam_foundations=explore_guide(5,'Can a smooth capture a change in direction?',
+    'Start with four degrees of freedom. Compare the fitted means on either side of 1900.',
+    'Try three and then eight degrees of freedom. Check which features of the curve persist.',
+    'At four degrees of freedom the GAM predicts about 2.75, 4.02 and 3.01 discoveries in 1870, 1900 and 1930. The GLM declines across both intervals. Extra bends alone cannot establish predictive improvement. Compare predictions on later years before forecasting.'),
   likelihood=explore_guide(3, 'Which Poisson rate best explains these four counts?',
     'Try rates of 2, 3 and 4. Follow the dot and compare the log likelihood at each rate. Higher values indicate a better fit.',
     'Read the score below the graph. If it is positive, move right. If it is negative, move left. Where does it change sign?',
@@ -20,7 +24,7 @@ explore_guides <- list(
     'Start at iteration 0. Advance one step at a time and compare the last two rows of the table. Track the slope and log likelihood.',
     'Compare iterations 3 and 5. The curve already looks flat. How much does the largest absolute score component change?',
     'The largest score magnitude falls from about 0.078 to nearly zero. By step 5 the coefficients barely move. This is evidence of numerical convergence. Residuals are still needed to assess model fit.'),
-  constraints=explore_guide(2, 'Can a covariate affect just one of two predictors?',
+  constraints=explore_guide(3, 'Can a covariate affect just one of two predictors?',
     'With separate coefficients, set the first to 1 and the second to −0.5. Read both lines at x = 1.',
     'Choose Shared coefficient, then First predictor only. Check the slope table if one line seems to disappear.',
     'A shared coefficient puts both lines on top of each other because both intercepts here are zero. With the first predictor only, the second line lies at zero. The constraint fixes its slope before any data are fitted.'),

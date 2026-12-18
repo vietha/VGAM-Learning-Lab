@@ -6,6 +6,7 @@ set.seed(149)
 setting <- 1.5
 population <- rpois(1000, lambda = setting)
 d <- data.frame(encounters = population[population > 0])
+# pospoisson conditions on at least one encounter per observed individual.
 fit <- vglm(encounters ~ 1, pospoisson, data = d)
 lambda <- exp(as.numeric(predict(fit, type = "link")[1]))
 result <- list(fit = fit, data = d, observed = d$encounters,

@@ -63,7 +63,8 @@ for(x in chapters) {
     theory <- chapter_content(x)$theory
     if(x$id %in% c('glm','gam_foundations')){
       html <- paste(as.character(chapter_sections_ui(theory)),collapse='')
-      stopifnot(grepl('id="trend_plot"',html,fixed=TRUE),grepl('id="trend_table"',html,fixed=TRUE),
+      panel <- paste(as.character(trend_ui(x$id)),collapse='')
+      stopifnot(!grepl('id="trend_plot"',html,fixed=TRUE),grepl('id="trend_plot"',panel,fixed=TRUE),grepl('id="trend_table"',panel,fixed=TRUE),
         grepl(if(x$id=='glm')'Linear model (LM)' else 'Generalized additive model (GAM)',names(theory),fixed=TRUE) |> any())
     }
     else stopifnot(bridges[[x$id]]$title %in% names(theory))

@@ -5,6 +5,7 @@ set.seed(149)
 d <- data.frame(x = runif(300, -1, 1))
 d$latent <- 0.5 + d$x + rnorm(nrow(d), sd = 0.7)
 d$y <- pmax(0, d$latent)
+# Lower = 0 lets a recorded zero represent any latent value at or below zero.
 fit <- vglm(y ~ x, tobit(Lower = 0), data = d)
 naive <- lm(y ~ x, data = d)
 result <- list(fit = fit, data = d, observed = d$y,

@@ -5,6 +5,7 @@ setting <- "O-spline"
 d <- data.frame(x = runif(500, -1, 1))
 d$y <- rpois(nrow(d), exp(0.5 + sin(3 * d$x)))
 train <- d[1:350, ]; test <- d[351:500, ]
+# switch selects one smoother. Fit on train and score its predictions on test.
 fit <- switch(setting,
   "Backfitting" = vgam(y ~ s(x, df = 4), poissonff, data = train),
   "O-spline" = vgam(y ~ sm.os(x), poissonff, data = train),

@@ -6,6 +6,7 @@ d <- cars
 setting <- 0.5
 if (!requireNamespace("VGAMdata", quietly = TRUE))
   stop("Install VGAMdata to run the quantile example.")
+# tau selects the target percentile. Use 0.5 for the conditional median.
 fit <- vglm(dist ~ speed, VGAMdata::alaplace1(tau = setting), data = d,
   control = vglm.control(maxit = 500))
 grid <- data.frame(speed = seq(min(d$speed), max(d$speed), length.out = 100))

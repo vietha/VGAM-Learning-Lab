@@ -96,7 +96,7 @@ software_resources <- function() {
         'Use survey design information to estimate uncertainty for supported parametric VGAM models. This package is optional.')),
     shiny::tags$details(class='resource-requirements',shiny::tags$summary('Citing the software used in an analysis'),
       shiny::p('Run these commands in the R environment used for your analysis. Include the versions you used and follow the citation recommendations for each package.'),
-      r_example_block('for (pkg in c("VGAM", "VGAMdata", "VGAMextra")) {\n  print(packageVersion(pkg))\n  print(citation(pkg))\n}')))
+      r_example_block('# Record the version and recommended citation for each package.\nfor (pkg in c("VGAM", "VGAMdata", "VGAMextra")) {\n  print(packageVersion(pkg))\n  print(citation(pkg))\n}')))
 }
 
 workshop_resources <- function(workshop) {
@@ -176,13 +176,15 @@ chapter_sources <- function(x) {
     links <- c(links,setNames(paste0('https://doi.org/',ref[5]),paste(ref[2],ref[3])))
   }
   extra <- switch(x$id,
-    r_basics=c('R · Model matrices'='https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.matrix.html'),
+    r_basics=c('R · Annual discoveries'='https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/discoveries.html','R · Prediction'='https://stat.ethz.ch/R-manual/R-devel/library/stats/html/predict.lm.html'),
+    design=c('R · Model matrices'='https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.matrix.html'),
     glm=c('R · Generalized linear models'='https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html'),
     flation=c('VGAM release notes · Availability of zfpoisson()'='https://cran.r-project.org/web/packages/VGAM/NEWS'),
     software=c('VGAM release notes'='https://cran.r-project.org/web/packages/VGAM/NEWS'),
     companions=c('VGAMdata'='https://cran.r-project.org/package=VGAMdata','VGAMextra'='https://cran.r-project.org/package=VGAMextra','svyVGAM'='https://cran.r-project.org/package=svyVGAM'))
   links <- c(links,x$reading_links,extra,
-    setNames(paste0('https://cran.r-project.org/web/packages/',pkg,'/refman/',pkg,'.html'),paste(pkg,'reference manual')))
+    setNames(if(pkg == 'stats') 'https://stat.ethz.ch/R-manual/R-devel/library/stats/html/00Index.html' else
+      paste0('https://cran.r-project.org/web/packages/',pkg,'/refman/',pkg,'.html'),paste(pkg,'reference manual')))
   links[!duplicated(links)]
 }
 
@@ -207,6 +209,7 @@ applied_studies <- list(
     context='Researchers used multinomial regression in VGAM to compare several outcome groups with a resilient group. A coefficient describes a contrast with that reference. Would changing the reference also change which outcome the model predicts?',
     task='Use sepal width to predict species in the iris data. Fit the same model twice, changing only the reference species. Compare the coefficient headings and the largest difference between fitted probabilities.',
     code='library(VGAM)
+# Refit with a different denominator and compare the fitted probabilities.
 fit_species <- function(ref) {
   vglm(Species ~ Sepal.Width, multinomial(refLevel = ref), data = iris)
 }
@@ -223,6 +226,7 @@ max(abs(fitted(a) - fitted(b)))',
     context='A silent recorder could mean that birds were absent or that none were detected. The researchers used a zero-inflated beta-binomial model in VGAM. Five visits allow at most five detections, so the count has a fixed upper bound.',
     task='Suppose 80% of sites are occupied. At occupied sites, compare a fixed detection probability of 0.25 per visit with a probability that varies between sites according to a Beta(1, 3) distribution. Its mean is also 0.25. How often would all five visits be silent?',
     code='occupied <- 0.8
+# Evaluate zero detections in five visits under two detection models.
 fixed <- dbinom(0, size = 5, prob = 0.25)
 varying <- VGAM::dbetabinom.ab(0, size = 5, shape1 = 1, shape2 = 3)
 round((1 - occupied) + occupied * c(fixed = fixed, varying = varying), 3)',
@@ -235,6 +239,7 @@ round((1 - occupied) + occupied * c(fixed = fixed, varying = varying), 3)',
     code='data("xs.nz", package = "VGAMdata")
 years <- xs.nz$smokeyears
 counts <- table(years, useNA = "no")
+# Select year labels by name. Numeric indices would select positions.
 counts[as.character(c(9:11, 19:21))]',
     answer='The two windows contain 86, 512 and 69 reports, then 62, 508 and 35. A spike at ten years is consistent with rounding, but the table cannot tell us which individuals rounded. Compare the raw and restricted samples in the GAITD lesson before attributing a gap to reporting behaviour.')
 )

@@ -2,6 +2,7 @@
 library(VGAM)
 set.seed(149)
 data(trees, package = "datasets")
+# transform keeps Volume and adds a predictor on the log scale.
 d <- transform(trees, log_girth = log(Girth))
 fit <- vglm(Volume ~ log_girth, gamma2, data = d)
 grid <- data.frame(log_girth = seq(min(d$log_girth), max(d$log_girth), length.out = 100))

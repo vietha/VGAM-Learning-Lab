@@ -13,6 +13,7 @@ if(requireNamespace('rsconnect',quietly=TRUE)) {
 setwd(stage)
 source('tests/check_reproduction.R',chdir=FALSE)
 source('tests/check.R',chdir=FALSE)
+source('tests/check_applied.R',chdir=FALSE)
 source('tests/check_platform.R',chdir=FALSE)
 source('tests/check_categorical.R',chdir=FALSE)
 source('tests/check_chapter_layout.R',chdir=FALSE)

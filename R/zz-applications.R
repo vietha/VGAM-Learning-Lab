@@ -10,6 +10,7 @@ application_lessons <- list(
  r'(library(VGAM)
 data("machinists", package = "VGAM")
 N <- sum(machinists$ofreq)
+# ~ 1 fits a common rate. weights counts the people represented by each row.
 pois <- vglm(accidents ~ 1, poissonff(),
              weights = ofreq, data = machinists)
 nb <- vglm(accidents ~ 1, negbinomial(),
@@ -32,11 +33,13 @@ c(weighted = as.numeric(logLik(nb)), expanded = as.numeric(logLik(nb_expanded)))
   '6 · Practice the reasoning'=prose('Before reading the table, predict which model will put the most mass on zero at its own fitted parameters. Inspect all three fits, then write a conclusion that separates descriptive evidence from the claimed biological mechanism. Download the data and reproduce the zero predictions by inverting the fitted link predictors.')),
  r'(library(VGAM)
 data("lpossums", package = "VGAM")
+# Use the same frequencies for all three fits so their AIC values are comparable.
 pois <- vglm(number ~ 1, poissonff(), data = lpossums, weights = ofreq)
 nb <- vglm(number ~ 1, negbinomial(), data = lpossums, weights = ofreq)
 zip <- vglm(number ~ 1, zipoisson(), data = lpossums, weights = ofreq)
 c(Poisson = AIC(pois), NB = AIC(nb), ZIP = AIC(zip))
 coef(zip, matrix = TRUE)
+# With only intercepts, every row has the same two predictors. Extract one.
 eta <- predict(zip, type = "link")[1, ]
 pi <- plogis(eta[1]); lambda <- exp(eta[2])
 c(mean = (1-pi)*lambda, pzero = pi + (1-pi)*exp(-lambda))
@@ -55,6 +58,7 @@ c(observed_zeros = sum(subset(lpossums, number == 0)$ofreq),
  r'(library(VGAM)
 data("pneumo", package = "VGAM")
 d <- transform(pneumo, let = log(exposure.time))
+# cbind orders the counts by severity. parallel shares the slope across cutoffs.
 ord <- vglm(cbind(normal, mild, severe) ~ let,
   cumulative(parallel = TRUE, reverse = FALSE), data = d)
 mlm <- vglm(cbind(normal, mild, severe) ~ let,
@@ -64,6 +68,7 @@ constraints(ord)
 c(Ordinal = AIC(ord), Multinomial = AIC(mlm))
 new <- data.frame(let = log(30))
 eta <- predict(ord, newdata = new, type = "link")
+# Convert cumulative logits to probabilities, then subtract adjacent totals.
 F <- plogis(eta[1, ])
 p <- c(normal = F[1], mild = F[2]-F[1], severe = 1-F[2])
 p
@@ -81,9 +86,11 @@ sum(p)
  r'(library(VGAM)
 data("hunua", package = "VGAM")
 d <- data.frame(altitude = hunua$altitude, y = hunua$agaaus)
+# Compare a straight line and a smooth on the logit scale.
 linear <- vglm(y ~ altitude, binomialff(), data = d)
 smooth <- vgam(y ~ s(altitude, df = 3), binomialff(), data = d)
 grid <- data.frame(altitude = seq(min(d$altitude), max(d$altitude), length.out = 160))
+# Predict both probabilities at the same altitudes for a direct comparison.
 p1 <- as.numeric(predict(linear, grid, type = "response"))
 p2 <- as.numeric(predict(smooth, grid, type = "response"))
 matplot(grid$altitude, cbind(p1, p2), type = "l", lty = c(2, 1),

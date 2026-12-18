@@ -8,6 +8,7 @@ d[, 1:6] <- scale(d[, 1:6])
 f <- cbind(Pardlugu, Pardmont, Pardnigr, Pardpull) ~
   WaterCon + BareSand + FallTwig + CoveMoss + CoveHerb + ReflLux
 setting <- 2L
+# Bestof tries several starts for the same one-dimensional gradient.
 fit <- cqo(f, poissonff, data = d, Rank = 1, Bestof = setting,
   eq.tol = TRUE, trace = FALSE)
 result <- list(fit = fit, data = d, observed = depvar(fit),

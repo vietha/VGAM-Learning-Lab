@@ -153,10 +153,10 @@ course_cover <- function(x, registry) {
         tags$li('Check model assumptions, interpret fitting warnings and compare predictions against new observations.'),
         tags$li('Reproduce an analysis in R and explain the uncertainty and limitations of your conclusions.')),
       h2(id='guide','How to use this course'),
-      p('Start with the question in each lesson. In Explore, predict what will happen before changing a control. In Application, examine the data, run the analysis and compare the fitted results with your prediction. Download the R script to repeat the analysis or try a different assumption.'),
+      p('Start with the question in each lesson. In Explore, predict what will happen before changing a control. In Application, examine the data, run the analysis and compare the fitted results with your prediction. Open the downloaded script in RStudio. Run each expression from the top with Ctrl+Enter or Cmd+Enter. Lines starting with # are comments. After an assignment with <-, type the object name to inspect it.'),
       p('Open Prerequisites for related lessons, or find Mathematical Foundations in the menu. Use the exercises to check your reasoning. Your answers and progress are saved in this browser on this device. Clearing site data removes them.')),
     h2(id='routes','Choose your learning path'),
-    x$sections[['Explore the course']],
+    x$sections[['Explore the course']],path_ui('orientation'),
     tags$details(id='check',class='ex-section cover-practice',
       tags$summary('Optional review questions'),uiOutput('course_exercise')))
 }
@@ -458,6 +458,7 @@ x <- runif(600, -1, 1)
 mu <- plogis(-0.8 + 0.5*x)
 phi <- exp(3 + x)
 d <- data.frame(x, y = rbeta(length(x), mu*phi, (1-mu)*phi))
+# zero = 2 holds precision constant. Compare the second slope across fits.
 fixed <- vglm(y ~ x, betaff(zero = 2), data = d)
 varying <- vglm(y ~ x, betaff(zero = NULL), data = d)
 coef(fixed, matrix = TRUE)
@@ -490,7 +491,7 @@ fraction_server <- function(input,output){
   })
   output$fraction_code <- renderText({
     s <- shapes()
-    sprintf('pbeta(0.40, shape1 = %.2f, shape2 = %.2f, lower.tail = FALSE)',s[1],s[2])
+    sprintf('# lower.tail = FALSE returns the probability above the threshold.\npbeta(0.40, shape1 = %.2f, shape2 = %.2f, lower.tail = FALSE)',s[1],s[2])
   })
 }
 

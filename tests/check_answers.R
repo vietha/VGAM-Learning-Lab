@@ -2,7 +2,7 @@
 # its numeric prompts. No response keys or displayed rounded answers are inputs.
 source('app.R')
 expected <- list(
-  orientation=4*2, r_basics=80-5-3, glm=c(2+3*4,exp(log(6)),sqrt(9)),
+  orientation=4*2, r_basics=5-3.257, glm=c(2+3*4,exp(log(6)),sqrt(9)),
   gam_foundations=c(1+.8-.3,exp(log(2)),12+2*5),
   likelihood=c(6/.5-4/.5,2*(-21+25),1/sqrt(25)),
   vglm_framework=c(-1+.1*3,exp(log(4))^2,2*3-1),

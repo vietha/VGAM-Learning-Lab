@@ -7,6 +7,7 @@ d <- data.frame(day=as.Date(ap.mx$time,"%d/%m/%Y"),PM10=ap.mx$PM10,second=ap.mx[
 stopifnot(all(diff(d$day)==1))
 fit <- vglm(cbind(PM10,second)~1, VARff(VAR.order=1), data=d)
 B <- matrix(unname(coef(fit)[6:9]),2)
+# Check every eigenvalue of the lag matrix. The largest modulus must be below 1.
 radius <- max(Mod(eigen(B)$values))
 stopifnot(radius<1)
 p <- fitted(fit)

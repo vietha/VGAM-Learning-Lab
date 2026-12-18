@@ -9,11 +9,11 @@ orientation=bridge(c(1,2,3),'From a research question to a prediction',
   r"(P(Y>3\mid x)=1-\sum_{j=0}^3 P(Y=j\mid x))",
   'The vertical bar means that we hold the observed conditions x fixed. Add the probabilities of zero through three admissions, then subtract from one. Under a Poisson model with mean two, the four probabilities add to about 0.857. That leaves a 14.3% chance of needing extra beds.',
   'In R, ppois(3, 2, lower.tail = FALSE) computes the first answer. A fitted mean alone leaves the answer undetermined until you choose a distribution.'),
-r_basics=bridge(c(1,3,8),'Individual records and frequency weights',
-  'Suppose 30 people each answer a yes or no question and 12 say yes. A binary column, a pair of success and failure counts, and a proportion with a trial count can all encode this evidence. The meaning of one row changes across the three formats.',
-  r"(L(p)\propto p^{12}(1-p)^{18},\qquad \hat p=12/30)",
-  'Multiplying one contribution per person produces these exponents. The grouped binomial probability also includes a combinatorial constant independent of p. Both formats give 0.4, but a proportion alone does not retain the precision of the estimate.',
-  'Compare glm(cbind(yes, no) ~ 1, family=binomial) with the individual binary fit. Compare coefficient estimates and standard errors. Grouping can change likelihood constants and the saturated model, so raw deviances need care.'),
+r_basics=bridge(c(3,4),'Prediction and residuals for 1900',
+  'The year 1900 gives x = 0. Use predict(linear, newdata = data.frame(x = 0)) for the fitted mean. The record shows five discoveries. The residual is the observed count minus the fitted mean.',
+  r"(\widehat{y}=3.257-0.165(0)=3.257,\qquad e=5-3.257=1.743)",
+  'The line underpredicts the count by about 1.74. The command residuals(linear) gives this difference for every year. Because 1900 helped fit the line, this example checks the fit on known observations. A genuine forecast needs a later year held out from fitting.',
+  'Try 1910. Use x = 1 in newdata. The fitted mean is about 3.09. Use the full stored coefficients in R to avoid rounding errors.'),
 glm=bridge(c(2,3,5),'From a straight line to a count model',
   'A least-squares line can predict a negative count. For events observed over equal periods, suppose the conditional count follows a Poisson distribution. Its mean and variance both equal μ. We can keep the linear combination of predictors by applying it to the logarithm of μ.',
   r"(\begin{aligned}\log P(Y=y)&=y\log\mu-\mu-\log(y!)\\\eta&=\beta_0+\beta_1x=\log\mu\\\mu(x+1)/\mu(x)&=e^{\beta_1}\end{aligned})",
@@ -50,7 +50,7 @@ constraints=bridge(c(7,9),'Sharing an effect across predictors',
   'At b = log 1.2 both means increase by 20%. Baseline means of 5 and 20 then increase by 1 and 4 respectively. Equality on the link scale allows different absolute changes. Separate intercepts preserve those different starting levels.',
   'Replace the second entry of the constraint column by zero to exclude the age effect from the second predictor. Replace the column by the identity matrix to allow two free slopes. Inspect the matrix for the specific term in constraints(fit).'),
 design=bridge(c(7,5),'Stacking two equations for one observation',
-  'Consider two distinct intercepts and one shared slope. A subject with x = 3 contributes two predictor rows. Each row selects its own intercept, while both rows multiply the same final coefficient by three.',
+  'Consider two distinct intercepts and one shared slope. In Chapter 9 the shared slope used H = (1, 1)ᵀ. At x = 3, the product xH = (3, 3)ᵀ gives the last column of the design matrix below. Each row selects its own intercept, while both rows multiply the same final coefficient by three.',
   r"(\begin{pmatrix}\eta_1\\\eta_2\end{pmatrix}=\begin{pmatrix}1&0&3\\0&1&3\end{pmatrix}\begin{pmatrix}a_1\\a_2\\b\end{pmatrix})",
   'With intercepts 1 and −1 and slope 0.5 the predictors are 2.5 and 0.5. Stack a second subject’s block below this one to obtain four rows for two observations. These rows describe parameter equations for the original two sampling units.',
   'For a covariate x and constraint matrix H its block is xH. Repeated or redundant columns in the stacked matrix prevent unique estimation. Check the rank of the expanded design as well as the ordinary formula matrix.'),
@@ -263,7 +263,7 @@ nb_predictors_ui <- function() {
     div(class='lab-card',
       sliderInput('nb_mean_slope','Slope for log mean',-.7,.7,0,step=.05),
       sliderInput('nb_size_slope','Slope for log size',-1.5,1.5,1.4,step=.05),
-      plotOutput('nb_shift',height='310px'),textOutput('nb_contrast')),
+      uiOutput('nb_equations'),plotOutput('nb_shift',height='310px'),textOutput('nb_contrast')),
     prose('First leave the mean slope at zero. Increasing size reduces the peak at zero and concentrates mass around four. Then move both sliders together. A positive size slope can accompany increasing variance if the mean grows fast enough.'),
     tags$details(tags$summary('Reproduce a two-predictor fit in R'),
       r_example_block(textOutput('nb_demo_code',inline=TRUE)),
@@ -297,9 +297,18 @@ x <- rep(0:1, each = 500)
 mu <- 4 * exp(%.2f * x)
 size <- 2 * exp(%.2f * x)
 d <- data.frame(x, count = rnbinom(length(x), mu = mu, size = size))
+# zero = NULL lets each parameter have its own slope for the group indicator.
 fit <- vglm(count ~ x, negbinomial(zero = NULL), data = d)
 coef(fit, matrix = TRUE)
 constraints(fit)
+# Undo both log links to compare the groups in the original units.
 exp(predict(fit, newdata = data.frame(x = 0:1), type = "link"))',input$nb_mean_slope,input$nb_size_slope)
   })
 }
+
+# An optional derivation after learners have met likelihood and binary data.
+grouped_binary_example <- function() bridge(c(1,3,8),'Individual records and frequency weights',
+  'Suppose 30 people each answer a yes or no question and 12 say yes. A binary column, a pair of success and failure counts, and a proportion with a trial count can all encode this evidence. The meaning of one row changes across the three formats.',
+  r"(L(p)\propto p^{12}(1-p)^{18},\qquad \hat p=12/30)",
+  'Multiplying one contribution per person produces these exponents. The grouped binomial probability also includes a combinatorial constant independent of p. Both formats give 0.4, but a proportion alone does not retain the precision of the estimate.',
+  'Compare glm(cbind(yes, no) ~ 1, family=binomial) with the individual binary fit. Compare coefficient estimates and standard errors. Grouping can change likelihood constants and the saturated model, so raw deviances need care.')$body

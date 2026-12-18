@@ -2,6 +2,7 @@
 library(VGAM)
 set.seed(149)
 d <- data.frame(x = runif(600, -1, 1))
+# Give x a second name so constraints can assign it a separate dispersion effect.
 d$x_dispersion <- d$x
 d$mu <- exp(1 + 0.6*d$x)
 d$delta <- exp(0.4 - 0.5*d$x)

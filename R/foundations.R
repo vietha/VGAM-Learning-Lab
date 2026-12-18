@@ -79,6 +79,7 @@ fit <- vglm(y ~ x,
 coef(fit, matrix = TRUE)
 eta <- predict(fit, type = "link")
 colnames(eta)
+# Match each column name to its inverse link before computing the overall mean.
 pi_hat <- plogis(eta[, 1])
 lambda_hat <- exp(eta[, 2])
 mean_hat <- (1 - pi_hat)*lambda_hat
@@ -100,6 +101,31 @@ add_math_foundation(4,
   math_block('P(Y_i=y\\mid x_i)=\\begin{cases}\\pi_i+(1-\\pi_i)e^{-\\lambda_i},&y=0,\\\\(1-\\pi_i)\\dfrac{e^{-\\lambda_i}\\lambda_i^y}{y!},&y=1,2,\\ldots,\\end{cases}'),
   math_block('\\operatorname{E}(Y_i\\mid x_i)=(1-\\pi_i)\\lambda_i,\\qquad\\operatorname{Var}(Y_i\\mid x_i)=(1-\\pi_i)\\lambda_i(1+\\pi_i\\lambda_i)'),
   shiny::p('The first term in the zero probability comes from the structural-zero process; the second comes from an ordinary Poisson zero.'))
+nb_constraint_table <- function() {
+  choice <- function(assumption, H, family, extra = NULL) {
+    tags$tr(tags$th(scope='row',assumption),
+      tags$td(math_inline(paste0('\\begin{pmatrix}',H,'\\end{pmatrix}'))),
+      tags$td(tags$code(family),if(!is.null(extra))tagList(tags$br(),tags$code(extra))))
+  }
+  tagList(
+    p('For ',tags$code('vglm(y ~ x, family, data = d)'),', decide what can change with x. The rows of ',
+      math_inline('H_x'),' follow the predictors ',math_inline('\\log\\mu'),' and ',math_inline('\\log\\kappa'),
+      '. Both intercepts remain free.'),
+    div(class='table-wrap',tags$table(class='learning-table',
+      tags$thead(tags$tr(tags$th(scope='col','Assumption about x'),tags$th(scope='col',math_inline('H_x')),
+        tags$th(scope='col','Arguments to vglm()'))),
+      tags$tbody(
+        choice('Mean changes, size stays constant (fit a)',r'(1\\0)','negbinomial()'),
+        choice('Size changes, mean stays constant',r'(0\\1)','negbinomial(zero = 1)'),
+        choice('Mean and size have separate slopes (fit b)',r'(1&0\\0&1)','negbinomial(zero = NULL)'),
+        choice('Mean and size change by the same factor per unit of x',r'(1\\1)',
+          'negbinomial(zero = NULL),','constraints = list("(Intercept)" = diag(2), x = matrix(c(1, 1), ncol = 1))')))),
+    p('Suppose x is patient age. If average hospital stay increases with age, the variance can increase even with constant size because ',
+      math_inline('\\operatorname{Var}(Y\\mid x)=\\mu+\\mu^2/\\kappa'),
+      '. Try fit b if you expect x to change dispersion beyond this mean–variance relationship. Check the size slope and its standard error with ',
+      tags$code('summary(b)'),' before interpreting the extra effect.'))
+}
+chapters[[5]]$sections[['A concrete example: negative binomial']] <- nb_constraint_table()
 add_math_foundation(5,
   math_block('\\boldsymbol\\eta_i=\\boldsymbol\\omega_i+\\sum_{k=0}^{q}x_{ik}\\mathbf H_k\\boldsymbol\\gamma_k,\\qquad x_{i0}=1,\\quad\\mathbf H_k\\in\\mathbb R^{M\\times r_k}'),
   shiny::p('For term k, H has M rows, one for each predictor, and r free columns. The free coefficient vector has length r. Multiplication produces M contributions before the covariate value scales them.'),

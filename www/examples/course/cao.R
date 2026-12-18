@@ -8,6 +8,7 @@ d[, 1:6] <- scale(d[, 1:6])
 f <- cbind(Pardlugu, Pardmont, Pardnigr, Pardpull) ~
   WaterCon + BareSand + FallTwig + CoveMoss + CoveHerb + ReflLux
 setting <- 2L
+# Keep one gradient and let each species response bend along it.
 fit <- cao(f, poissonff, data = d, Rank = 1, Bestof = setting,
   df1.nl = 2.5, trace = FALSE)
 result <- list(fit = fit, data = d, observed = depvar(fit),

@@ -3,6 +3,7 @@ library(VGAM)
 set.seed(149)
 data(iris, package = "datasets")
 d <- iris
+# refLevel makes setosa the denominator of each fitted probability ratio.
 fit <- vglm(Species ~ Sepal.Length,
   multinomial(refLevel = "setosa"), data = d)
 p <- fitted(fit)

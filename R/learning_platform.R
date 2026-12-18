@@ -306,6 +306,7 @@ fit <- vglm(accidents ~ 1, negbinomial(),
             weights = ofreq, data = machinists)
 eta <- predict(fit, type = "link")
 colnames(eta)
+# Compare the two recovered parameters with the single fitted mean below.
 exp(eta[1, ])
 fitted(fit)[1, ])"),
       shiny::p('Both default links are logarithms. The fitted mean is about 0.483 accidents per machinist and size is about 0.474. The fitted response gives the mean alone. The second predictor still matters because size controls the spread.'))))
@@ -333,6 +334,7 @@ fitted(fit)[1, ])"),
 chapter_help_url <- function(x) {
   package <- if(is.null(x$help_package))'VGAM' else x$help_package
   topic <- x$help
+  if(package=='stats' && topic=='lm')return('https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html')
   if(package=='VGAMdata' && topic=='alaplace1')return('https://cran.r-project.org/web/packages/VGAMdata/refman/VGAMdata.html#topic+alaplace1')
   if(package=='VGAM'&&!is.null(model_catalogue)){
     hit<-vapply(strsplit(model_catalogue$Aliases,', ',fixed=TRUE),function(a)topic %in% a,logical(1))

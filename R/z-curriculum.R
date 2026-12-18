@@ -13,7 +13,9 @@ new_chapters <- list(
   'Score is slope; information is curvature'=rich(math_block(r'(\mathbf U(\boldsymbol\beta)=\frac{\partial\ell}{\partial\boldsymbol\beta},\quad \mathbf J(\boldsymbol\beta)=-\frac{\partial^2\ell}{\partial\boldsymbol\beta\,\partial\boldsymbol\beta^{\mathsf T}},\quad \mathcal I(\boldsymbol\beta)=\operatorname E[\mathbf J(\boldsymbol\beta)])'),prose('U is the score vector. J is observed information, the negative Hessian of log likelihood at the observed data. I is expected information under the model. Near a regular, identifiable maximum, inverse information approximates the covariance of the estimated coefficients. Boundary estimates and separation require further examination because these approximations can fail.'),math_block(r'(\widehat{\operatorname{Cov}}(\widehat{\boldsymbol\beta})\approx\mathcal I(\widehat{\boldsymbol\beta})^{-1},\qquad \widehat{\operatorname{SE}}(\widehat\beta_j)=\sqrt{[\widehat{\operatorname{Cov}}]_{jj}})')),
   'The same rate on the link scale'=rich(prose('Use the log link so the predictor can be any real number. The likelihood has not changed: it is being expressed in another coordinate. The score changes by the chain rule.'),math_block(r'(\eta=\log\lambda,\quad \ell(\eta)=\eta\sum_i y_i-ne^\eta-\sum_i\log(y_i!),\quad U(\eta)=\sum_i y_i-ne^\eta,\quad\mathcal I(\eta)=ne^\eta)'),prose('This is why a link is part of estimation as well as interpretation. The next lessons connect the vector of linked parameters to Fisher scoring and weighted least squares.'))),
  r'(y <- c(1, 3, 2, 6)
+# For each trial rate, add the log probabilities of the observed counts.
 loglik <- function(lambda) sum(dpois(y, lambda, log = TRUE))
+# maximum = TRUE finds the peak. Compare fit$maximum with mean(y).
 fit <- optimize(loglik, interval = c(0.01, 12), maximum = TRUE)
 c(numerical_MLE = fit$maximum, sample_mean = mean(y))
 lambda <- seq(0.1, 10, length.out = 200)
@@ -28,8 +30,10 @@ abline(v = mean(y), lty = 2)
  r'(set.seed(42)
 d <- data.frame(x = runif(120, -1, 1))
 d$y <- rpois(120, exp(0.3 + 0.6*d$x))
+# ~ x builds two columns, a column of ones and the observed x values.
 X <- model.matrix(~x, d)
 beta <- c(0, 0)
+# Recompute the working response z and weights mu at each step.
 for (iteration in 1:8) {
   eta <- drop(X %*% beta)
   mu <- exp(eta)
@@ -37,21 +41,24 @@ for (iteration in 1:8) {
   beta <- lm.wfit(X, z, w = mu)$coefficients
   print(c(iteration = iteration, beta))
 }
+# Compare the last printed pair with the intercept and slope from glm().
 coef(glm(y ~ x, poisson(), data = d))
 )', 'In Poisson log-link IRLS, what changes between iterations?',c('The fitted means, working weights and pseudo-response','The observed response values','The explanatory variables must be randomly redrawn'),'The observations stay fixed. The current coefficients determine new means, weights and working responses.'),
  design=course_lesson('Design matrices and predictor-specific covariates','See how data and constraints shape each predictor.',list(
-  'Small design: observations by explanatory terms'=rich(prose('model.matrix() converts a formula into a numerical design. A factor may produce several columns; an intercept is one column of ones. Count columns and free coefficients rather than treating the number of named variables as the model dimension.'),math_block(r'(\mathbf X\in\mathbb R^{n\times p},\qquad\mathbf x_i=(1,x_{i1},\ldots,x_{i,p-1})^{\mathsf T})')),
+  'Small design: observations by explanatory terms'=rich(prose('Recall the discoveries regression. The command model.matrix(~ x, d) puts a 1 and the decade value in each row. Multiplying the 1900 row (1, 0) by the coefficients gives the intercept. The 1910 row (1, 1) adds one slope.'),math_block(r'(\mathbf X\boldsymbol\beta=\boldsymbol\eta)'),prose('model.matrix() converts a formula into a numerical design. A factor may produce several columns; an intercept is one column of ones. Count columns and free coefficients rather than treating the number of named variables as the model dimension.'),math_block(r'(\mathbf X\in\mathbb R^{n\times p},\qquad\mathbf x_i=(1,x_{i1},\ldots,x_{i,p-1})^{\mathsf T})')),
   'Big design: stack predictors within each observation'=rich(prose('Here we order two predictors for observation 1 first, then two for observation 2. Group free coefficients by explanatory term. With no constraints, an intercept contributes two free coefficients and one slope contributes another two.'),math_block(r'(\mathbf D=\begin{pmatrix}1&0&x_1&0\\0&1&0&x_1\\1&0&x_2&0\\0&1&0&x_2\\\vdots&\vdots&\vdots&\vdots\end{pmatrix},\quad\boldsymbol\gamma=(a_0,b_0,a_1,b_1)^{\mathsf T},\quad\boldsymbol\eta=\mathbf D\boldsymbol\gamma)'),prose('The ordering is stated explicitly because a different stacking convention produces a different-looking matrix with the same model. Constraints replace the identity contribution for a term with its H matrix, reducing the number of free columns.')),
   'The xij facility allows predictor-specific values'=rich(math_block(r'(\boldsymbol\eta_i=\boldsymbol\omega_i+\sum_{k=1}^p\operatorname{diag}(x_{ik1},\ldots,x_{ikM})\mathbf H_k\boldsymbol\gamma_k)'),prose('Without the special facility, a term uses the same covariate value in every predictor. The xij facility allows the value itself to depend on the predictor index. This differs from sharing coefficients with H. Check the current vglm/control documentation before specifying xij and form2; their dimensions and term matching matter.')),
   'Offsets and identifiability'=rich(prose('An offset is known and has coefficient fixed at one. A regression coefficient is estimated. Duplicate free columns create a rank-deficient design, so more than one coefficient vector gives the same predictor. Constraint matrices must be full column rank, and the resulting combined design must contain enough independent information to estimate its free coefficients.'),math_block(r'(\operatorname{rank}(\mathbf H_k)=r_k,\qquad\operatorname{rank}(\mathbf D)=\text{number of free coefficients})'))),
  r'(x <- c(0, 1, 2)
 # Coefficient order: a0, b0, a1, b1
+# For each xi, bind two rows. The last two columns are xi times the identity.
 D <- do.call(rbind, lapply(x, function(xi)
   rbind(c(1, 0, xi, 0), c(0, 1, 0, xi))))
 gamma <- c(-1, 1, -2, 2)
 matrix(D %*% gamma, ncol = 2, byrow = TRUE)
 qr(D)$rank
 # A shared slope has three, rather than four, free coefficients.
+# The last column is now xi times the shared constraint column (1, 1).
 D_shared <- do.call(rbind, lapply(x, function(xi)
   rbind(c(1, 0, xi), c(0, 1, xi))))
 ncol(D_shared)
@@ -65,7 +72,9 @@ ncol(D_shared)
  r'(d <- datasets::warpbreaks
 small <- glm(breaks ~ wool, poisson(), data = d)
 full <- glm(breaks ~ wool + tension, poisson(), data = d)
+# Test the extra tension coefficients together under the Poisson assumption.
 anova(small, full, test = "LRT")
+# A ratio well above 1 calls the Poisson variance and the test into question.
 c(Pearson_dispersion = sum(residuals(full, type = "pearson")^2)/df.residual(full))
 AIC(small, full)
 plot(fitted(full), residuals(full, type = "pearson"),
@@ -78,6 +87,7 @@ abline(h = 0, lty = 2)
   'Where ordination fits'=rich(prose('The book develops reduced-rank VGLMs, constrained quadratic ordination and constrained additive ordination after VGAMs. rrvglm(), cqo(), cao() and rcim() address related but distinct structures. Use the book chapters and family documentation to develop these ideas into an ecological ordination analysis.'))),
  r'(C <- matrix(c(1, -0.5), ncol = 1)
 A <- matrix(c(0.8, -1.2), ncol = 1)
+# Multiply the weights by the transposed loadings. Check the rank with qr().
 B <- C %*% t(A)
 B
 qr(B)$rank
@@ -95,11 +105,13 @@ drop(A %*% (t(C) %*% x))
 set.seed(81)
 d <- data.frame(x = runif(300))
 d$y <- rnbinom(300, mu = exp(1 + d$x), size = 2)
+# Inspect the coefficient columns and term constraints before predicting.
 fit <- vglm(y ~ x, negbinomial(), data = d)
 coef(fit, matrix = TRUE)
 constraints(fit)
 eta <- predict(fit, type = "link")
 colnames(eta)
+# Undo both log links. Compare the recovered mean with response predictions.
 mu <- exp(eta[, 1]); size <- exp(eta[, 2])
 max(abs(mu - as.numeric(predict(fit, type = "response"))))
 head(data.frame(mu, size, variance = mu + mu^2/size))
@@ -112,6 +124,7 @@ packageVersion("VGAM")
   'Use the mechanism to choose the next question'=rich(prose('NB may describe heterogeneous rates. A ZIP model can represent a separate structural-zero process. Truncation conditions on a restricted support. GAITD combines structured changes at selected values. None of these interpretations follows from a histogram alone: account for exposure, dependence, sampling and how values were recorded.'))),
  r'(mu <- 4; size <- 2
 y <- 0:40
+# Keep the mean fixed and compare the probabilities at y = 0 and in the tail.
 p <- dpois(y, mu)
 nb <- dnbinom(y, mu = mu, size = size)
 matplot(y, cbind(p, nb), type = "b", pch = c(1, 16),

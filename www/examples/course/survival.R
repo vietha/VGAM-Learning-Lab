@@ -7,6 +7,7 @@ d$observed_time <- pmin(d$event_time,exp(0.8))
 d$event <- as.integer(d$event_time < exp(0.8))
 d$log_time <- pmin(log(d$event_time), 0.8)  # Keep censored values exactly at the threshold.
 # Normal log times with a fixed upper censoring threshold give a lognormal AFT model.
+# Upper uses log time, so the censoring time on the original scale is exp(0.8).
 fit <- vglm(log_time ~ x, tobit(Lower = -Inf,Upper = 0.8),data=d)
 grid <- data.frame(x = seq(-1,1,length.out=100))
 eta <- predict(fit,newdata=grid,type='link')

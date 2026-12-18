@@ -13,6 +13,7 @@ math_library <- list(
     r"(k <- 0:2
 p <- dbinom(k, 2, a)
 barplot(p, names.arg=k, ylim=c(0,1), xlab="Failures", ylab="Probability", col="#17634b")
+# Index 1 represents zero failures. Condition on one or two failures.
 p[3] / sum(p[2:3]))",
     'At either end of the slider the middle bar shrinks. Exactly one failure is most likely at a failure probability of one half. The calculation returns the conditional probability of two failures.',
     'If both inspections always fail together, can we multiply their marginal failure probabilities?',
@@ -25,6 +26,7 @@ p[3] / sum(p[2:3]))",
     'Poisson rate',c(.5,8,2,.5),
     r"(k <- 0:20
 plot(k, ppois(k,a), type="s", xlab="Count", ylab="Cumulative probability", ylim=c(0,1))
+# qpois finds the first count where cumulative probability reaches 0.5.
 abline(h=.5, v=qpois(.5,a), col="#17634b", lty=2)
 qpois(.5,a))",
     'The median moves in integer jumps as the rate changes continuously. In R the prefixes d, p, q and r select mass or density, cumulative probability, quantiles and random sampling.',
@@ -37,6 +39,7 @@ qpois(.5,a))",
     'Suppose equally common groups have Poisson means 2 and 6. Their average conditional variance is 4. Their means vary around 4 with variance 4. Total variance is 8. Pooling can create a variance larger than the mean even with perfect conditional Poisson models.',
     'Second group mean',c(2,12,6,.5),
     r"(m <- c(2,a)
+# For each Poisson group the conditional variance equals its mean.
 within_group <- mean(m)
 between <- mean((m-mean(m))^2)
 barplot(c(within_group,between,within_group+between), names.arg=c("Within","Between","Total"), col="#17634b",ylab="Variance")
@@ -52,6 +55,7 @@ within_group + between)",
     'Population correlation',c(-.95,.95,.5,.05),
     r"(set.seed(41)
 x <- rnorm(300)
+# Combine a shared component with independent noise.
 y <- a*x + sqrt(1-a^2)*rnorm(300)
 plot(x,y,pch=16,col="#17634b77",xlim=c(-4,4),ylim=c(-4,4))
 cor(x,y))",
@@ -65,6 +69,7 @@ cor(x,y))",
     'Starting at probability 0.2 gives odds 0.25. Adding log(2) doubles the odds to 0.5 and gives probability 1/3. Starting at 0.5 instead gives probability 2/3.',
     'Change in log odds',c(-2,2,.7,.1),
     r"(p <- seq(.001,.999,length.out=300)
+# Add the shift on the logit scale, then transform back to probability.
 q <- plogis(qlogis(p)+a)
 plot(p,q,type="l",lwd=2,col="#17634b",xlab="Initial probability",ylab="New probability")
 abline(0,1,lty=2)
@@ -81,6 +86,7 @@ plogis(qlogis(.2)+a))",
     r"(x <- seq(-4,4,length.out=301)
 p <- plogis(a)
 plot(x,plogis(x),type="l",ylab="Probability")
+# abline takes the intercept first and the tangent slope second.
 abline(p-a*p*(1-p),p*(1-p),col="#17634b",lwd=2)
 points(a,p,pch=19)
 p*(1-p))",
@@ -94,6 +100,7 @@ p*(1-p))",
     'Suppose every observed x equals 2. Then the intercept and slope pairs (3, 4) and (5, 3) both give 11 for every observation. Including x = 0 distinguishes them immediately. This is why the available covariate values matter for rank.',
     'Off-diagonal entry',c(-1,1,.5,.1),
     r"(A <- matrix(c(1,a,a,1),2)
+# Inspect the eigenvalues to see when a direction collapses.
 v <- eigen(A,symmetric=TRUE)$values
 barplot(v,names.arg=c("Larger","Smaller"),ylim=c(0,2),ylab="Eigenvalue",col="#17634b")
 qr(A)$rank)",
@@ -107,6 +114,7 @@ qr(A)$rank)",
     'Seven successes in ten trials give an estimate of 0.7. Repeating the same proportions with 70 successes in 100 trials leaves the estimate unchanged and multiplies information by ten.',
     'Number of trials at 70% success',c(10,100,20,10),
     r"(p <- seq(.01,.99,.001)
+# Hold the observed number of successes fixed while varying p.
 ll <- dbinom(round(.7*a),a,p,log=TRUE)
 plot(p,ll-max(ll),type="l",ylim=c(-10,0),ylab="Relative log likelihood",col="#17634b")
 abline(v=.7,lty=2)
@@ -121,6 +129,7 @@ a/(.7*.3))",
     'For a single Poisson mean with observed average 4 and current mean 2, the log-scale step is (4 − 2)/2 = 1. The new mean is 2 exp(1) ≈ 5.44. Overshooting is possible even with a correct derivative.',
     'Initial mean',c(1,8,2,.5),
     r"(b <- log(a)
+# Each update uses the previous log mean. exp() returns it to the count scale.
 for(i in 1:7) b[i+1] <- b[i]+4/exp(b[i])-1
 plot(0:7,exp(b),type="b",ylim=range(c(3,5,exp(b))),xlab="Iteration",ylab="Mean")
 abline(h=4,col="#17634b",lty=2)
@@ -135,6 +144,7 @@ exp(tail(b,1)))",
     'An estimated log rate ratio of 0.4 with standard error 0.15 gives a 95% Wald interval from 0.106 to 0.694. Exponentiating both endpoints yields a rate ratio interval of about 1.11 to 2.00.',
     'Standard error',c(.05,.5,.15,.01),
     r"(b <- .4
+# Build the interval on the log scale before exponentiating both endpoints.
 ci <- b+c(-1,1)*1.96*a
 plot(b,1,xlim=c(-.7,1.5),ylim=c(.8,1.2),yaxt="n",ylab="",xlab="Log rate ratio",pch=19)
 segments(ci[1],1,ci[2],1,lwd=3,col="#17634b")
@@ -149,7 +159,8 @@ exp(ci))",
     'A smaller deviance indicates a closer fit to the training data. Compare information criteria only for models fitted to the same observations with compatible likelihoods and constants. A change in the response scale can invalidate the comparison.',
     'A model adding two coefficients and gaining three log-likelihood units changes AIC by −6 + 4 = −2. With 100 observations the BIC change is −6 + 2 log(100) ≈ 3.21. The two criteria favor different models.',
     'Log-likelihood gain for two extra parameters',c(0,8,3,.25),
-    r"(delta <- -2*a+c(4,2*log(100))
+    r"(# Subtract twice the likelihood gain from each penalty increase.
+delta <- -2*a+c(4,2*log(100))
 barplot(delta,names.arg=c("AIC","BIC"),ylim=c(-13,10),col="#17634b",ylab="New minus old")
 abline(h=0)
 delta)",
@@ -167,6 +178,7 @@ x <- seq(0,1,length.out=60)
 y <- sin(6*x)+rnorm(60,sd=.35)
 B <- splines::bs(x,df=14,intercept=TRUE)
 D <- diff(diag(ncol(B)),differences=2)
+# Here H is the smoother matrix. It maps observations to fitted values.
 H <- B %*% solve(crossprod(B)+10^a*crossprod(D),t(B))
 plot(x,y,pch=16,col="grey60")
 lines(x,H%*%y,col="#17634b",lwd=2)
@@ -233,6 +245,6 @@ math_server <- function(input,output) {
         'Local slope','Matrix rank','Fisher information','Final mean','Rate ratio interval','Changes in AIC and BIC','Effective degrees of freedom')
       paste(labels[i], '·',paste(signif(req(answer()),5),collapse='  /  '))
     })
-    output[[paste0('math_script_',i)]] <- renderText(paste0('a <- ',value(),'\n',m$script))
+    output[[paste0('math_script_',i)]] <- renderText(paste0('# ',m$control,' (slider value)\na <- ',value(),'\n',m$script))
   })
 }

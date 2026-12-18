@@ -541,3 +541,12 @@ body:has(#math-library[open]) {overflow:hidden}
   .spread-workspace {grid-template-columns:minmax(0,1fr);gap:1em}
   .spread-row h3 {align-items:baseline;font-size:1.18em}
 }
+
+/* Allow long formulas, R output and matrix blocks to scroll inside a narrow lesson. */
+.applied-lab, .case-paths, .applied-lab .shiny-input-container {min-width:0;max-width:100%}
+.applied-lab pre, .applied-lab .equation-block, .applied-lab .table-wrap {max-width:100%;overflow:auto}
+.applied-lab .download-row {flex-wrap:wrap;gap:.7rem}
+.case-paths li {margin:.45rem 0}
+.case-paths .math-link {white-space:normal;text-align:left}
+.applied-lab :focus-visible, .case-paths :focus-visible {outline:3px solid var(--green);outline-offset:3px}
+.selected-rows {border-left:3px solid var(--green);padding:.6rem .9rem;background:var(--panel)}

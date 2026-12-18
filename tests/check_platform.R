@@ -10,7 +10,12 @@ stopifnot(grepl('/grc.html$',chapter_help_url(course_registry$rcim)),
           endsWith(chapter_help_url(course_registry$quantiles),
                    '/VGAMdata.html#topic+alaplace1'),
           length(help('alaplace1',package='VGAMdata')) > 0,
-          all(unlist(study_routes) %in% course_order))
+          setequal(unlist(study_routes),setdiff(course_order,'orientation')),
+          !anyDuplicated(unlist(study_routes)))
+for (route in study_routes) stopifnot(!is.unsorted(match(route,course_order)))
+for (lesson in course_registry[-1]) {
+  stopifnot(any(grepl('^\\s*#',strsplit(lesson$code,'\n')[[1]])))
+}
 for (lesson in course_registry) {
   links <- chapter_sources(lesson)
   stopifnot(length(links)>=2, !anyDuplicated(links), all(nzchar(names(links))),

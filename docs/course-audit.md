@@ -5,10 +5,30 @@ The course has 55 chapters and 12 mathematical foundations lessons. The review c
 ## Findings and priorities
 
 1. **Correctness.** A quantile line could look plausible even when the optimizer had difficulty. The example now compares check loss with an independent minimization and flags unreliable inference. The nominal example uses a predictor with overlap between classes. The survival example handles the censoring boundary explicitly. Recheck warnings when changing package versions.
-2. **Learning sequence.** Keep the short GAM introduction before likelihood. It gives readers a visual reason to study smoothing before introducing penalties. Use Chapters 6–10 to connect parameters, links, estimation, constraints and design. Chapter 14 brings the five regression frameworks together. Keep software and validation at the end. The six routes in Chapter 1 let returning readers take shorter paths.
+2. **Learning sequence.** Keep the short GAM introduction before likelihood. It gives readers a visual reason to study smoothing before introducing penalties. Use Chapters 6–10 to connect parameters, links, estimation, constraints and design. Chapter 14 brings the five regression frameworks together. Keep software and validation at the end. The nine routes in Chapter 1 let returning readers take shorter paths.
 3. **Lesson structure.** Start with a question about the observations. State the prediction target before the equation. Introduce notation where it appears, then show one calculation. Give each experiment a prediction, one change and a result to inspect. Keep scripts beside the activity and put assessment after interpretation. The introduction and parameter-space lab warrant their own layouts.
 4. **Interaction.** Hidden output could swallow the first fit request. Results now appear after a successful run and disappear when settings become stale. Resetting lab inputs is separate from clearing exercise history. Check the skip link, current chapter, keyboard focus and wrapping tabs after navigation changes.
 5. **Next teaching review.** Ask new learners to recover two parameters in Chapter 7, explain a denominator in Chapter 33 and interpret a warning in Chapter 36 without help. Check whether they can transfer the reasoning to Chapter 54. Prioritize ambiguous answers and misleading plots over additional topics. Test with a screen reader and real touch devices before claiming accessibility conformance.
+
+## Coverage and remaining limits
+
+The [course map](course-map.csv) records source links, prerequisites, objectives, R topics, activities and assessment counts for all chapters and mathematics lessons. Regenerate from the project root after editing the registry with `Rscript tools/course_map.R`.
+
+- Chapters 6–11 link parameter changes to probabilities, working quantities, constraints, design rows and uncertainty. The paired example uses the installed vglm help example as a starting point, with each simulated response generated from its own measurement.
+- The ZIP lesson distinguishes hurdles before its comparison exercise. The downloadable comparison conditions all four models on the same observations. Positive-only sampling is a separate analysis in Chapter 53.
+- The book’s advanced working-weight algorithms, bias reduction, and several specialised regression variants remain further reading. The doubly constrained reduced-rank example constructs restrictions only. Workshop and time-series extensions are identified separately.
+- The extra visualisations are illustrations. The asymmetric gradient curve and GEV shape sensitivity bands do not estimate parameters or quantify sampling uncertainty.
+
+## Learner evaluation protocol
+
+Recruit three to five readers who know basic R but have not used VGAM. Start each task in a fresh browser profile and let the reader work without coaching. Record the first point of confusion, any hint needed and the explanation in their own words.
+
+1. Ask them to fit a size-only slope and show how one observation enters the two predictors. Look for an unchanged mean and a zero in the correct row of the slope block.
+2. Ask why the joint tension test might overstate precision. Look for a comparison of Pearson dispersion with one and a defensible follow-up.
+3. Ask them to choose between ZIP, hurdle and positive-only models for a survey excluding zeros. Look for a sampling argument and recognition that unconditional AIC values no longer apply.
+4. Ask them to reproduce the selected fit from a clean R session and explain its predictions. Record whether they can identify the response scale without assistance.
+
+Treat these as proposed tasks until actual participants have completed them. Resolve any incorrect statistical interpretation observed repeatedly before public release.
 
 ## Evidence and limits
 
@@ -27,7 +47,7 @@ Each row gives the distinction a learner should be able to demonstrate. Use thes
 | Chapter | Topic | Evidence to ask for |
 |---|---|---|
 |1|Introduction|Choose a route from the response and the question.|
-|2|R and data|Reconcile grouped frequencies with the observation count.|
+|2|First regression in R|Predict a mean for 1900 with lm(), explain a residual and distinguish rows from frequency counts.|
 |3|LM and GLM|Compare an identity mean with an inverse-linked mean on the same scale.|
 |4|GAM|Locate the smooth in the predictor and identify the link.|
 |5|Likelihood|Derive the Poisson rate estimate before changing scale.|

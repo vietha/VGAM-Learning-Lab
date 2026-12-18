@@ -8,6 +8,7 @@ if(setting=="GARCH"){
     GARCHmodel=list(omega=.1,ARCHcoef=.2,GARCHcoef=.7),type.TS="GARCH"))
   fit <- vglm(y~1,ARMAX.GARCHff(GARCHorder=c(1,1),type.TS="GARCH"))
   b <- coef(fit)
+  # Column 2 gives conditional variance. Check that it stays positive.
   h <- predict(fit)[,2]
   stopifnot(all(h>0),all(b[4:5]>=0),sum(b[4:5])<1,abs(b[3])<1)
   parameters <- data.frame(ARCH=b[4],GARCH=b[5],Persistence=sum(b[4:5]),row.names=NULL)

@@ -9,6 +9,7 @@ y <- cumsum(as.numeric(arima.sim(list(ar=.6,ma=.45),180))) + .5*x
 d <- data.frame(y,x,split=rep(c("Training","Test"),c(150,30)))
 train <- d[1:150,]
 use_x <- setting=="with"
+# The three orders specify one AR lag, one difference and one MA lag.
 fit <- vglm(if(use_x) y~x else y~1, ARIMAXff(order=c(1,1,1),diffCovs=use_x), data=train)
 b <- coef(fit)
 stopifnot(all(abs(b[3:4])<1))

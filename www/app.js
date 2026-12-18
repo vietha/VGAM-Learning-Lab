@@ -80,6 +80,10 @@ document.addEventListener('click',function(event){
   const root=document.querySelector('.study-tabs');if(!root)return;
   event.preventDefault();
   const tab=findStudyTab(link.dataset.studyTab);
+  if (link.dataset.openCode) {
+    const code = root.querySelector('.tab-pane[data-value="practice"] details.application-code');
+    if (code) code.open = true;
+  }
   if(tab){tab.click();tab.scrollIntoView({block:'nearest',inline:'nearest'});root.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
 });
 

@@ -8,6 +8,7 @@ d[, 1:6] <- scale(d[, 1:6])
 f <- cbind(Pardlugu, Pardmont, Pardnigr, Pardpull) ~
   WaterCon + BareSand + FallTwig + CoveMoss + CoveHerb + ReflLux
 setting <- 1L
+# Rank sets the number of gradients shared by the species.
 fit <- rrvglm(f, poissonff, data = d, Rank = setting, Bestof = 2)
 full <- vglm(f, poissonff, data = d)
 result <- list(fit = fit, data = d, observed = depvar(fit),

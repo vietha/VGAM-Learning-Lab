@@ -74,7 +74,7 @@ This distinction matters in a **vector generalized linear model (VGLM)**. A zero
 <summary>View all 55 chapter titles</summary>
 
 1. Introduction
-2. R, Data and Reproducible Analysis
+2. First Steps in Linear Regression with R
 3. From Linear Models (LMs) to Generalized Linear Models (GLMs)
 4. From GLMs to Generalized Additive Models (GAMs)
 5. Likelihood, Score and Information
@@ -145,11 +145,20 @@ Previously completed chapter quizzes count toward the corresponding original que
 ## Study tools
 
 - Open **Prerequisites** for links to earlier chapters and relevant mathematics. Open **Menu → Mathematical Foundations** for lessons on probability, likelihood, calculus, matrix algebra, inference and smoothing. Close the lesson to return to your analysis.
-- Chapter 1 offers six routes through the course. Chapter 14 compares LM, GLM, GAM, VGLM and VGAM.
+- Chapter 1 offers nine topic routes and four case studies. Under Exercises in the final chapter of each case, download its complete R analysis. Chapter 14 compares LM, GLM, GAM, VGLM and VGAM.
 - **Explore** lets you change a quantity and watch the result. **Application** chapters let you fit models to real or simulated data. Where a Run button appears, run the analysis again after changing a setting.
 - **View R code** reveals the script beside the example. Copy the code or download the script and, where available, the data. Try the [ordinal regression comparison](www/examples/course/ordinal_families.R) or the [sleep duration analysis](www/examples/course/gaitd_sleep.R).
 - **Menu → Find a model** searches help topics from the installed version of VGAM. Use this when you know a function name or want to compare families beyond the worked examples.
 - **Menu → Resources** collects journal articles, CRAN manuals, dataset descriptions and a chapter reading guide. **Menu → Settings** adjusts text size and background. Reading preferences are saved in your browser.
+
+### Guided investigations
+
+- Open Explore in Chapters 2–4 to fit a straight line, a Poisson GLM and a smooth Poisson GAM to the same century of recorded discoveries. Change the year or smoothing setting and download the matching R script.
+
+- In Chapters 9 and 10, choose a slope restriction. Compare the hypothetical slopes with a fitted model, select an observation and reproduce its two predictions. Switch to paired measurements to inspect `xij`.
+- In Chapter 11, compare a baseline with a deliberately difficult sample. Chapter 24 scores four count models on identical test data.
+- In Chapter 53, select a dataset, family and predictors. The app generates the same standalone script it runs. A change of model hides stale results.
+- Eleven supplementary challenges provide feedback without changing the 528 graded items. The [curriculum map](docs/course-map.csv) connects all 67 lessons to teaching goals, R topics and resources. Refresh it with `Rscript tools/course_map.R`.
 
 ## Reproducibility and testing
 

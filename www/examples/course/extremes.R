@@ -3,6 +3,7 @@ library(VGAM)
 set.seed(149)
 data(oxtemp, package = "VGAM")
 d <- oxtemp
+# ~ 1 fits a single distribution to all annual maxima.
 fit <- vglm(maxtemp ~ 1, gevff, data = d)
 result <- list(fit = fit, data = d, observed = d$maxtemp,
   predicted = fitted(fit))

@@ -5,6 +5,7 @@ set.seed(44)
 data(ap.mx, package="VGAMextra", envir=environment())
 day <- as.Date(ap.mx$time,"%d/%m/%Y")
 stopifnot(all(diff(day)==1))
+# Drop the first PM10 value and last temperature to align today with yesterday.
 d <- data.frame(day=day[-1],y=ap.mx$PM10[-1],x=head(ap.mx$temp,-1))
 family <- if(setting=="ARX") ARXff(order=1) else ARMAXff(order=c(1,1))
 fit <- vglm(y~x, family, data=d)

@@ -70,7 +70,7 @@ course_terms <- function() {
 }
 chapter_primary_terms <- function(x) {
   if(!is.null(x$terms))return(x$terms)
-  specific<-list(r_basics=c('support','likelihood'),vglm_framework=c('VGLM','link'),orientation=c('VGAM','VGLM'),glm=c('LM','GLM','link'),gam_foundations=c('GAM','EDF'),
+  specific<-list(r_basics=c('LM'),vglm_framework=c('VGLM','link'),orientation=c('VGAM','VGLM'),glm=c('LM','GLM','link'),gam_foundations=c('GAM','EDF'),
     likelihood=c('likelihood','MLE'),links=c('link','VGLM'),irls=c('IRLS','MLE'),constraints=c('constraint','VGLM'),
     design=c('constraint','VGLM'),inference=c('SE','CI','AIC'),smooth=c('VGAM','GAM'),penalized=c('VGAM','EDF','UBRE'),
     reducedrank=c('RR-VGLM','latent'),rr_fit=c('RR-VGLM','latent'),drr=c('DRR-VGLM','constraint'),rcim='RCIM',cqo='CQO',cao='CAO',

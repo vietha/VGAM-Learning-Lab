@@ -2,21 +2,39 @@
 # New lesson definitions and experiment registration live here; legacy lessons are imported once.
 build_course_registry <- function(existing) {
   extra <- list()
-  extra[["r_basics"]] <- lesson("R, Data and Reproducible Analysis", "Begin with observations, variables and a modelling question.", "30–45 min",
-    c("Explain r, data and reproducible analysis", "Connect the equations to assumptions and fitted quantities", "Interpret results and identify limitations"),
-    list("Model and assumptions" = prose("An observation is a sampling unit, not necessarily a row. Frequency tables represent many units per row; grouped binomial responses represent trials. Record response units, predictor units, missingness and the sampling process before fitting. Factors encode categories; their reference levels change coefficient interpretation."),
-      "Mathematical formulation" = math_block("\\mathbf X=\\operatorname{model.matrix}(\\text{formula},\\text{data}),\\qquad \\boldsymbol\\eta=\\mathbf X\\boldsymbol\\beta"),
-      "Application and interpretation" = prose("Use str(), summary(), table() and model.matrix() before vglm(). Select complete observations deliberately and report how many were removed. Frequency weights repeat observations; survey weights have a different inferential role."),
-      "Diagnostics and limitations" = prose("A random seed makes simulated draws repeatable within a software environment; sessionInfo() and package versions are also needed. Missingness can change the target population and bias an analysis.")),
-    "library(VGAM)\nhelp(\"vglm\", package = \"VGAM\")\ndata(warpbreaks)\nstr(warpbreaks)\nmodel.matrix(~ wool + tension, warpbreaks)\nsessionInfo()\n", "What should be recorded before fitting?", c("The sampling unit, variable meanings and missing-data decisions","Only the number of columns","Only the final p-values"), 1L, "The sampling unit, variable meanings and missing-data decisions. A random seed makes simulated draws repeatable within a software environment; sessionInfo() and package versions are also needed. Missingness can change the target population and bias an analysis.", help="vglm")
+  extra[["r_basics"]] <- lesson("First Steps in Linear Regression with R", "Annual discoveries and a first fitted line", "25–35 min",
+    c("Inspect the data", "Fit a line", "Interpret the prediction"),
+    list(
+      "Model and assumptions" = rich(
+        prose('The built-in discoveries series in R gives a count for each year from 1860 to 1959. One row represents a year. The response is the count, and the predictor is time.'),
+        prose('Start with a benchmark. The 100 years contain 310 discoveries, so predicting 3.1 for every year would ignore time completely. Can a straight line tell us something that one average misses?')),
+      "Mathematical formulation" = rich(
+        prose('Measure time in decades from 1900. This makes the equation easy to read. In 1900, x is 0. In 1910, x is 1. In 1890, x is −1.'),
+        math_block(r"(x=\frac{\mathrm{year}-1900}{10},\qquad \widehat{y}=b_0+b_1x)"),
+        prose('The hat marks a fitted value. The intercept b₀ gives the fitted mean in 1900. The slope b₁ tells us how much that mean changes in one decade. A negative slope describes a decline.'),
+        prose('Many lines could cross this cloud of points. Least squares chooses the line with the smallest sum of squared vertical gaps. Squaring prevents positive and negative gaps from cancelling.')),
+      "Application and interpretation" = rich(
+        prose('In lm(count ~ x, data = d), the response goes on the left of ~ and the predictor on the right. R includes an intercept automatically. Save the fitted model as linear so you can ask it several questions.'),
+        trend_code_ui('fit'),uiOutput('trend_coef'),
+        prose('In summary(linear), find the Estimate column in the coefficients table. The (Intercept) row gives 3.257. The x row gives −0.165. You can retrieve just these numbers with coef(linear).'),
+        prose('In words, the fitted mean falls by about 0.165 discoveries per decade. This is an average across the century. An individual year can still have many more discoveries than the preceding year.')),
+      "Diagnostics and limitations" = rich(
+        prose('Plot the residuals in year order. Positive residuals mean the line predicted too few discoveries. Negative residuals mean it predicted too many. Look for stretches of years on the same side of zero.'),
+        trend_code_ui('residual'),plotOutput('trend_residuals',height='260px'),uiOutput('residual_periods'),
+        prose('In 1860–1879 the line overpredicts by about 1.21 discoveries per year on average. In 1880–1899 it underpredicts by about 1.17. Such a reversal is a reason to investigate a changing trend. It cannot tell us whether the cause was scientific activity, recording practices or something else.'),
+        prose('All fitted means here are positive, but a straight line can fall below zero. Counts cannot. A single slope also forces the same change in every decade.'))),
+    trend_script('r_basics'), "What should be recorded before fitting?",
+    c("The sampling unit, variable meanings and missing-data decisions","Only the number of columns","Only the final p-values"), 1L,
+    "Here the sampling unit is a year. A recorded zero belongs in the analysis. A missing record needs investigation.", help="lm")
+  extra[["r_basics"]]$help_package <- "stats"
   extra[["r_basics"]]$id <- "r_basics"
   extra[["r_basics"]]$part <- "I · Regression foundations"
-  extra[["r_basics"]]$book_ref <- "Book §§1.5, 8.2"
+  extra[["r_basics"]]$book_ref <- "Book ch. 2 · Linear models and regression in R"
   extra[["r_basics"]]$source <- NA_integer_
   extra[["r_basics"]]$slide_pages <- NULL
   extra[["r_basics"]]$lab <- "none"
   extra[["r_basics"]]$experiment <- NULL
-  extra[["r_basics"]]$coverage <- "Theory and reference"
+  extra[["r_basics"]]$coverage <- "Interactive lesson"
   extra[["vglm_framework"]] <- lesson("The VGLM Framework", "One framework for several parameters and several response types.", "30–45 min",
     c("Explain the vglm framework", "Connect the equations to assumptions and fitted quantities", "Interpret results and identify limitations"),
     list("Model and assumptions" = prose("A GLM connects a conditional mean to one predictor. A VGLM connects M parameter functions to M predictors, with a common likelihood and a structured coefficient system. One response may require several parameters; several response columns may also be modelled jointly. The family determines how the response matrix is interpreted."),
@@ -367,11 +385,11 @@ build_course_registry <- function(existing) {
   registry[["flation"]]$code <- paste(readLines("www/examples/course/flation_fit.R",warn=FALSE),collapse="\n")
   registry[["flation"]]$sections[["Application and interpretation"]] <- prose("Fit the generally-flated Poisson law by explicit maximum likelihood. A simulated rate depends on x, while a constant delta moves zero mass relative to the Poisson reference. The positive conditional counts remain positive-Poisson. Compare the fitted unrestricted delta with the nested Poisson model using a likelihood-ratio statistic. This analysis runs without the newer zfpoisson() helper and is labelled as an explicit MLE implementation.")
   registry[["flation"]]$sections[["Diagnostics and limitations"]] <- prose("The likelihood optimization uses stated numerical bounds and checks convergence. An active bound requires investigation before inference. The LR chi-squared approximation assumes an identifiable interior solution and adequate sample size. Simulation exposes the generating truth; a real fitted delta does not identify the mechanism behind excess or deficient zeros. The package-native zfpoisson() workshop example requires VGAM 1.1-15 or later.")
-  registry[["r_basics"]]$code <- "data(warpbreaks, package=\"datasets\")\nstr(warpbreaks)\nwith(warpbreaks, table(wool, tension))\nhead(model.matrix(~ wool + tension, warpbreaks))\nsessionInfo()"
-  registry[["vglm_framework"]]$code <- "library(VGAM)\ndata(cars)\nfit <- vglm(dist ~ speed, uninormal(zero=NULL), data=cars)\neta <- predict(fit, type=\"link\")\nhead(cbind(mean=eta[,1], SD=exp(eta[,2])))\ncoef(fit, matrix=TRUE)\nconstraints(fit)"
+  registry[["factor_predictors"]]$intro_data_code <- "data(warpbreaks, package=\"datasets\")\n# Run each line in order. Look for factor levels in the output of str().\nstr(warpbreaks)\nwith(warpbreaks, table(wool, tension))\n# Read the first six rows. Each indicator compares a level with its reference.\nhead(model.matrix(~ wool + tension, warpbreaks))\nsessionInfo()"
+  registry[["vglm_framework"]]$code <- "library(VGAM)\ndata(cars)\n# zero = NULL lets speed enter both the mean and log SD equations.\nfit <- vglm(dist ~ speed, uninormal(zero=NULL), data=cars)\neta <- predict(fit, type=\"link\")\n# Keep the mean as fitted and undo the log link only for the second column.\nhead(cbind(mean=eta[,1], SD=exp(eta[,2])))\ncoef(fit, matrix=TRUE)\nconstraints(fit)"
   registry[["gam_foundations"]]$code <- "set.seed(149)\nx <- seq(-1,1,length.out=200)\ny <- sin(3*x)+rnorm(200,sd=0.3)\nB <- splines::bs(x,df=8,intercept=TRUE)\nD <- diff(diag(ncol(B)),differences=2)\nS <- crossprod(D)\ncurve <- function(lambda) drop(B %*% solve(crossprod(B)+lambda*S,crossprod(B,y)))\nplot(x,y,col=\"grey60\")\nlines(x,curve(0.1),col=\"darkgreen\",lwd=2)\nlines(x,curve(100),col=\"orange\",lwd=2)\n# Large lambda penalizes second differences more strongly."
   registry[["drr"]]$code <- "library(VGAM)\n# Two separate covariate groups for two latent axes:\nH_C1 <- rbind(c(1,0), c(0,1), c(0,0), c(0,0))\nH_C2 <- rbind(c(0,0), c(0,0), c(1,0), c(0,1))\ncrossprod(H_C1,H_C2) # Orthogonal, disjoint subspaces\n# A complete DRR fit also needs compatible H.A.thy and corner constraints.\n# The Reduced-Rank VGLMs application supplies a fitted ordinary baseline.\nnames(formals(VGAM::rrvglm.control))"
-  registry[["companions"]]$code <- "for (pkg in c(\"VGAM\",\"VGAMdata\",\"VGAMextra\",\"svyVGAM\")) {\n  available <- requireNamespace(pkg,quietly=TRUE)\n  cat(pkg, if(available) as.character(packageVersion(pkg)) else \"not installed\", \"\\n\")\n}\n# Install optional packages deliberately; the app does not install them."
+  registry[["companions"]]$code <- "# Test each package without attaching it. Only read versions for available packages.\nfor (pkg in c(\"VGAM\",\"VGAMdata\",\"VGAMextra\",\"svyVGAM\")) {\n  available <- requireNamespace(pkg,quietly=TRUE)\n  cat(pkg, if(available) as.character(packageVersion(pkg)) else \"not installed\", \"\\n\")\n}\n# Install optional packages deliberately; the app does not install them."
   registry[["quantiles"]]$help_package <- "VGAMdata"
   registry[["penalized"]]$sections[["Penalized score equations"]] <- shiny::tags$details(
     shiny::tags$summary("Optional derivation: from a penalty to a working solve"),

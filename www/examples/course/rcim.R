@@ -6,6 +6,7 @@ data(auuc, package = "VGAM")
 # Rows and columns retain the labels supplied by the dataset.
 d <- as.matrix(auuc)
 setting <- 1L
+# Rank controls the association left after fitting row and column effects.
 fit <- rcim(d, family = poissonff, Rank = setting)
 null <- rcim(d, family = poissonff, Rank = 0)
 result <- list(fit = fit, data = as.data.frame(as.table(d)), observed = d,

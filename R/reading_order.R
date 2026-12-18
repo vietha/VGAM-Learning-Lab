@@ -9,10 +9,14 @@ reading_plan <- function() {
       'Three choices in regression'='A richer view of regression',
       'From observations to predictions'=c('context','worked','example'),
       'A path through the course'=c('Who this course is for','Learn by changing one thing at a time','Explore the course','Continue learning')),
-    r_basics=route('orientation',c('Identify the sampling unit and count the observations','Distinguish frequency weights from survey weights','Read the columns created by an R formula'),
-      'Rows, observations and variables'=c('model','context'),
-      'Frequency tables and individual records'=c('example','worked'),
-      'From an R formula to a design matrix'=c('Application and interpretation','formula','Diagnostics and limitations')),
+    r_basics=route('orientation',c('Inspect annual counts and identify the response','Fit a line with lm() and interpret its coefficients','Predict a mean and check residuals for patterns'),
+      'The prediction problem'='model',
+      'Exploring the data'='context',
+      'Understanding linear regression'='formula',
+      'Fitting and interpreting the model in R'='Application and interpretation',
+      'Predicting a mean and calculating a residual'='worked',
+      'Limitations of a straight line'='Diagnostics and limitations',
+      'Beyond linear regression'='example'),
     likelihood=route('glm',c('Turn independent probabilities into a likelihood','Estimate a Poisson rate from a sample','Interpret the score and curvature on two scales'),
       'Probability and likelihood'='Start from a probability model',
       'Maximum likelihood for a Poisson rate'='Work it out for one Poisson rate',
@@ -38,10 +42,10 @@ reading_plan <- function() {
       'Working responses for binary data'='worked',
       'From scalar weights to VGLM weight blocks'='Extend weights from scalars to blocks',
       'Convergence checks'='Convergence needs inspection'),
-    constraints=route('vglm_framework',c('Read the rows and columns of the coefficient matrix','Distinguish shared slopes from zero slopes','Verify a constraint using the fitted object'),
-      'Separate coefficients for each predictor'='The coefficient matrix',
-      'Shared slopes and fixed zeros'=c('context','worked','example'),
-      'The constraint matrix for one term'=c('Work through H, one term at a time','Mathematical foundation'),
+    constraints=route(c('vglm_framework','links'),c('Read the rows and columns of the coefficient matrix','Distinguish shared slopes from zero slopes','Verify a constraint using the fitted object'),
+      'Which slopes should be free?'='The coefficient matrix',
+      'Building the constraint matrix for one term'=c('Work through H, one term at a time','Mathematical foundation'),
+      'Interpreting shared slopes and fixed zeros'=c('context','worked','example'),
       'Negative binomial constraints in VGAM'=c('Two useful family arguments','A concrete example: negative binomial','Interpret before simplifying')),
     design=route(c('r_basics','constraints'),c('Construct one design row per observation','Stack the rows for several predictors','Recognize redundant columns and offsets'),
       'The ordinary regression design'='Small design: observations by explanatory terms',
@@ -74,7 +78,7 @@ reading_plan <- function() {
       'From environmental measurements to site scores'=c('formula','context'),
       'From site scores to species counts'=c('example','worked'),
       'Comparing fitted gradients'='Latent representation and identifiability'),
-    drr=route('reducedrank',c('Locate the loadings and weights in a reduced-rank model','Restrict an environmental gradient','Check the dimensions of both constraint matrices'),
+    drr=route('rr_fit',c('Locate the loadings and weights in a reduced-rank model','Restrict an environmental gradient','Check the dimensions of both constraint matrices'),
       'Ordinary and doubly constrained reduced rank'=c('model','example'),
       'Constraints on weights and loadings'=c('formula','context'),
       'A restricted matrix product'='worked',
@@ -92,7 +96,7 @@ reading_plan <- function() {
       'From quadratic to constrained additive ordination'=c('model','example'),
       'A smooth for each species'='formula',
       'Measuring asymmetry and checking the fit'=c('worked','context')),
-    location_scale=route('links',c('Separate changes in mean and standard deviation','Invert the scale link','Compute a conditional prediction interval'),
+    location_scale=route(c('links','constraints'),c('Separate changes in mean and standard deviation','Invert the scale link','Compute a conditional prediction interval'),
       'From a constant spread to a location–scale model'='model',
       'Two predictors for a normal response'=c('formula','example'),
       'Prediction intervals and tail probabilities'=c('worked','context')),
@@ -127,12 +131,12 @@ reading_plan <- function() {
       'The copula and the joint distribution'=c('model','formula'),
       'Independent and dependent extremes'=c('worked','example')),
     categorical=route('glm',c('Distinguish a categorical predictor from a categorical outcome','Decide whether order matters','Choose which probability to model'),
-      'The response and the predictors'='Response categories and explanatory factors',
+      'The response and the predictors'=c('Response categories and explanatory factors','Grouped binary observations'),
       'One outcome, several probabilities'=c('Begin with a probability vector','worked'),
       'Nominal and ordinal comparisons'=c('context','Four different probability targets','example'),
       'Choosing a family for the question'=c('Interpretation and limitations','Practical learning route')),
     factor_predictors=route(c('categorical','r_basics'),c('Find the reference group in a design matrix','Interpret a factor coefficient on the mean scale','Predict the effect of changing the reference'),
-      'From a factor to indicator columns'='Factors are part of the design matrix',
+      'From a factor to indicator columns'=c('Factors are part of the design matrix','Reading the reference levels'),
       'Group differences and ratios'=c('Interpret effects on the appropriate scale','example'),
       'The same predictions with a new reference'=c('worked','context'),
       'Factor coding and numeric transformations'='Skewed covariates and zeros'),
@@ -141,7 +145,7 @@ reading_plan <- function() {
       'From probability ratios to logits'='formula',
       'From logits back to probabilities'='worked',
       'Changing the reference category'='example'),
-    case_ordinal=route(c('categorical','nominal'),c('Define severity thresholds','Recover category probabilities by subtraction','Interpret grouped disease counts'),
+    case_ordinal=route(c('categorical','nominal','constraints'),c('Define severity thresholds','Recover category probabilities by subtraction','Interpret grouped disease counts'),
       'From unordered categories to ordered severity'='2 · Translate order into cumulative probabilities',
       'Cumulative logits and their direction'=c('context','example'),
       'The grouped likelihood for disease severity'='worked'),
@@ -186,7 +190,7 @@ reading_plan <- function() {
       'The zero-truncated Poisson distribution'='formula',
       'From observed captures to population size'=c('worked','example'),
       'Heterogeneous capture probabilities'='context'),
-    case_ecology=route(c('glm','gam_foundations'),c('Define the recorded presence event','Compare a linear and a smooth altitude effect','Distinguish occupancy from detection'),
+    case_ecology=route(c('categorical','smooth'),c('Define the recorded presence event','Compare a linear and a smooth altitude effect','Distinguish occupancy from detection'),
       'Recorded presence in the Hunua survey'='example',
       'A binary GLM with a linear altitude effect'='2 · Start with a linear effect on the log-odds scale',
       'A binary GAM with a smooth altitude effect'=c('3 · Allow a smooth predictor','context'),
@@ -219,11 +223,11 @@ reading_plan <- function() {
       'Inspecting a fitted object'=c('Use accessors rather than guessing slots','context'),
       'From coefficients to predictions'=c('worked','Mean prediction versus parameter recovery','example'),
       'Reproducing an analysis'=c('Keep the analysis reproducible','VGAM release notes')),
-    validation=route('inference',c('Separate training fit from prediction error','Choose a split that respects the sampling units','Compare probability forecasts using log loss'),
+    validation=route(c('inference','families','software'),c('Separate training fit from prediction error','Choose a split that respects the sampling units','Compare count predictions using the mean log score'),
       'Model fit and predictive accuracy'='model',
       'Training and test samples'='context',
       'Likelihood criteria and held-out scores'='formula',
-      'Logarithmic loss for a binary outcome'=c('worked','example')),
+      'From binary log loss to count predictions'=c('worked','example')),
     companions=route('software',c('Choose the package for a dataset, time series or survey','Explain why survey weights affect uncertainty','Apply a published modelling decision to a new example'),
       'VGAMdata, VGAMextra and svyVGAM'='model',
       'Frequency weights and survey weights'=c('worked','example'),
@@ -274,10 +278,13 @@ reading_plan <- function() {
 study_routes <- list(
   'Regression foundations'=c('r_basics','glm','gam_foundations','likelihood','vglm_framework','links','irls','constraints','design','inference','smooth','penalized','model_review'),
   'Counts and excess zeros'=c('families','case_counts','zip','case_zeros','vfl','gaitd','flation'),
-  'Categorical responses'=c('categorical','factor_predictors','nominal','case_ordinal','ordinal_families','partial_po','smooth_ordinal'),
-  'Ecology and ordination'=c('case_ecology','reducedrank','rr_fit','cqo','cao'),
+  'Categorical responses'=c('categorical','factor_predictors','nominal','case_ordinal','ordinal_families','partial_po','smooth_ordinal','case_ecology'),
+  'Reduced rank and ordination'=c('reducedrank','rr_fit','drr','rcim','cqo','cao'),
+  'Continuous responses and dependence'=c('location_scale','continuous','bivariate','copula'),
+  'Percentiles and extremes'=c('quantiles','expectiles','extremes'),
+  'Censoring and incomplete observation'=c('censored','survival','capture'),
   'Time series'=c('ts_start','ts_ar','ts_integrated','ts_var','ts_vol','ts_ecm'),
-  'Assessing a fitted model'=c('inference','boundary','software','validation','companions'))
+  'Inference at boundaries and model checks'=c('boundary','software','validation','companions'))
 
 course_overview <- function(registry) {
   tagList(p('Follow the foundations in order, or open a topic to find the lessons most relevant to your work.'),
@@ -293,17 +300,77 @@ course_overview <- function(registry) {
 
 # Short explanations immediately before notation that depends on an earlier idea.
 explain_steps <- function(registry) {
+  # Pose the problem before the terminology. Each question points to the chapter example.
+  questions <- c(
+    r_basics='How many discoveries would a straight line predict for 1900, and how close was it?',
+    glm='Does each decade add a fixed number of discoveries or multiply the expected count by a fixed factor?',
+    gam_foundations='Can the same count model describe both a rise and a fall in discoveries?',
+    likelihood='Which Poisson rate makes the observed counts of 1, 3, 2 and 6 most plausible?',
+    vglm_framework='How can a predictor change the spread of a response while leaving its mean unchanged?',
+    links='How can the same predictor value represent a probability in one equation and a rate in another?',
+    irls='When a rate depends on x, how does R find the intercept and slope, and when should it stop?',
+    constraints='Should x change the mean, the size parameter, or both?',
+    design='How can R use one slope in two equations while keeping separate intercepts?',
+    inference='Does tension help explain yarn breaks after accounting for wool, and can we trust the test?',
+    smooth='How can we estimate a curved effect when the response has several distribution parameters?',
+    penalized='Which curves follow a real trend, and which are following noise in the training sample?',
+    reducedrank='Could a few shared gradients explain how many species respond to their environment?',
+    rr_fit='How much do we gain by allowing two habitat gradients for four spider species?',
+    drr='How can we keep two groups of environmental variables on separate axes?',
+    rcim='Which enrolment counts are surprising after accounting for row and column totals?',
+    cqo='At what point along a habitat gradient is a species most abundant?',
+    cao='Does abundance drop faster on one side of the peak than on the other?',
+    location_scale='Does stopping distance become more variable as speed increases?',
+    families='Why might a Poisson model miss both zeros and unusually high counts?',
+    case_counts='Can a single accident rate explain both the zero counts and the high counts among machinists?',
+    zip='Could some observations be certain zeros while others come from a Poisson process?',
+    case_zeros='Can the positive possum counts help explain why so many sites recorded zero?',
+    continuous='How can we predict tree volume from girth while keeping predictions positive?',
+    bivariate='What does sepal length tell us about sepal width in the same flower?',
+    copula='How can two measurements become more dependent while their individual distributions stay fixed?',
+    categorical='Which question about severity calls for a single category probability, and which calls for a cumulative probability?',
+    factor_predictors='If we change the reference wool in R, should the predicted number of breaks change?',
+    nominal='How can sepal length help distinguish three iris species with no natural ordering?',
+    case_ordinal='How does exposure shift the probability of more severe disease?',
+    ordinal_families='Should exposure predict severity above a cutoff or progression among workers who reached that cutoff?',
+    partial_po='Can age have a common effect across severity thresholds while another effect varies?',
+    smooth_ordinal='Can the relationship between age and severity bend while remaining shared across thresholds?',
+    quantiles='How far should we allow for stopping if we want to cover most cars at a given speed?',
+    expectiles='What changes when a large prediction error costs much more than a small one?',
+    extremes='How can annual temperature maxima help us estimate the risk of a rare hot year?',
+    censored='If every measurement below zero is recorded as zero, what happens to the estimated slope?',
+    survival='How can someone whose event has yet to occur contribute to an estimate of event time?',
+    capture='How many individuals might we have missed if our records only include those seen at least once?',
+    case_ecology='Does the probability of recording a plant rise steadily with altitude or peak partway up?',
+    vfl='Can a factor change the average length of a hospital stay independently of relative dispersion?',
+    gaitd='Why might reported sleep durations cluster at particular values?',
+    flation='How can a count model accommodate both fewer and more zeros than expected?',
+    boundary='Why can a larger coefficient produce a smaller Wald statistic?',
+    ts_start='How much can yesterday’s reading tell us about today’s?',
+    ts_ar='Can past pollution and temperature help predict today’s particulate concentration?',
+    ts_integrated='When a series drifts, does an external predictor improve forecasts after differencing?',
+    ts_var='Can yesterday’s readings of two pollutants help predict both concentrations today?',
+    ts_vol='Are unusual observations clustered in time or simply more common than a normal model predicts?',
+    ts_ecm='If two series drift together, what happens after they move unusually far apart?',
+    software='Why can a fitted model return two predictor columns but only one predicted mean?',
+    validation='Which count model assigns more probability to the yarn breaks we held out?',
+    companions='Which R tools can reproduce a published analysis when data sources and sampling designs differ?')
+  stopifnot(setequal(names(questions),setdiff(names(registry),'orientation')))
+  for(id in names(questions)) registry[[id]]$subtitle <- questions[[id]]
+  registry$validation$sections[['Application and interpretation']] <- prose('Return to the yarn breaks from the inference chapter. For counts, the probability of the observed count takes the place of the binary event probability. The script holds out three observations in each wool and tension combination. Both models fit the same 36 training rows. On each of the other 18 rows, dpois() and dnbinom() with log = TRUE give the log probability of the observed count. Compare Test_mean_log_score in the output. Which model has the higher score, and how much does it gain per observation?')
   registry$orientation$sections[['Continue learning']] <- rich(
-    prose('Begin with data preparation if you are new to R formulas. If you already know how to read a model formula, start with the linear model in Chapter 3.'),
-    tags$button(type='button',class='btn btn-outline-primary',`data-chapter`=match('glm',names(registry)),'Open Chapter 3 · Linear models'))
+    prose('Begin with data preparation if you are new to R formulas. If you already know how to fit a line in R, compare it with a Poisson model in Chapter 3.'),
+    tags$button(type='button',class='btn btn-outline-primary',`data-chapter`=match('glm',names(registry)),'Open Chapter 3 · From LM to GLM'))
   registry$orientation$sections[c('Build understanding step by step','Learning path')] <- NULL
   registry$likelihood$sections[['The same rate on the link scale']] <- NULL
   registry$companions$sections[['Mathematical formulation']] <- NULL
   registry$software$sections[['VGAM release notes']] <- vgam_release_note()
   registry$companions$sections[['Applied studies']] <- study_readings(registry)
-  registry$companions$subtitle <- 'Choose an extension and examine how published studies handle reference groups, missed detections and rounded counts.'
-  registry$r_basics$sections[['Model and assumptions']] <- prose('In a survey, one person may supply several measurements. In a frequency table, one row can summarize many people. Identify the independent sampling unit before counting the observations or choosing weights.')
-  registry$vglm_framework$subtitle <- 'From one conditional mean to several parameters of a distribution.'
+  registry$categorical$sections[['Grouped binary observations']] <- tags$details(
+    tags$summary('Individual responses and grouped binomial counts'),grouped_binary_example())
+  registry$factor_predictors$sections[['Reading the reference levels']] <- rich(
+    prose('Each row of warpbreaks records breaks on one loom. Inspect the combinations of wool and tension, then find a row with zeros in every indicator column. Which levels form the reference group?'),
+    tags$details(tags$summary('Inspect wool and tension in R'),r_example_block(registry$factor_predictors$intro_data_code)))
   registry$vglm_framework$introduction <- 'Suppose two groups average four events per person. In one group almost everyone reports three to five events. In the other, many report zero and a few report very large counts. A vector generalized linear model (VGLM) lets us ask whether group membership changes the spread as well as the mean.'
   registry$vglm_framework$sections[['Model and assumptions']] <- rich(
     prose('In Chapter 3 a Poisson generalized linear model (GLM) used one predictor for the log mean. Its variance was determined once we knew the mean. A VGLM allows a second equation when the distribution has another parameter to estimate.'),
@@ -314,10 +381,12 @@ explain_steps <- function(registry) {
   registry$vglm_framework$sections[['Mathematical formulation']] <- rich(
     prose('For M predictors, collect the equations into a column. Each predictor has an intercept and a contribution from each covariate. With one covariate x and two unrestricted slopes, the matrix form is'),
     math_block(r"(\begin{pmatrix}\eta_{i1}\\\eta_{i2}\end{pmatrix}=\begin{pmatrix}a_1\\a_2\end{pmatrix}+x_i\begin{pmatrix}b_1\\b_2\end{pmatrix})"),
-    prose('With several covariates, write the contribution of term k as the observed value times its coefficient column. A known offset contributes with coefficient one. For example, twice the exposure time adds log 2 to the log expected count at a fixed event rate.'),
-    math_block(r"(\boldsymbol\eta_i=\boldsymbol o_i+\sum_{k=0}^p x_{ik}H_k\boldsymbol\beta_k^*,\qquad x_{i0}=1)"),
-    prose('The free coefficients for term k are collected in β*ₖ. The known matrix Hₖ assigns them to predictor rows. Suppose x = 2 and one free slope is 0.3. A column (1, 0)ᵀ contributes (0.6, 0)ᵀ. A column (1, 1)ᵀ contributes (0.6, 0.6)ᵀ. With two free slopes and the identity matrix each row can move independently.'),
-    prose('A slope of zero in the second row keeps the second parameter constant in this example. Equal slopes share an effect on the predictor scale. Chapter 7 explains how the links determine what that means on the original scale. Chapter 9 shows how to impose those restrictions.'))
+    prose('Where does the slope column come from? For each term k, the constraint matrix Hₖ maps the free coefficients γₖ to the coefficients βₖ used by the predictors. For the two slopes above this means'),
+    math_block(r"(\boldsymbol\beta_x=\begin{pmatrix}b_1\\b_2\end{pmatrix}=\mathbf H_x\boldsymbol\gamma_x)"),
+    prose('For separate slopes, H is the identity matrix. If only log mean depends on x, use a single column (1, 0)ᵀ. One free slope of 0.3 then gives slopes (0.3, 0)ᵀ. At x = 2 the contribution is (0.6, 0)ᵀ.'),
+    prose('Now add the contributions of all terms. Term 0 supplies the intercepts because its value is always 1. The vector ωᵢ contains any known offsets.'),
+    math_block(r"(\boldsymbol\eta_i=\boldsymbol\omega_i+\sum_{k=0}^q x_{ik}\boldsymbol\beta_k=\boldsymbol\omega_i+\sum_{k=0}^q x_{ik}\mathbf H_k\boldsymbol\gamma_k,\qquad x_{i0}=1)"),
+    prose('Chapter 7 connects each predictor to a distribution parameter. Chapter 8 explains how the free coefficients are estimated. Chapter 9 returns to the two slopes above and shows which H the R family uses.'))
   registry$smooth$sections[['Replace a linear effect with a smooth']] <- rich(
     prose('Chapter 4 replaced a slope by a smooth in a single predictor. Apply that change to just the first equation of a two-predictor VGLM. For a normal response, let the mean bend with age while keeping a linear trend in log standard deviation.'),
     math_block(r"(\begin{aligned}\mathrm{VGLM}:\quad &\mu=a+bx,\qquad \log\sigma=c+dx\\\mathrm{VGAM}:\quad &\mu=a+f(x),\qquad \log\sigma=c+dx\end{aligned})"),
@@ -326,7 +395,7 @@ explain_steps <- function(registry) {
   registry$irls$sections[['Extend weights from scalars to blocks']] <- rich(
     registry$irls$sections[['Extend weights from scalars to blocks']],normal_scoring_ui())
   registry$smooth$sections[['Vector smooths']] <- vector_smooth_ui()
-  registry$case_counts$sections[[teaching_profiles()$case_counts$title]] <- prose('The machinists data record how many workers had each count of accidents. A worker is the sampling unit. Start by fitting one common rate to all workers. Then allow extra variation and examine which count groups the second model predicts more accurately.')
+  registry$case_counts$sections[[teaching_profiles()$case_counts$title]] <- prose('The machinists data record how many workers had each count of accidents. A worker is the sampling unit. For example, if 20 workers have zero accidents and five have two, the mean is (20 × 0 + 5 × 2) / 25 = 0.4. Taking the mean of just the two row labels gives 1 because it ignores the frequencies. Start by fitting one common rate to all workers. Then allow extra variation and examine which count groups the second model predicts more accurately.')
   registry$case_zeros$sections[[teaching_profiles()$case_zeros$title]] <- prose('A zero in a possum count is an observation. Several processes could produce it. A low Poisson rate, different rates across sites, or a separate state where a sighting is impossible all increase the chance of recording zero. The positive counts help distinguish their predictions.')
   registry$case_ordinal$introduction <- 'Pneumoconiosis severity has an order, but the distance between adjacent categories has no natural unit. We can use the order by asking two questions about a worker. Is the response in the lowest category? Is it in either of the two lowest categories?'
   registry$case_ecology$sections[['Numerical example']] <- prose('For each site write 1 if the species was recorded and 0 otherwise. A fitted probability of 0.8 means we expect a record at about eight out of ten comparable sites. It tells us nothing about how many plants grow at an occupied site.')
@@ -415,7 +484,10 @@ theory_steps_ui <- function(x,sections) {
     lapply(seq_along(stages),function(i){
       tags$section(class='lesson-step',
         h2(id=target(i),tabindex='-1',paste(i,'·',names(stages)[i])),
-        lapply(stages[[i]],function(key)render_lesson_section(sections[[key]])))
+        lapply(stages[[i]],function(key){
+          content <- render_lesson_section(sections[[key]])
+          if(x$id=='r_basics')first_regression_ui(key,content) else content
+        }))
     }),
     if('Review question' %in% names(sections))render_lesson_section(sections[['Review question']]))
 }
@@ -470,6 +542,6 @@ formula_guides <- function(registry) {
   formula('survival','At time t, set the event indicator d to one for an observed event and zero for right censoring. The exponents below select either density f or survival S. The final equation expresses the event time T on a logarithmic scale.')
   formula('capture','Sum the Poisson probabilities for positive counts to obtain the inclusion probability. Dividing each positive count probability by that total gives a distribution that sums to one over the counts we can see.')
   lead('case_ecology','3 · Allow a smooth predictor','Keep recorded presence as the binary response and keep the logit link. Change only the effect of altitude h. The smooth curve can rise and fall across the sampled altitude range.')
-  formula('validation','In the first expression k counts estimated parameters and the likelihood uses training data. In the second, each score is calculated for an observation withheld from fitting. A larger mean log score corresponds to a smaller mean negative log loss.')
+  formula('validation','In the first expression k counts estimated parameters and the likelihood uses training data. In the second, each score is calculated for an observation withheld from fitting. The score is the log probability assigned to the observed outcome. Negating it gives the loss. Higher scores and lower losses both favour the same model.')
   registry
 }

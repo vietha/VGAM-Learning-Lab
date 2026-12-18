@@ -20,7 +20,7 @@ for(x in chapters){
   spec<-chapter_tab_spec(x)
   stopifnot(!all(c('application','explore') %in% spec))
   stopifnot(!'examples' %in% spec)
-  if(is.null(x$experiment)&&is.null(x$application)&&x$lab=='none'&&!x$id %in% c('glm','gam_foundations','links','constraints','design','inference','reducedrank','software','families','categorical'))stopifnot(!'explore' %in% spec)
+  if(is.null(x$experiment)&&is.null(x$application)&&x$lab=='none'&&!x$id %in% c('glm','gam_foundations','links','vglm_framework','constraints','design','inference','reducedrank','software','families','categorical'))stopifnot(!'explore' %in% spec)
 }
 x<-course_registry$nominal;parts<-chapter_content(x)
 stopifnot(all(c('Model and assumptions','Mathematical formulation','Numerical example') %in% names(parts$theory)),

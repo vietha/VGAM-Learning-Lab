@@ -19,6 +19,7 @@ source('R/model_search.R',local=TRUE)
 source('R/editorial.R', local=TRUE)
 source('R/chapter_layout.R', local=TRUE)
 source('R/applied_labs.R',local=TRUE)
+source('R/stopping_lab.R',local=TRUE)
 source('R/visual_lessons.R',local=TRUE)
 source('R/case_paths.R',local=TRUE)
 source('R/explore_guides.R', local=TRUE)
@@ -121,6 +122,7 @@ ui <- page_fluid(
 server <- function(input, output, session) {
   math_server(input,output)
   nb_predictors_server(input,output)
+  stopping_server(input,output,current)
   trend_download <- trend_server(input,output,current)
   model_map_server(input,output,session)
   fraction_server(input,output)
@@ -193,7 +195,7 @@ server <- function(input, output, session) {
         plotOutput('lab_plot',height='370px'),if(lab_kind()=='irls')div(class='table-wrap',tableOutput('irls_table')),uiOutput('lab_numbers'),if(lab_kind()=='irls')uiOutput('irls_detail'),uiOutput('lab_warning'),
         if(lab_kind()=='zip')tags$details(tags$summary('Inspect the fitted coefficients and constraints'),verbatimTextOutput('model_output'))),
       if(chapter_key()=='gaitd')div(class='callout',strong('Explore the full distribution toolkit'),p('Continue through Thomas’s six examples, then return here to connect probability shapes to regression and inference.'),a('Open Thomas’s GAITD demo ↗',href='https://frigau-gaitd.share.connect.posit.cloud/',target='_blank',rel='noopener')),
-      if(x$id %in% setdiff(trend_ids,"r_basics"))trend_ui(x$id) else if(!is.null(guide) && lab_kind()=='none' && !x$id %in% c('links','categorical'))core_explore_ui(x$id),
+      if(x$id=="vglm_framework")stopping_ui() else if(x$id %in% setdiff(trend_ids,"r_basics"))trend_ui(x$id) else if(!is.null(guide) && lab_kind()=='none' && !x$id %in% c('links','categorical'))core_explore_ui(x$id),
       applied_ui(x$id),visual_ui(x$id))
     examples_ui <- tagList(
       div(id='code',class='download-row',downloadButton('download_code',

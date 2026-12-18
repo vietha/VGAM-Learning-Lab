@@ -371,6 +371,10 @@ explain_steps <- function(registry) {
   registry$factor_predictors$sections[['Reading the reference levels']] <- rich(
     prose('Each row of warpbreaks records breaks on one loom. Inspect the combinations of wool and tension, then find a row with zeros in every indicator column. Which levels form the reference group?'),
     tags$details(tags$summary('Inspect wool and tension in R'),r_example_block(registry$factor_predictors$intro_data_code)))
+  registry$likelihood$code <- lab_lines(registry$likelihood$code,
+    '# An intercept-only Poisson GLM estimates the same common rate on a log scale.',
+    'constant <- glm(y ~ 1, family = poisson())',
+    'print(c(rate = exp(coef(constant)[1]), fitted = as.numeric(logLik(constant)), manual = loglik(mean(y))))')
   registry$vglm_framework$introduction <- 'Suppose two groups average four events per person. In one group almost everyone reports three to five events. In the other, many report zero and a few report very large counts. A vector generalized linear model (VGLM) lets us ask whether group membership changes the spread as well as the mean.'
   registry$vglm_framework$sections[['Model and assumptions']] <- rich(
     prose('In Chapter 3 a Poisson generalized linear model (GLM) used one predictor for the log mean. Its variance was determined once we knew the mean. A VGLM allows a second equation when the distribution has another parameter to estimate.'),
@@ -500,6 +504,9 @@ formula_guides <- function(registry) {
     registry[[id]]$sections[[key]] <<- rich(prose(text),render_lesson_section(pieces[[key]]))
   }
   formula <- function(id,text)lead(id,'Mathematical formulation',text)
+  lead('likelihood','Work it out for one Poisson rate','In Chapter 3, glm() estimated a separate mean for each year through one intercept and slope. Remove the slope and every observation has the same rate. The Explore script compares logLik() for this simpler fit with the sum of the four log probabilities. Chapter 8 follows the updates when several coefficients must be estimated together.')
+  lead('links','1 · Know what each symbol represents','In the stopping-distance VGLM, the first predictor was already in feet. Why did we exponentiate the second one to get the SD?')
+  lead('irls','Turn likelihood into an iterative update','The stopping-distance model estimates mean and log SD together. Start with one Poisson equation to see how each update uses the current fit before tackling coupled predictors.')
   lead('likelihood','Score is slope; information is curvature','The score measures how quickly the log likelihood changes as a coefficient increases. A positive slope points uphill to the right. The second derivative measures how that slope changes. With several coefficients we collect slopes in a vector and second derivatives in a matrix.')
   lead('links','6 · ZIP: one logit link and one log link','Now change one of the parameters from a positive size to a probability. In a zero-inflated Poisson model, π is the chance of being in the structural-zero group. The remaining group has a Poisson count with rate λ. A log link alone cannot keep π below one.')
   lead('irls','Derive the Poisson log-link case','Begin with a provisional rate for every observation. Compare each observed count with its current mean. The design matrix X tells us which coefficients can explain those differences. The score U combines them, and the information matrix determines how large a step to take.')
